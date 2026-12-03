@@ -716,7 +716,7 @@ el.textContent='\u09b8\u09b0\u09cd\u09ac\u09b6\u09c7\u09b7 \u0986\u09aa\u09a1\u0
 <p class="mut">পরীক্ষা শেষ হয়ে গেলে “রেকর্ড” ট্যাবে রেকর্ডের সারির 🗃️ আইকনে ক্লিক করলে রেকর্ডটি এখানে আর্কাইভ হয়। আর্কাইভ করা রেকর্ডের ডাটা অন্য কোনো ট্যাবে বা পাশের তথ্যে দেখায় না ও হিসাবেও ধরা হয় না। এখানে “রিস্টোর” চাপলে রেকর্ড আগের মতো ফিরে আসে। Backup নিলে আর্কাইভের রেকর্ডও ব্যাকআপে থাকে।</p></div></div>
 </main>
 <aside class="side noprint">
-<div class="sbc"><h3 id="sbH3" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>বর্তমান রেকর্ড</span><select id="sbCat" title="ক্যাটাগরি অনুযায়ী রেকর্ড তালিকা ফিল্টার" style="width:auto;max-width:140px;font-size:12px;padding:3px 6px;font-weight:600"><option value="">ক্যাটাগরি: সব</option><option value="t">শিক্ষক</option><option value="o">কর্মকর্তা</option><option value="e">কর্মচারী</option></select></h3><input id="sbRecQ" class="sbsel" placeholder="🔍 রেকর্ড খুঁজুন (নাম / স্মারক)…" autocomplete="off" title="লিখে খুঁজুন — Enter চাপলে প্রথম ফলাফল বাছাই হবে" style="margin-bottom:6px"><select id="sbRec" class="sbsel" title="রেকর্ড বদলান"><option value="">— কোনো রেকর্ড নেই —</option></select><div class="kv"><span>মোট আবেদনকারীর সংখ্যা :</span><b id="sbTot">0</b></div><div class="kv"><span>Rejected :</span><b class="r" id="sbRj">0</b></div><div class="kv"><span>যোগ্য প্রার্থীর সংখ্যা :</span><b id="sbN">0</b></div></div>
+<div class="sbc"><h3 id="sbH3" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap"><span style="white-space:nowrap">বর্তমান রেকর্ড</span><span id="sbDd2" style="display:flex;gap:4px;flex:1 1 auto;min-width:0;justify-content:flex-end"><select id="sbMemo" title="স্মারক নং অনুযায়ী রেকর্ড তালিকা ফিল্টার" style="flex:1 1 0;width:auto;min-width:0;max-width:96px;font-size:12px;padding:3px 4px;font-weight:600"><option value="">স্মারক: সব</option></select><select id="sbCat" title="ক্যাটাগরি অনুযায়ী রেকর্ড তালিকা ফিল্টার" style="flex:1 1 0;width:auto;min-width:0;max-width:96px;font-size:12px;padding:3px 4px;font-weight:600"><option value="">ক্যাটাগরি: সব</option><option value="t">শিক্ষক</option><option value="o">কর্মকর্তা</option><option value="e">কর্মচারী</option></select></span></h3><input id="sbRecQ" class="sbsel" placeholder="🔍 রেকর্ড খুঁজুন (নাম / স্মারক)…" autocomplete="off" title="লিখে খুঁজুন — Enter চাপলে প্রথম ফলাফল বাছাই হবে" style="margin-bottom:6px"><select id="sbRec" class="sbsel" title="রেকর্ড বদলান"><option value="">— কোনো রেকর্ড নেই —</option></select><div class="kv"><span>মোট আবেদনকারীর সংখ্যা :</span><b id="sbTot">0</b></div><div class="kv"><span>Rejected :</span><b class="r" id="sbRj">0</b></div><div class="kv"><span>যোগ্য প্রার্থীর সংখ্যা :</span><b id="sbN">0</b></div></div>
 <div class="sbc rgc"><h3>🔢 রেঞ্জ অনুযায়ী হিসাব</h3>
 <select id="rgMode" class="sbsel" title="ক্রম (SL) বা আইডি দিয়ে হিসাব"><option value="sl">ক্রম (SL) অনুযায়ী</option><option value="id">আইডির শেষ ৩ ডিজিট অনুযায়ী</option></select>
 <input id="rgIn" class="rgin" placeholder="যেমন: 1-50, 60, 75-90" autocomplete="off" title="কমা দিয়ে লিখুন; ধারাবাহিক হলে 5-10। আইডি মোডে পুরো আইডিও (198000003-198000050) চলবে">
@@ -3011,7 +3011,9 @@ async function adPut(n,obj){try{if(n==rec){obj.ua=AD.ua;obj.uc=AD.uc;obj.rmemo=A
 let adT=0;
 async function adOpen(n){let ad;if(n==rec)ad=AD||{};else{const o=await store.get(n);if(!o)return;ad=o.ad||{}}
 const df=adDef(n),v={memo:ad.memo!=null?ad.memo:df.memo,date:ad.date!=null?ad.date:df.date,post:ad.post!=null?ad.post:df.post,dept:ad.dept!=null?ad.dept:df.dept,grade:ad.grade||'',count:ad.count!=null?adCnt(ad.count):(df.count||'')};let manual=!!v.grade;if(!v.grade){const g=df.grade||adGrFor(v.post,n);if(g)v.grade=String(g)}
-$('#mb').innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0">📢 নিয়োগ বিজ্ঞপ্তির তথ্য</h2><span class="grow"></span><button id="adX" type="button">✕ বন্ধ</button></div>
+const mt=(()=>{try{if(n==rec)return{n:R.length,rj:RJ.length};const m=(typeof META!='undefined'&&META[n])||(typeof AMETA!='undefined'&&AMETA[n])||{};return{n:m.n||0,rj:m.rj||0}}catch(e){return{n:0,rj:0}}})();
+const chip=(t,v,c,bg)=>`<span style="display:inline-flex;align-items:center;gap:6px;border:1.5px solid ${c};background:${bg};color:${c};border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap">${t} <b style="background:${c};color:#fff;border-radius:6px;padding:0 7px;min-width:20px;text-align:center">${v}</b></span>`;
+$('#mb').innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0">📢 নিয়োগ বিজ্ঞপ্তির তথ্য</h2><span id="adCnts" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:16px">${chip('মোট আবেদনকারীর সংখ্যা :',mt.n+mt.rj,'#0b5ea8','#e7f1fb')}${chip('Rejected :',mt.rj,'#c62828','#fdeaea')}${chip('যোগ্য প্রার্থীর সংখ্যা :',mt.n,'#0a7d3b','#e6f6ec')}</span><span class="grow"></span><button id="adX" type="button">✕ বন্ধ</button></div>
 <div class="mut" style="margin:4px 0 12px;word-break:break-word">রেকর্ড: ${esc(n)}</div>
 <div class="adG">
 <label class="f"><span>স্মারক নং — ঢাপ্রপ্রবি/</span><input id="adMemo" value="${esc(v.memo)}" placeholder="যেমন: ১২৬৩" autocomplete="off"></label>
@@ -7552,6 +7554,34 @@ cs.onchange=async()=>{await load();reapply();try{if(ALL.on)draw()}catch(e){}
  if(cs.value&&!v.length&&typeof toast=='function')toast('এই ক্যাটাগরিতে কোনো রেকর্ড নেই')};
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(load,200)}).observe(sl,{childList:true});
 setTimeout(load,600);
+})();</script>
+<script>/* বর্তমান রেকর্ড কার্ড: স্মারক নং ড্রপডাউন (ক্যাটাগরির পাশে, একই লাইনে) — স্মারক অনুযায়ী রেকর্ড তালিকা ফিল্টার */
+(()=>{const ms=document.getElementById('sbMemo'),cs=document.getElementById('sbCat'),sl=document.getElementById('sbRec'),q=document.getElementById('sbRecQ');if(!ms||!sl)return;
+const bnW=x=>String(x==null?'':x).replace(/[০-৯]/g,d=>String(d.charCodeAt(0)-0x9e6)).trim();
+const mOf=n=>{try{return bnW(resBuild.memoParse(n).memo)}catch(e){return ''}};
+const ok0=window.sbCatOk,f0=window.sbCatF,n0=window.sbCatNames;
+window.sbCatOk=o=>{if(ok0&&!ok0(o))return false;const m=ms.value;if(!m||!o.value)return true;if(/^upg:/.test(o.value))return false;return mOf(o.value)===m};
+window.sbCatF=()=>{const c=f0?f0():'',m=ms.value;return c||m?c+'|'+m:''};
+window.sbCatNames=async()=>{const a=n0?await n0():Object.keys(META||{});const m=ms.value;return m?a.filter(n=>mOf(n)===m):a};
+const reapply=()=>{if(q)q.dispatchEvent(new Event('input'))};
+let busy=0;
+function build(){if(busy)return;busy=1;const cur=ms.value,set=new Map();
+ for(const o of sl.options){if(!o.value||/^upg:/.test(o.value))continue;const m=mOf(o.value);if(m)set.set(m,(set.get(m)||0)+1)}
+ try{for(const n of Object.keys(META||{})){const m=mOf(n);if(m&&!set.has(m))set.set(m,1)}}catch(e){}
+ try{(window.__duetNotices||[]).forEach(r=>{const m=bnW(r.memo).split('/').pop();if(m&&!set.has(m))set.set(m,0)})}catch(e){}
+ const keys=[...set.keys()].sort((a,b)=>a.localeCompare(b,'bn',{numeric:true}));
+ const sig=keys.map(k=>k+':'+set.get(k)).join('|');
+ if(ms.dataset.sig!==sig){ms.dataset.sig=sig;ms.innerHTML='<option value="">স্মারক: সব ('+keys.length+')</option>'+keys.map(k=>'<option value="'+k.replace(/"/g,'&quot;')+'">'+k.replace(/</g,'&lt;')+' ('+set.get(k)+')</option>').join('');ms.value=keys.includes(cur)?cur:''}
+ busy=0}
+ms.onchange=()=>{reapply();try{if(ALL.on)draw()}catch(e){}
+ const v=[...sl.options].filter(o=>o.value&&!o.hidden&&!/^upg:/.test(o.value));
+ if(ms.value&&!v.length){if(typeof toast=='function')toast('এই স্মারকে কোনো রেকর্ড নেই (শুধু বিজ্ঞপ্তি আছে)');return}
+ if(ms.value&&v.length&&!v.some(o=>o.value===sl.value)){
+  if(v.length==1){sl.value=v[0].value;sl.dispatchEvent(new Event('change',{bubbles:true}))}
+  else{sl.size=Math.min(9,v.length+1);sl.style.height='auto';const back=()=>{sl.size=1;sl.removeAttribute('size');sl.style.height='';sl.removeEventListener('change',back);sl.removeEventListener('blur',back)};sl.addEventListener('change',back);sl.addEventListener('blur',back);sl.focus()}}};
+ms.addEventListener('mousedown',build);
+let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(build,150)}).observe(sl,{childList:true});
+setTimeout(build,700);setTimeout(build,2000);
 })();</script>
 <script>
 /* v281: স্মারক ৩১৫৭ (০৮/১১/২০২৬) — ০৮ (ঙ) ল্যাব এসিস্ট্যান্ট (ম্যাটেরিয়ালস এন্ড মেটালার্জিক্যাল ইঞ্জিনিয়ারিং বিভাগ) আগে সংরক্ষিত বিজ্ঞপ্তিতে বাদ পড়লে স্বয়ংক্রিয়ভাবে যুক্ত করে (একবারই, নিজে থেকে) */
