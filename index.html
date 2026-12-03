@@ -1383,12 +1383,12 @@ function bakFlow(txt,fn,cnt,pm){return new Promise(async fin=>{
  start()})}
 /* ব্যাকআপে রেকর্ডের পাশাপাশি টুলের অন্যান্য সংরক্ষিত তথ্যও (Teacher List, কমিটি, বিজ্ঞপ্তি, কক্ষ, SMS রিপোর্ট ও লগ, সেটিং…) যায়; SMS API Key যায় না */
 const BK_RE=/^(duet_|cms_|aRooms)/,bkSkip=k=>!BK_RE.test(k)||k.startsWith('duet_rec:')||k=='duet_bak';
-function bkExtra(){const x={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(bkSkip(k))continue;let v=localStorage.getItem(k);if(k=='cms_sms_cfg'){try{const c=JSON.parse(v);delete c.key;v=JSON.stringify(c)}catch(e){}}x[k]=v}}catch(e){}return x}
+function bkExtra(){const x={};try{window.__scFlush&&window.__scFlush()}catch(e){}try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(bkSkip(k))continue;let v=localStorage.getItem(k);if(k=='cms_sms_cfg'){try{const c=JSON.parse(v);delete c.key;v=JSON.stringify(c)}catch(e){}}x[k]=v}}catch(e){}return x}
 function bkApply(ex,ow){let n=0;if(!ex||typeof ex!='object')return 0;for(const [k,v] of Object.entries(ex)){if(bkSkip(k)||typeof v!='string')continue;try{const cur=localStorage.getItem(k);
   if(k=='cms_sms_dlr'||k=='cms_sms_log'){const a=JSON.parse(cur||'[]'),b=JSON.parse(v),seen=new Set(a.map(x=>JSON.stringify(x)));b.forEach(x=>{const j=JSON.stringify(x);if(!seen.has(j)){seen.add(j);a.push(x)}});a.sort((p,q)=>(p.t||0)-(q.t||0));localStorage.setItem(k,JSON.stringify(a));n++}
   else if(k=='cms_sms_cfg'){if(ow||cur==null){const c=JSON.parse(v),e=JSON.parse(cur||'{}');if(e&&e.key)c.key=e.key;localStorage.setItem(k,JSON.stringify(c));n++}}
   else if(k=='duet_wr_all_v1'||k=='duet_wr_v1'){/* Written কমিটি: বর্তমান কমিটির সাথে মার্জ — একই নামে ব্যাকআপেরটা (ow=হ্যাঁ) অথবা বর্তমানটা (ow=না) থাকবে */const a=JSON.parse(cur||'{}')||{},b=JSON.parse(v)||{};let ch=0;Object.keys(b).forEach(x=>{if(ow||!(x in a)){a[x]=b[x];ch++}});localStorage.setItem(k,JSON.stringify(a));if(ch)n++}
-  else if(ow||cur==null){localStorage.setItem(k,v);n++}}catch(e){}}return n}
+  else if(ow||cur==null){localStorage.setItem(k,v);n++}}catch(e){}}try{window.__scReload&&window.__scReload()}catch(e){}return n}
 const noPhoto=rs=>rs.reduce((q,r)=>q+(r.R||[]).filter(x=>!(x.photo&&String(x.photo).startsWith('data:'))).length,0);
 async function recBackup(){if(bakBusy)return;bakBusy=true;try{await recBackup_()}catch(e){console.error(e);toast('⚠ ব্যাকআপ ত্রুটি: '+(e&&e.message||e))}finally{bakBusy=false}}
 async function recBackup_(){if(rec)await svNow();const all=await store.all();if(!all.length){toast('ব্যাকআপ করার মতো কোনো রেকর্ড নেই');return}const nph=noPhoto(all),pm=nph?` · ⚠ ${nph} জনের ছবি যুক্ত নেই (ছবির ফোল্ডার দিয়ে যুক্ত করে আবার ব্যাকআপ নিন)`:' · সব ছবি আছে';const d=new Date(),p=n=>String(n).padStart(2,'0'),h12=d.getHours()%12||12,fn=`Applicant-Tool_${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}_${p(h12)}-${p(d.getMinutes())}_${d.getHours()<12?'AM':'PM'}.json`,o={app:'duet-applicant-tool',v:1,ts:Date.now(),records:{}};all.forEach(r=>o.records[r.name]=r);o.extra=bkExtra();const txt=JSON.stringify(o);await bakFlow(txt,fn,all.length,pm)}
@@ -7607,9 +7607,22 @@ const DEF={officers:OFF0,memoT:'ঢাপ্রপ্রবি/প্রশা/�
  sig:['(অধ্যাপক ড. মো: মোস্তাকুর রহমান)','রেজিস্ট্রার (অতিরিক্ত দায়িত্ব)','ফোন : ৪৯২৭৪০০৩ (অফিস)'],
  sig2:['(এ.বি.এম. মঈনুল হক)','ডেপুটি রেজিস্ট্রার, সংস্থাপন শাখা।'],
  copy:['পিএস টু ভিসি (ভিসি মহোদয়ের সদয় অবগতির জন্য)।','এপিএস টু প্রো-ভিসি (প্রো-ভিসি-মহোদয়ের সদয় অবগতির জন্য)।','সংশ্লিষ্ট কমিটির সভাপতি এবং সকল সদস্য;','কম্পট্রোলার, কম্পট্রোলার অফিস;','সংরক্ষণ নথি/গার্ড ফাইল।']};
-let S=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(LK)||'null')}catch(_){}o=o&&typeof o=='object'?o:{};return{cfg:(c=>{c.officers=(c.officers||[]).slice();if(!c.memoT||c.memoT=='ঢাপ্রপ্রবি/প্রশা/')c.memoT='ঢাপ্রপ্রবি/প্রশা/শিঃনিঃ/৪৬৫/১১/অংশ-১৪/';return c})(Object.assign({},DEF,o.cfg||{})),recs:o.recs||{},orders:Array.isArray(o.orders)?o.orders:[]}})();
-let svT=0;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(_){}},250)};
+const loadS=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(LK)||'null')}catch(_){}o=o&&typeof o=='object'?o:{};return{cfg:(c=>{c.officers=(c.officers||[]).slice();if(!c.memoT||c.memoT=='ঢাপ্রপ্রবি/প্রশা/')c.memoT='ঢাপ্রপ্রবি/প্রশা/শিঃনিঃ/৪৬৫/১১/অংশ-১৪/';return c})(Object.assign({},DEF,o.cfg||{})),recs:o.recs||{},orders:Array.isArray(o.orders)?o.orders:[]}};let S=loadS();
+let svT=0,svD=false;
+const flush=()=>{clearTimeout(svT);if(!svD)return;svD=false;try{localStorage.setItem(LK,JSON.stringify(S))}catch(_){}};
+const save=()=>{svD=true;clearTimeout(svT);svT=setTimeout(flush,250)};
+/* অটো সেভ: ট্যাব বদল/বন্ধ/ব্যাকআপের আগে বাকি পরিবর্তনও সঙ্গে সঙ্গে লিখে রাখে */
+window.__scFlush=flush;
+window.addEventListener('beforeunload',flush);window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+/* রিস্টোরের পর নতুন ডাটা লোড (নইলে পুরনো ডাটা আবার সেভ হয়ে ব্যাকআপ মুছে দিত) */
+window.__scReload=()=>{clearTimeout(svT);svD=false;S=loadS();try{if(LIST&&LIST.length){applyOrd();render()}}catch(_){}};
 let LIST=[];
+/* পদের ক্রম (মাউসে টেনে সাজানো) — সংরক্ষিত ক্রম অনুযায়ী LIST সাজায় */
+function applyOrd(){const o=S.cfg.ord;if(!Array.isArray(o)||!o.length)return;const ix=new Map(o.map((n,i)=>[n,i]));
+  const pos=[];LIST.forEach((x,i)=>{if(ix.has(x.name))pos.push(i)});
+  const known=LIST.filter(x=>ix.has(x.name)).sort((a,b)=>ix.get(a.name)-ix.get(b.name));
+  pos.forEach((p,i)=>{LIST[p]=known[i]})}
 const vis=x=>!(S.recs[x.name]||{}).del;
 const defM=()=>[{t:'',r:'সভাপতি',k:'t'},{t:'',r:'সদস্য',k:'o'}];
 const kOf=k=>k.k||(k.r=='সভাপতি'?'t':'o');
@@ -7743,6 +7756,7 @@ function css(){if(q('#scCss'))return;const s=document.createElement('style');s.i
   '.scOv{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;flex-direction:column}.scOv .bar{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#0a5a2d;color:#fff}.scOv .bar span{flex:1;font-weight:700}.scOv .bd{flex:1;overflow:auto;padding:18px 8px}'+
   '.scSel{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.scSel details{flex:1;min-width:220px;border:1px solid var(--bd);border-radius:8px;background:var(--hl);padding:6px 10px}.scSel summary{cursor:pointer;font-weight:700}.scSelB{max-height:210px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:5px}.scSelB label{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;font-weight:500;cursor:pointer;margin:0}.scSelB input{width:auto;margin-top:3px;flex:none}.scSelH{font-size:12px;font-weight:700;color:var(--pr);border-bottom:1px dashed var(--bd);padding:3px 0 1px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}.scSelAll{display:inline-flex!important;align-items:center;gap:4px;flex:none;color:var(--tx);font-weight:700!important;white-space:nowrap}.scSelH:first-child{margin-top:0}';
   s.textContent+='.scSg .x{float:right;margin-left:8px;padding:0 7px;border-radius:5px;color:#c62828;font-weight:700}.scSg .x:hover{background:#c62828;color:#fff}';
+  s.textContent+='.scGp{cursor:grab;user-select:none;font-size:20px;line-height:1;padding:2px 4px;color:var(--mut,#667);border-radius:5px}.scGp:hover{background:rgba(10,125,60,.12);color:#0a7d3c}.scLi.dg{opacity:.35}.scLi.up{box-shadow:0 -3px 0 #0a7d3c}.scLi.dn{box-shadow:0 3px 0 #0a7d3c}';
 s.textContent+='.scTg{flex:none;width:28px;height:28px;padding:0;border:1px solid var(--bd,#bbb);border-radius:6px;background:#fff;cursor:pointer;font-size:12px;line-height:1;color:#0a7d3c}.scTg:hover{background:#eef6f0}';
 s.textContent+='.scL .scRec{min-width:0;max-width:100%;padding:8px;box-sizing:border-box;overflow:hidden}.scL .scRec table{table-layout:fixed;width:100%;font-size:11.5px;line-height:1.35}.scL .scRec th,.scL .scRec td{padding:4px 5px;word-break:break-word;overflow-wrap:anywhere}.scL .scRec th{font-size:11px}.scL .scRec td.ac button{font-size:13px;font-weight:700;padding:7px 6px;margin:4px 0}.scL .scRec h4{font-size:13.5px}.scL .scRec td.l{padding:4px 3px;overflow:hidden}.scL .scRec td.l div.ln{white-space:nowrap;word-break:normal;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;line-height:1.45;margin:1px 0}.scL .scRec td:nth-child(3),.scL .scRec th:nth-child(3){font-size:11.5px;padding:4px 3px;line-height:1.35;overflow:hidden;white-space:normal;word-break:break-all;overflow-wrap:anywhere;min-width:0}.scL .scRec th,.scL .scRec td:nth-child(-n+2){overflow:hidden;padding-left:3px;padding-right:3px}';
 s.textContent+='.scRec tr[data-id]{cursor:pointer}.scRec tr.sel td{background:#e3f4e8}.scRec td.ac{white-space:normal;min-width:84px}.scRec td.ac button{display:block;width:100%;margin:2px 0;text-align:left}.scRec table{font-size:12.5px}';
@@ -7836,7 +7850,7 @@ function pv(){const el=q('#scPv');if(!el)return;
 const OPEN=new Set();
 function itemHtml(x){
   const s=S.recs[x.name]||{},op=OPEN.has(x.name),on=isOn(x),m=s.m||defM(),post=s.post!=null?s.post:x.post,dept=s.dept!=null?s.dept:x.dept;
-  return'<li class="scLi'+(on?'':' off')+'" data-n="'+e(x.name)+'"><div class="scHd"><input type="checkbox" data-f="on"'+(on?' checked':'')+' title="অফিস আদেশে অন্তর্ভুক্ত"><b class="scNo"></b>'+
+  return'<li class="scLi'+(on?'':' off')+'" data-n="'+e(x.name)+'"><div class="scHd"><span class="scGp" title="ধরে টেনে উপর-নিচে সরান">⠿</span><input type="checkbox" data-f="on"'+(on?' checked':'')+' title="অফিস আদেশে অন্তর্ভুক্ত"><b class="scNo"></b>'+
    '<input class="scPost" data-f="post" value="'+e(post)+'" placeholder="পদের নাম"><input class="scDept" data-f="dept" value="'+e(dept)+'" placeholder="দপ্তর / বিভাগ"><button type="button" class="scTg" data-a="tgm" title="সভাপতি ও সদস্যদের নাম এন্ট্রি দেখান / লুকান">'+(op?'▼':'▶')+'</button>'+(x.virt?'<span class="scCnt">বিজ্ঞপ্তির পদ</span>':'<label class="scCnt" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="টিক দিলে অফিস আদেশে এই পদের আবেদনকারীর সংখ্যা আসবে"><input type="checkbox" data-f="cnt"'+(s.cnt?' checked':'')+' style="width:auto;margin:0">আবেদনকারী : <b>'+bnD(x.total)+'</b> জন</label>')+'<button type="button" class="scDel" data-a="delp" title="এই পদটি তালিকা থেকে বাদ দিন">✕</button></div>'+
    '<div class="scMem"'+(op?'':' style="display:none"')+'><div class="scMs">'+m.map((k,i)=>mHtml(k,i)).join('')+'</div>'+
    '<div class="scAct"><button type="button" data-a="addm">＋ সদস্য</button><select data-a="cp" title="অন্য পদের কমিটি কপি করুন"><option value="">কমিটি কপি করুন…</option>'+LIST.filter(y=>vis(y)&&y.name!=x.name&&((S.recs[y.name]||{}).m||[]).some(k=>sp(k.t))).map(y=>'<option value="'+e(y.name)+'">'+e(sp((S.recs[y.name].post!=null?S.recs[y.name].post:y.post)+' — '+(S.recs[y.name].dept!=null?S.recs[y.name].dept:y.dept)))+'</option>').join('')+'</select></div></div></li>'}
@@ -7966,6 +7980,19 @@ function bind(){
   box.addEventListener('dragstart',ev=>{const r=ev.target.closest&&ev.target.closest('.scCpR');if(!r)return;CPD=+r.dataset.i;try{ev.dataTransfer.setData('text/plain','cp');ev.dataTransfer.effectAllowed='move'}catch(_){}setTimeout(()=>r.classList.add('dg'),0)});
   box.addEventListener('dragover',ev=>{const r=ev.target.closest&&ev.target.closest('.scCpR');if(!r||CPD<0)return;ev.preventDefault();const bb=r.getBoundingClientRect(),up=ev.clientY<bb.top+bb.height/2;box.querySelectorAll('.scCpR').forEach(x=>x.classList.remove('up','dn'));r.classList.add(up?'up':'dn')});
   box.addEventListener('drop',ev=>{const r=ev.target.closest&&ev.target.closest('.scCpR');if(!r||CPD<0)return;ev.preventDefault();const bb=r.getBoundingClientRect(),up=ev.clientY<bb.top+bb.height/2;let to=+r.dataset.i+(up?0:1);const A=cpArr(),from=CPD;CPD=-1;if(to>from)to--;const it=A.splice(from,1)[0];A.splice(to,0,it);save();cpList();pv()});
+  /* ---- পদ সারি টেনে সাজানো ---- */
+  let PD=null;const pClr=()=>box.querySelectorAll('.scLi.up,.scLi.dn,.scLi.dg').forEach(x=>x.classList.remove('up','dn','dg'));
+  box.addEventListener('mousedown',ev=>{const h=ev.target.closest&&ev.target.closest('.scGp');if(h)h.closest('.scLi').draggable=true});
+  box.addEventListener('mouseup',()=>box.querySelectorAll('.scLi[draggable]').forEach(r=>r.removeAttribute('draggable')));
+  box.addEventListener('dragstart',ev=>{const r=ev.target.closest&&ev.target.closest('.scLi[data-n]');if(!r||!r.draggable)return;PD=r.dataset.n;try{ev.dataTransfer.setData('text/plain','scp');ev.dataTransfer.effectAllowed='move'}catch(_){}setTimeout(()=>r.classList.add('dg'),0)});
+  box.addEventListener('dragover',ev=>{const r=ev.target.closest&&ev.target.closest('.scLi[data-n]');if(!r||PD==null)return;ev.preventDefault();const bb=r.getBoundingClientRect(),up=ev.clientY<bb.top+bb.height/2;box.querySelectorAll('.scLi.up,.scLi.dn').forEach(x=>x.classList.remove('up','dn'));if(r.dataset.n!=PD)r.classList.add(up?'up':'dn')});
+  box.addEventListener('drop',ev=>{const r=ev.target.closest&&ev.target.closest('.scLi[data-n]');if(!r||PD==null)return;ev.preventDefault();
+    const bb=r.getBoundingClientRect(),up=ev.clientY<bb.top+bb.height/2,from=PD;PD=null;pClr();
+    if(from==r.dataset.n)return;
+    const a=LIST.find(x=>x.name==from),b=LIST.find(x=>x.name==r.dataset.n);if(!a||!b||a.cat!=b.cat)return;
+    LIST.splice(LIST.indexOf(a),1);const bi=LIST.indexOf(b);LIST.splice(up?bi:bi+1,0,a);
+    S.cfg.ord=LIST.map(x=>x.name);save();render()});
+  box.addEventListener('dragend',()=>{PD=null;pClr();box.querySelectorAll('.scLi[draggable]').forEach(r=>r.removeAttribute('draggable'))});
   box.addEventListener('dragend',()=>{CPD=-1;cpClr();box.querySelectorAll('.scCpR[draggable]').forEach(r=>r.removeAttribute('draggable'))});
   box.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
     const li=b.closest('.scLi'),cat=b.closest('.scC')&&b.closest('.scC').dataset.k;
@@ -8023,7 +8050,7 @@ window.addEventListener('scroll',ev=>{if(ev.target==SG||ev.target==sgIn||(ev.tar
 let busy=false;
 async function open(){
   css();const box=q('#scBox');if(!box)return;if(busy)return;busy=true;
-  try{box.innerHTML='<p class="mut">লোড হচ্ছে…</p>';LIST=await loadList();render();bind()}
+  try{box.innerHTML='<p class="mut">লোড হচ্ছে…</p>';LIST=await loadList();applyOrd();render();bind()}
   catch(err){console.error(err);box.innerHTML='<p class="mut">⚠ '+e(err&&err.message||err)+'</p>'}
   busy=false}
 try{css()}catch(_){}
