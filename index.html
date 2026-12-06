@@ -2215,13 +2215,14 @@ const permLines=(r,F)=>{const o=[];if(F.has('paddr'))o.push({t:r.paddr?(/^\s*স
 const expBlocks=r=>(r.exp||[]).map(x=>({l:[x.t,x.o,x.f?'From: '+x.f:'',x.e?'To: '+x.e:''].filter(Boolean),d:x.d}));
 const eduCells=e=>[[e.ex,e.sub?'Sub: '+e.sub:''].filter(Boolean),[e.bd].filter(Boolean),[e.yr].filter(Boolean),[e.gr].filter(Boolean),[e.cg].filter(Boolean)];
 const cpLn=(t,w,cw)=>{const W=Math.max(300,w-160);let n=0;String(t==null?'':t).split('\n').forEach(seg=>{let cur=0,l=1;seg.split(/\s+/).filter(Boolean).forEach(wd=>{const ww=wd.length*cw,ex=Math.ceil(ww/W)-1;if(cur==0){if(ww<=W)cur=ww;else{l+=ex;cur=ww-ex*W}}else if(cur+cw+ww<=W)cur+=cw+ww;else{l++;if(ww<=W)cur=ww;else{l+=ex;cur=ww-ex*W}}});n+=l});return Math.max(1,n)};
-const cpEdH=(e,ed)=>Math.max(480,Math.max(...eduCells(e).map((c,i)=>c.reduce((q,t)=>q+cpLn(t,ed[i]||1000,78)*295,0)))+20);
-const cpEst=(r,G,gw,F,O)=>{const wd=k=>gw[G.findIndex(x=>x.k==k)]||0,ed=G.map((x,i)=>x.k.startsWith('ed')?gw[i]:0).filter(Boolean),ln=(t,w,b)=>cpLn(t,w,b?92:78)*295;
-const nm=cpNm(F)?(F.has('photo')?1090:0)+nameLines(r,F).reduce((q,l)=>q+ln(l.t,wd('nm'),l.b)+20,0):0;
-const pm=cpPm(F)?permLines(r,F).reduce((q,l)=>q+ln(l.t,wd('pm'),l.b)+20,0):0;
-const ex=O.ex?expBlocks(r).reduce((q,x)=>q+x.l.reduce((u,t)=>u+ln(t,wd('ex')),0)+(x.d?ln(x.d,wd('ex'),1)+80:385),0):0;
-const eds=O.ed?(r.edu||[]).reduce((q,e)=>q+cpEdH(e,ed),0):0;
-return Math.max(nm,pm,ex,eds,O.dc?2720:0,700)+80};
+const CPLH=215;
+const cpEdH=(e,ed,W)=>Math.max(W?400:480,Math.max(...eduCells(e).map((c,i)=>c.reduce((q,t)=>q+cpLn(t,ed[i]||1000,78)*(W?CPLH:295),0)))+(W?10:20));
+const cpEst=(r,G,gw,F,O,W)=>{const LH=W?CPLH:295,PD=W?8:20,wd=k=>gw[G.findIndex(x=>x.k==k)]||0,ed=G.map((x,i)=>x.k.startsWith('ed')?gw[i]:0).filter(Boolean),ln=(t,w,b)=>cpLn(t,w,b?92:78)*LH;
+const nm=cpNm(F)?(F.has('photo')?1090:0)+nameLines(r,F).reduce((q,l)=>q+ln(l.t,wd('nm'),l.b)+PD,0):0;
+const pm=cpPm(F)?permLines(r,F).reduce((q,l)=>q+ln(l.t,wd('pm'),l.b)+PD,0):0;
+const ex=O.ex?expBlocks(r).reduce((q,x)=>q+x.l.reduce((u,t)=>u+ln(t,wd('ex')),0)+(x.d?ln(x.d,wd('ex'),1)+(W?60:80):(W?LH+60:385)),0):0;
+const eds=O.ed?(r.edu||[]).reduce((q,e)=>q+cpEdH(e,ed,W),0):0;
+return W?Math.max(nm,pm,ex,eds,O.dc?2720:0,600)+40:Math.max(nm,pm,ex,eds,O.dc?2720:0,700)+80};
 /* পাতা ভাগ: ১ম পাতায় ২ জন, পরের পাতায় ৩ জন (না ধরলে কম) */
 /* ---- প্রথম পাতার টেবিল: শিক্ষাগত যোগ্যতা ও অভিজ্ঞতা | নির্বাচনী কমিটি ---- */
 const cpQtInfo=()=>{const el=document.getElementById('cpQt');if(!(el&&el.checked)||!rec)return{on:false,q:[],c:[]};try{adInit()}catch(e){}let post=adSp(AD&&AD.post);if(!post){try{post=adSp(adDef(rec).post)}catch(e){post=''}}let dept=adSp(AD&&AD.dept);if(!dept){try{dept=adSp(adDef(rec).dept)}catch(e){dept=''}}const dd=(()=>{try{return adDef(rec)||{}}catch(e){return{}}})();const mm=(AD&&AD.memo)||dd.memo,dt=(AD&&AD.date)||dd.date,gg=(AD&&AD.grade)||dd.grade;let r=qtFind(post,gg,dept,mm,dt);if(!(r&&r.q&&r.q.length)){try{const nm=window.__noticeMatch&&window.__noticeMatch(rec);if(nm&&nm.p.q&&nm.p.q.length)r={p:nm.p.post,g:[parseInt(nm.p.grade,10)||0],q:nm.p.q}}catch(e){}}return{on:true,q:r?r.q:[],c:(r&&r.c?r.c:scFor(post,gg,dept,r)).map(x=>String(x).replace(/ *,? *(ইমেইল|ইমেল|ই-মেইল|ই-মেল|[Ee]-?mail|ফোন|মোবাইল|[Pp]hone|[Mm]obile|[Cc]ell) *[:：].*$/,'').replace(/[ ,]+$/,'')).filter(x=>x).map(x=>/[।.!?]\s*$/.test(x)?x:x+'।')}};
@@ -2231,9 +2232,9 @@ const qtHtml=()=>{const i=cpQtInfo();if(!i.on)return'';const W=$('#cpLay').value
 const cpPlan=(a,F,O,T,H,W)=>{const G=cpGrid(F,O,a),tot=G.reduce((q,x)=>q+x.w,0),gw=G.map(x=>Math.floor(x.w*18460/tot)),two=O.ed||O.dc,ed=G.map((x,i)=>x.k.startsWith('ed')?gw[i]:0).filter(Boolean);
 const hdrH=two?420+Math.max(420,...['Name of Exam.','Board/University','Year','Div./Class/Grade','CGPA/GPA/%'].map((t,i)=>O.ed?cpLn(t,ed[i],110)*295+60:0)):500;
 const ex1=(H?800+($('#aAddr').value?340:0)+($('#aPost').value?380:0)+($('#aDept').value?380:0):0)+(T?400:0)+(rec&&!adOn('c')?400:0)+(adOn('c')?(H?0:800):0)+(()=>{const i=cpQtInfo();if(!i.on)return 0;const L=cpQtLay(i,18460),w1=L.w1,n1=i.q.reduce((q,t)=>q+cpLn(t,w1,115),0),n2=i.c.reduce((q,t)=>q+cpLn(t,L.w2,L.cw),0);return 420+Math.max(n1,n2,2)*270+160})();
-const base=10620-hdrH-350,capF=base-ex1,hs=a.map(r=>cpEst(r,G,gw,F,O)),out=[];let i=0;
-while(i<a.length){const f=!out.length,tg=W?(f?6:3):f?2:3,cap=(f?capF:base)*(W?(f?.9:.97):1),lim=W&&!f?cap*1.2:cap;let n=Math.min(tg,a.length-i);const sum=m=>hs.slice(i,i+m).reduce((q,x)=>q+x,0);while(n>1&&sum(n)>lim)n--;
-const sm0=sum(n),fill=cap*.93,ex=Math.max(0,fill-sm0)/n,h=W?hs.slice(i,i+n).map(x=>Math.round(x*(!f&&sm0>cap?cap/sm0:1))):hs.slice(i,i+n).map(x=>Math.round(x+Math.min(ex,Math.max(0,fill/tg-x))));
+const base=10620-hdrH-350,capF=base-ex1,hs=a.map(r=>cpEst(r,G,gw,F,O,W)),out=[];let i=0;
+while(i<a.length){const f=!out.length,tg=W?(f?6:3):f?2:3,cap=(f?capF:base)*(W?(f?.95:1):1),lim=W&&!f?cap*1.04:cap;let n=Math.min(tg,a.length-i);const sum=m=>hs.slice(i,i+m).reduce((q,x)=>q+x,0);while(n>1&&sum(n)>lim)n--;
+const sm0=sum(n),fill=cap*.93,ex=Math.max(0,fill-sm0)/n,h=W?hs.slice(i,i+n).map(x=>Math.round(x*(sm0>cap?cap/sm0:1))):hs.slice(i,i+n).map(x=>Math.round(x+Math.min(ex,Math.max(0,fill/tg-x))));
 out.push({rs:a.slice(i,i+n),off:i,hs:h});i+=n}
 return out};
 const cpData=()=>{const cs=$$('#cpCols input[data-a]:checked').map(x=>col(x.dataset.a)),s=$('#cpSrc').value,lay=$('#cpLay').value;let a=window.__cpOnly?R.filter(r=>window.__cpOnly.has(String(r.id))).sort((x,y)=>(x.no||0)-(y.no||0)):s=='a'?R.slice():s=='s'?R.filter(r=>sel.has(r.id)):s=='l'?slFind($('#cpSl').value||'',$('#cpSlMode').value).rows.slice().sort((x,y)=>(x.no||0)-(y.no||0)):view();{const qq=bn($('#cpQ').value||'').toLowerCase().split(/\s+/).filter(Boolean);if(qq.length&&!window.__cpOnly)a=a.filter(r=>qq.every(w=>S(r).includes(w)))}if($('#cpSort').value)a=srt(a,$('#cpSort').value,1);return{cs,a,lay,per:Math.max(1,Math.min(60,+$('#cpPer').value||(lay=='t'?15:lay=='l'?6:3)))}};
@@ -2312,7 +2313,7 @@ const c=cache[u];if(!c.rid)return'';const mw=PW*635,mh=PH*635,k=Math.min(mw/c.w,
 return`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${W}" cy="${H}"/><wp:docPr id="${id}" name="Photo ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="image${c.n}.${c.ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${c.rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}
 const qtDocx=()=>{const i=cpQtInfo();if(!i.on)return'';const L=cpQtLay(i,TW),w1=L.w1,w2=L.w2,cp=(t,sz)=>t.length?t.map(x=>wp(wr(x,x=='অথবা'?{b:1,s:sz}:{s:sz}),{jc:x=='অথবা'?'center':'both',af:30})).join(''):wp('',{}),c=(w,inner,shd,va)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${shd?'<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>':''}<w:vAlign w:val="${va}"/></w:tcPr>${inner}</w:tc>`;return`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:jc w:val="center"/>${BRD}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${w1}"/><w:gridCol w:w="${w2}"/></w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${c(w1,wp(wr('শিক্ষাগত যোগ্যতা ও অভিজ্ঞতা',{b:1,s:20}),{jc:'center'}),1,'center')}${c(w2,wp(wr('নির্বাচনী কমিটি',{b:1,s:20}),{jc:'center'}),1,'center')}</w:tr><w:tr>${c(w1,cp(i.q,20),0,'top')}${c(w2,cp(i.c,L.s),0,'top')}</w:tr></w:tbl>`+wp('',{af:60})};
 const SD=Math.max(1000,Math.floor((TW-(String($('#aInst').value).length*200+600))/2));
-const hdr=first=>{let body='';{const tc=(w,c)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${c}</w:tc>`,po={pb:!first,af:10};
+const LHX=CPLH,hdr=first=>{let body='';{const tc=(w,c)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${c}</w:tc>`,po={pb:!first,af:10};
 body+=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${SD}"/><w:gridCol w:w="${TW-2*SD}"/><w:gridCol w:w="${SD}"/></w:tblGrid><w:tr>${tc(SD,wp(logoRun(),{...po,jc:'right'}))}${tc(TW-2*SD,wp(wr($('#aInst').value,{b:1,s:36}),{...po,jc:'center'}))}${tc(SD,wp('',{...po,jc:'center'}))}</w:tr></w:tbl>`}
 if(H){if($('#aAddr').value)body+=wp(wr($('#aAddr').value,{s:20}),{jc:'center',af:20});if(!adOn('c')){if($('#aPost').value)body+=wp(wr('পদের নাম : '+$('#aPost').value,{b:1,s:22}),{jc:'center',af:10});if($('#aDept').value)body+=wp(wr('বিভাগ/দপ্তর : '+$('#aDept').value,{b:1,s:22}),{jc:'center',af:10})}}if(adOn('c'))body+=adDocx(wp,wr,lay=='t'?10540:18460);body+=qtDocx();
 if(rec&&!adOn('c'))body+=wp(wr(rec,{b:1,s:22}),{jc:'center',af:10});if(T)body+=wp(wr(T,{b:1,s:22}),{jc:'center',af:60});return body};
@@ -2330,20 +2331,20 @@ const hc=(w,t,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.gs?`<w:g
 const HT={sl:'SL',id:'Applicant ID',nm:"Name, Father's Name & Present Address",pm:'Permanent Address, Date of Birth & Others',ex:'Professional Experience',rm:'Remarks'},ET=['Name of Exam.','Board/University','Year','Div./\nClass/\nGrade','CGPA/GPA/% of Marks'],DT=['Doc','Cert.','Mark S.'];
 let r1='',r2='';G.forEach((x,i)=>{const w=gw[i];if(VMK.includes(x.k)){r1+=hc(w,HT[x.k],two?{vm:'r'}:{});if(two)r2+=hc(w,'',{vm:'c'})}else if(x.k=='ed0')r1+=hc(sm(gk('ed')),'Educational Qualification',{gs:5});else if(x.k=='dc0')r1+=hc(sm(gk('dc')),'Documents Submitted',{gs:3});if(x.k.startsWith('ed'))r2+=hc(w,ET[+x.k.slice(2)],{fit:1,one:+x.k.slice(2)==4});if(x.k.startsWith('dc'))r2+=hc(w,DT[+x.k.slice(2)],{fit:1})});
 let rows=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="400" w:hRule="atLeast"/><w:tblHeader/></w:trPr>${r1}</w:tr>`+(two?`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="400" w:hRule="atLeast"/><w:tblHeader/></w:trPr>${r2}</w:tr>`:'');
-const TCB=`<w:tcBorders>${['top','left','bottom','right'].map(q=>`<w:${q} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')}</w:tcBorders>`;const P=(t,o={})=>wp(wr(t,{s:16,b:o.b}),{jc:o.jc||'left',af:o.af||0});
+const TCB=`<w:tcBorders>${['top','left','bottom','right'].map(q=>`<w:${q} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')}</w:tcBorders>`;const P=(t,o={})=>`<w:p><w:pPr><w:spacing w:before="0" w:after="${o.af||0}" w:line="${LHX}" w:lineRule="exact"/><w:jc w:val="${o.jc||'left'}"/></w:pPr>${wr(t,{s:16,b:o.b})}</w:p>`;
 const NPX='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>',bc=(w,inner,vm)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${vm?`<w:vMerge${vm=='r'?' w:val="restart"':''}/>`:''}${TCB}</w:tcPr>${vm=='c'?NPX:(inner||wp(''))}</w:tc>`;
 const EDW=gk('ed');
 for(let n=0;n<rs.length;n++){const r=rs[n],edu=O.ed?(r.edu||[]):[];let H0=Math.max(1200,Math.round(hs[n]||0)||1200);
 let eg=[],dg=[];
 /* শিক্ষাগত যোগ্যতার প্রতিটি সারি নিজের স্বাভাবিক উচ্চতায় থাকবে (উপরে জমবে); বাড়তি জায়গা শেষ সারিতে যাবে */
-let eh=[];if(edu.length){eh=edu.map(e=>cpEdH(e,EDW));const S=sm(eh);if(S>H0)H0=S}
+let eh=[];if(edu.length){eh=edu.map(e=>cpEdH(e,EDW,true));const S=sm(eh);if(S>H0)H0=S}
 if(O.dc)dg=DOCS.map((q,i)=>[Math.round(H0*i/8),Math.round(H0*(i+1)/8)]);
 if(edu.length){let ac=0;eg=eh.map((x,i)=>{const s0=ac;ac=i==eh.length-1?H0:ac+x;return[Math.round(s0),Math.round(ac)]})}
 const pt=[0,H0];dg.concat(eg).forEach(q=>pt.push(q[0],q[1]));pt.sort((x,y)=>x-y);
 const ps=[];pt.forEach(x=>{if(!ps.length||x-ps[ps.length-1]>=50)ps.push(x)});ps[ps.length-1]=H0;
 const ix=x=>{let b=0,bd=1e9;ps.forEach((q,i)=>{const dd=Math.abs(q-x);if(dd<bd){bd=dd;b=i}});return b},NR=ps.length-1,span=q=>{const a0=ix(q[0]);let a1=ix(q[1]);if(a1<=a0)a1=a0+1;return[a0,Math.min(a1,NR)]},eS=eg.map(span),dS=dg.map(span);
-let nmx=F.has('photo')?wp(await photoXml(r)||'',{jc:'left',af:40}):'';nmx+=nameLines(r,F).map(l=>P(l.t,{b:l.b,af:20})).join('');
-const MC={sl:P(String((r.no||off+n+1)),{jc:'center'}),id:P(String(r.id||''),{jc:'center'}),nm:nmx,pm:permLines(r,F).map(l=>P(l.t,{b:l.b,af:20})).join(''),ex:(()=>{const B=expBlocks(r),PB=(t,ln)=>`<w:p><w:pPr>${ln?'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="3" w:color="000000"/></w:pBdr>':''}<w:spacing w:before="0" w:after="${ln?120:80}"/><w:jc w:val="left"/></w:pPr>${t?wr(t,{s:16,b:1}):''}</w:p>`;return B.map((x,bi)=>x.l.map(t=>P(t)).join('')+PB(x.d||'',bi<B.length-1)).join('')})(),rm:''};
+let nmx=F.has('photo')?wp(await photoXml(r)||'',{jc:'left',af:20}):'';nmx+=nameLines(r,F).map(l=>P(l.t,{b:l.b,af:8})).join('');
+const MC={sl:P(String((r.no||off+n+1)),{jc:'center'}),id:P(String(r.id||''),{jc:'center'}),nm:nmx,pm:permLines(r,F).map(l=>P(l.t,{b:l.b,af:8})).join(''),ex:(()=>{const B=expBlocks(r),PB=(t,ln)=>`<w:p><w:pPr>${ln?'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="3" w:color="000000"/></w:pBdr>':''}<w:spacing w:before="0" w:after="${ln?60:40}" w:line="${LHX}" w:lineRule="exact"/><w:jc w:val="left"/></w:pPr>${t?wr(t,{s:16,b:1}):''}</w:p>`;return B.map((x,bi)=>x.l.map(t=>P(t)).join('')+PB(x.d||'',bi<B.length-1)).join('')})(),rm:''};
 for(let k=0;k<NR;k++){let cells='';
 for(let i=0;i<G.length;i++){const kk=G[i].k,w=gw[i];
 if(MC[kk]!==undefined){cells+=bc(w,k==0?MC[kk]:'',NR>1?(k==0?'r':'c'):'')}
