@@ -3670,9 +3670,14 @@ function scView(){
       '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button type="button" class="uxScAd">➕ নতুন সদস্য যোগ</button><span class="grow"></span><button type="button" class="uxScCx">বাতিল</button><button type="button" class="p uxScSv">💾 সংরক্ষণ</button></div>'};
   const h=idx.map(i=>'<div class="uxIt uxScG '+(isChg(i)?'st-chg':'st-same')+'"'+(isChg(i)||showAll?'':' hidden')+' data-i="'+i+'">'+cardInner(i)+'</div>').join('');
   const ov=document.createElement('div');ov.className='uxOv uxScViewOv';
-  ov.innerHTML='<div class="uxBox" role="dialog" aria-modal="true"><div class="uxHd"><b>📋 নির্বাচনী কমিটির তালিকা — সর্বশেষ আপডেট</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd"><div class="mut" style="margin:0 0 8px"><b id="uxScN">'+bd(nChg)+'</b> টি পদ-তালিকা আপডেট করা হয়েছে (মোট '+bd(idx.length)+' টি তালিকার মধ্যে)।</div><label style="display:flex;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;cursor:pointer"><input type="checkbox" id="uxScAll"'+(showAll?' checked':'')+'> সব পদের তালিকা দেখান (অপরিবর্তিতসহ)</label>'+h+'</div><div class="uxFt"><span class="uxSum"></span><button type="button" class="uxCancel">বন্ধ</button></div></div>';
+  ov.innerHTML='<div class="uxBox" role="dialog" aria-modal="true"><div class="uxHd"><b>📋 নির্বাচনী কমিটির তালিকা — সর্বশেষ আপডেট</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd"><button type="button" class="d uxScDel" style="float:right;margin:0 0 6px 10px" title="সংরক্ষিত (আপলোড/সম্পাদিত) তালিকা মুছে মূল ডিফল্টে ফিরুন">🗑 সংরক্ষিত তালিকা মুছুন</button><div class="mut" style="margin:0 0 8px"><b id="uxScN">'+bd(nChg)+'</b> টি পদ-তালিকা আপডেট করা হয়েছে (মোট '+bd(idx.length)+' টি তালিকার মধ্যে)।</div><label style="display:flex;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;cursor:pointer"><input type="checkbox" id="uxScAll"'+(showAll?' checked':'')+'> সব পদের তালিকা দেখান (অপরিবর্তিতসহ)</label>'+h+'</div><div class="uxFt"><span class="uxSum"></span><button type="button" class="uxCancel">বন্ধ</button></div></div>';
   document.body.appendChild(ov);document.addEventListener('keydown',escK);
   const al=ov.querySelector('#uxScAll');
+  ov.querySelector('.uxScDel').onclick=()=>{
+    if(!confirm('⚠ সংরক্ষিত নির্বাচনী কমিটির তালিকা মুছে মূল (ডিফল্ট) অবস্থায় ফিরবে। আপলোড ও সম্পাদনা করা সব পরিবর্তন স্থায়ীভাবে মুছে যাবে।\n\nএই কাজ ফেরানো যাবে না (আগে Backup নিয়ে রাখা ভালো)। মুছে ফেলবেন?'))return;
+    try{fill(AD_SC,DEF_SC);ls.del(KC)}catch(e){console.error(e);toast('⚠ মোছা যায়নি');return}
+    try{badges()}catch(e){}try{cpRe()}catch(e){}
+    closeModal();toast('🗑 সংরক্ষিত নির্বাচনী কমিটির তালিকা মুছে ফেলা হয়েছে')};
   const dirty=()=>Object.keys(draft).length>0;
   const tryClose=()=>{if(dirty()&&!confirm('সংরক্ষণ না করা সম্পাদনা আছে — বন্ধ করলে তা হারাবে। বন্ধ করবেন?'))return;closeModal()};
   ov.querySelector('.uxX').onclick=ov.querySelector('.uxCancel').onclick=tryClose;
@@ -5671,7 +5676,11 @@ function mount(){const bx=document.querySelector('.uxBtns');if(!bx||$('#tlBtn'))
     info:'<p class="mut" style="margin:0 0 8px">ফাইল: <b>'+esc(f.name)+'</b> — <b>'+bnd(groups.length)+'</b> টি বিভাগ/ইনস্টিটিউট/সেন্টার, প্রায় <b>'+bnd(n)+'</b> জন শিক্ষক।'+(old?' এড করলে আগের তালিকা ('+esc(old.name)+') প্রতিস্থাপিত হবে।':'')+'</p>',
     ok:()=>{if(save({name:f.name,ts:Date.now(),n,groups})){sync();tst('✓ Teacher List এড হয়েছে — '+bnd(groups.length)+' টি বিভাগ, প্রায় '+bnd(n)+' জন')}else tst('⚠ ব্রাউজারে সংরক্ষণ হয়নি (জায়গা শেষ?)')}})}
   catch(e){console.error(e);tst('⚠ '+(e&&e.message||e))}};
- $('#tlView').onclick=()=>{const d=load();if(!d)return;modal({title:'Teacher List — সংরক্ষিত',groups:d.groups,edit:true,info:'<p class="mut" style="margin:0 0 4px;color:#0a7a3d">✏️ যেকোনো ঘরে (বিভাগের নামসহ) <b>ডাবল ক্লিক</b> করে নাম/তথ্য বদলান — Enter = ঠিক, Esc = বাতিল। শেষে নিচের “💾 সংশোধিত তালিকা আপডেট” চাপুন।</p><p class="mut" style="margin:0 0 8px">ফাইল: <b>'+esc(d.name)+'</b> — '+bnd(d.groups.length)+' টি বিভাগ, প্রায় '+bnd(d.n)+' জন শিক্ষক। (এড করা হয়েছে: '+esc(new Date(d.ts).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))+')</p>'})};
+ $('#tlView').onclick=()=>{const d=load();if(!d)return;const ov=modal({title:'Teacher List — সংরক্ষিত',groups:d.groups,edit:true,info:'<button type="button" id="tlDel" class="d" style="float:right;margin:0 0 6px 10px" title="সংরক্ষিত Teacher List টুল থেকে স্থায়ীভাবে মুছে ফেলুন">🗑 সংরক্ষিত তালিকা মুছুন</button><p class="mut" style="margin:0 0 4px;color:#0a7a3d">✏️ যেকোনো ঘরে (বিভাগের নামসহ) <b>ডাবল ক্লিক</b> করে নাম/তথ্য বদলান — Enter = ঠিক, Esc = বাতিল। শেষে নিচের “💾 সংশোধিত তালিকা আপডেট” চাপুন।</p><p class="mut" style="margin:0 0 8px">ফাইল: <b>'+esc(d.name)+'</b> — '+bnd(d.groups.length)+' টি বিভাগ, প্রায় '+bnd(d.n)+' জন শিক্ষক। (এড করা হয়েছে: '+esc(new Date(d.ts).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))+')</p>'});
+  const dl=ov.querySelector('#tlDel');if(dl)dl.onclick=()=>{
+   if(!confirm('⚠ সংরক্ষিত Teacher List ('+d.name+') স্থায়ীভাবে মুছে যাবে।\n\nএই কাজ ফেরানো যাবে না (আগে Backup নিয়ে রাখা ভালো)। মুছে ফেলবেন?'))return;
+   try{localStorage.removeItem(LK)}catch(e){tst('⚠ মোছা যায়নি');return}
+   guard=null;close();sync();tst('🗑 সংরক্ষিত Teacher List মুছে ফেলা হয়েছে')}};
  sync()}
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
