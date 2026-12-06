@@ -844,7 +844,10 @@ function dobBatch(list){list=list||[];list.forEach(dobFix);const ref=ageRefFrom(
 function nrAll(a){return dobBatch((a||[]).map(nr))}
 const nr=r=>dobFix({...r,name:tc(r.name),father:tc(r.father),mobile:fixm(r.mobile),dob:fmtD(r.dob),exp:(r.exp||[]).map(x=>({...x,f:fmtD(x.f),e:fmtD(x.e)}))});
 let svT=0,tT=0;
-function ensureNo(){let mx=Math.max(0,...Object.values(NM));R.forEach(r=>{if(NM[r.id]==null)NM[r.id]=r.no||++mx;r.no=NM[r.id]})}
+/* আপলোডকৃত ফাইলের SL-ই টুলের SL (ফাঁকা/ডুপ্লিকেট হলে আগের ক্রম বা নতুন ক্রম) */
+function slNum(r){const n=parseInt(String(r&&r.sl!=null?r.sl:'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,''),10);return n>0?n:0}
+function slAssign(L,keepOld){const cnt={};L.forEach(r=>{const u=slNum(r);if(u)cnt[u]=(cnt[u]||0)+1});let mx=Math.max(0,...Object.values(NM),...Object.keys(cnt).map(Number));L.forEach(r=>{const u=slNum(r);if(u&&cnt[u]==1)NM[r.id]=u;else if(NM[r.id]==null)NM[r.id]=(keepOld&&r.no)||++mx;r.no=NM[r.id]})}
+function ensureNo(){slAssign(R,true)}
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms||2800)}
 function sv(){clearTimeout(svT);svT=setTimeout(svNow,250)}
 async function svNow(){clearTimeout(svT);if(!rec)return false;const o=JSON.parse(JSON.stringify({name:rec,R,RJ,hid:[...hid],hidV:2,D:[...D],nm:NM,ts:Date.now(),created:cur.created||(cur.created=Date.now()),src:cur.src||'',ad:AD,kp:KP,npd:NPD},(k,v)=>k[0]=='_'?undefined:v));
@@ -857,7 +860,7 @@ async function openRecord(name,quiet){const o=await store.get(name);if(!o||o.arc
 function fin(rs){
 if(!rs.length){$('#stat').textContent='⚠ কোনো আবেদনকারী পাওয়া যায়নি। টেবিলের HTML দিয়েছেন তো?';return}
 try{dobBatch(rs)}catch(e){console.warn('dobBatch',e)}
-const b=rs.length;{let mx=Math.max(0,...Object.values(NM));rs.forEach(r=>{if(NM[r.id]==null)NM[r.id]=++mx;r.no=NM[r.id]})}rs.filter(r=>D.has(r.id)).forEach(r=>{const i=RJ.findIndex(x=>x.id==r.id),o=i<0?null:RJ[i],keep=o&&o.photo&&String(o.photo).startsWith('data:');const n={...r,rjAt:o?o.rjAt:Date.now()};if(keep){n.photo=o.photo;n.big=o.big;n.pn=o.pn}if(i<0)RJ.push(n);else RJ[i]=n});rs=rs.filter(r=>!D.has(r.id));rs.forEach(r=>{const p=PM[r.id];if(p){r.pn=p.pn||String(r.photo||'').split('/').pop();r.photo=p.photo;r.big=p.big}});hist=[];sel.clear();flt=[];R=rs;hid=new Set(DH);
+const b=rs.length;slAssign(rs,false);rs.filter(r=>D.has(r.id)).forEach(r=>{const i=RJ.findIndex(x=>x.id==r.id),o=i<0?null:RJ[i],keep=o&&o.photo&&String(o.photo).startsWith('data:');const n={...r,rjAt:o?o.rjAt:Date.now()};if(keep){n.photo=o.photo;n.big=o.big;n.pn=o.pn}if(i<0)RJ.push(n);else RJ[i]=n});rs=rs.filter(r=>!D.has(r.id));rs.forEach(r=>{const p=PM[r.id];if(p){r.pn=p.pn||String(r.photo||'').split('/').pop();r.photo=p.photo;r.big=p.big}});hist=[];sel.clear();flt=[];R=rs;hid=new Set(DH);
 const q=!rs.some(r=>r.edu.length),ne=rs.filter(r=>!r.edu.length).length,nm=rs.filter(r=>!okm(r.mobile)).length;
 $('#stat').textContent=`✓ ${b} জন লোড (রেকর্ড: ${rec}), ${b-rs.length} জন আগে মুছে ফেলা ছিল বলে বাদ। ${q?'':`শিক্ষাগত যোগ্যতা নেই: ${ne} জন, `}মোবাইল নম্বর ১১ ডিজিটের নয় (লাল চিহ্ন): ${nm} জন`+(ne>b/2&&!q?' (⚠ শিক্ষার অংশ ঠিকমতো পড়া যায়নি হতে পারে)':'')+(rs.some(r=>r.photo&&!r.photo.startsWith('data:'))?' → ছবি দেখতে উপরের “ছবির ফোল্ডার” ঘর থেকে সেভ করা _files ফোল্ডারটি দিন':'');sv();init();recRender()}
 /* data view */
