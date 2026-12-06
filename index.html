@@ -193,6 +193,20 @@ nav.tabs button[data-t=dup]::before{content:"👥 "}nav.tabs button[data-t=arc]:
 </style>
 <style id="rgCss">
 .rgc .sbsel{margin-bottom:6px}
+.rgms{position:relative;margin-bottom:6px}
+#rgMsBtn{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left;margin-bottom:0}
+#rgMsTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rgmp{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:50;background:#fff;color:inherit;border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px}
+.rgmp[hidden]{display:none}
+.rgmh{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12px}
+.rgmh input{flex:1 1 auto;min-width:0;padding:4px 6px;font-size:12px}
+#rgMsList{max-height:240px;overflow:auto}
+#rgMsList label{display:flex;align-items:flex-start;gap:6px;padding:4px 3px;font-size:12.5px;cursor:pointer;border-radius:5px;line-height:1.35}
+#rgMsList label:hover{background:var(--hl)}
+#rgMsList input{margin-top:3px;flex:none}
+#rgMsList small{color:#777}
+#rgInfo{white-space:pre-line}
+.rgpl{display:block}
 .rgin{width:100%;padding:6px 9px;font-size:13px;margin-bottom:8px}
 .rgbox{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--pr);background:var(--hl);border-radius:10px;padding:8px 6px;min-height:72px}
 .rgl{font-size:12px;color:var(--thc);font-weight:600}
@@ -718,6 +732,7 @@ el.textContent='\u09b8\u09b0\u09cd\u09ac\u09b6\u09c7\u09b7 \u0986\u09aa\u09a1\u0
 <aside class="side noprint">
 <div class="sbc"><h3 id="sbH3" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap"><span style="white-space:nowrap">বর্তমান রেকর্ড</span><span id="sbDd2" style="display:flex;gap:4px;flex:1 1 auto;min-width:0;justify-content:flex-end"><select id="sbMemo" title="স্মারক নং অনুযায়ী রেকর্ড তালিকা ফিল্টার" style="flex:1 1 0;width:auto;min-width:0;max-width:96px;font-size:12px;padding:3px 4px;font-weight:600"><option value="">স্মারক: সব</option></select><select id="sbCat" title="ক্যাটাগরি অনুযায়ী রেকর্ড তালিকা ফিল্টার" style="flex:1 1 0;width:auto;min-width:0;max-width:96px;font-size:12px;padding:3px 4px;font-weight:600"><option value="">ক্যাটাগরি: সব</option><option value="t">শিক্ষক</option><option value="o">কর্মকর্তা</option><option value="e">কর্মচারী</option></select></span></h3><input id="sbRecQ" class="sbsel" placeholder="🔍 রেকর্ড খুঁজুন (নাম / স্মারক)…" autocomplete="off" title="লিখে খুঁজুন — Enter চাপলে প্রথম ফলাফল বাছাই হবে" style="margin-bottom:6px"><select id="sbRec" class="sbsel" title="রেকর্ড বদলান"><option value="">— কোনো রেকর্ড নেই —</option></select><div class="kv"><span>মোট আবেদনকারীর সংখ্যা :</span><b id="sbTot">0</b></div><div class="kv"><span>Rejected :</span><b class="r" id="sbRj">0</b></div><div class="kv"><span>যোগ্য প্রার্থীর সংখ্যা :</span><b id="sbN">0</b></div></div>
 <div class="sbc rgc"><h3>🔢 রেঞ্জ অনুযায়ী হিসাব</h3>
+<div class="rgms" id="rgMs"><button type="button" id="rgMsBtn" class="sbsel" title="এক বা একাধিক পদ (রেকর্ড) বেছে নিন; কিছু না বাছলে বর্তমান রেকর্ড ধরা হবে" aria-haspopup="listbox" aria-expanded="false"><span id="rgMsTxt">📋 পদ নির্বাচন: বর্তমান রেকর্ড</span><span aria-hidden="true">▾</span></button><div class="rgmp" id="rgMsPop" hidden><div class="rgmh"><input id="rgMsQ" type="search" placeholder="🔍 পদ খুঁজুন…" autocomplete="off"><a href="#" id="rgMsAll">সব</a><a href="#" id="rgMsNone">কিছুই না</a></div><div id="rgMsList" role="listbox" aria-multiselectable="true"></div></div></div>
 <select id="rgMode" class="sbsel" title="ক্রম (SL) বা আইডি দিয়ে হিসাব"><option value="sl">ক্রম (SL) অনুযায়ী</option><option value="id">আইডির শেষ ৩ ডিজিট অনুযায়ী</option></select>
 <input id="rgIn" class="rgin" placeholder="যেমন: 1-50, 60, 75-90" autocomplete="off" title="কমা দিয়ে লিখুন; ধারাবাহিক হলে 5-10। আইডি মোডে পুরো আইডিও (198000003-198000050) চলবে">
 <div class="rgbox" id="rgBox"><div class="rgl">রেঞ্জে যোগ্য প্রার্থী</div><div class="rgn" id="rgN">—</div></div>
@@ -2653,15 +2668,47 @@ const b=$('#aRes');if(b)b.addEventListener('mousedown',()=>{save();remember(KP,'
 
 </script><script>
 /* রেঞ্জ অনুযায়ী যোগ্য প্রার্থী গণনা (বর্তমান রেকর্ডের R = যোগ্য প্রার্থী) */
-window.rgCalc=function(){const v=($('#rgIn').value||'').trim(),box=$('#rgBox'),n=$('#rgN'),inf=$('#rgInfo'),m=$('#rgMode').value;box.classList.remove('bad');
+/* একাধিক পদ (রেকর্ড) নির্বাচন — রেঞ্জ অনুযায়ী হিসাব */
+const RGS=new Set();let rgTok=0;
+const rgNames=()=>{const ns=Object.keys(META).filter(n=>!UPGS.some(u=>u.recName==n));if(rec&&!ns.includes(rec))ns.push(rec);return ns.sort((a,b)=>a.localeCompare(b,'bn',{numeric:true}))};
+function rgFindIn(rows,text,m){const{set,bad}=slParse(text||''),cnt={},hit=[];rows.forEach(r=>{const h=slKeys(r,m).filter(k=>set.has(k));if(h.length){hit.push(r);h.forEach(k=>cnt[k]=(cnt[k]||0)+1)}});
+return{set,bad,rows:hit,cnt,miss:[...set].filter(n=>!cnt[n]).sort((x,y)=>x-y),multi:m=='id'?Object.keys(cnt).map(Number).filter(k=>k<=999&&cnt[k]>1).sort((x,y)=>x-y):[]}}
+async function rgRowsOf(n){if(n==rec)return R;const o=await store.get(n);if(!o)return null;const d=new Set(o.D||[]);return nrAll(o.R||[]).filter(r=>!d.has(r.id))}
+function rgMsLabel(){const t=$('#rgMsTxt'),k=RGS.size;t.textContent=k?'📋 '+k+'টি পদ নির্বাচিত':'📋 পদ নির্বাচন: বর্তমান রেকর্ড';$('#rgMsBtn').title=k?[...RGS].join('\n'):'এক বা একাধিক পদ (রেকর্ড) বেছে নিন; কিছু না বাছলে বর্তমান রেকর্ড ধরা হবে'}
+function rgMsFill(){const L=$('#rgMsList'),q=($('#rgMsQ').value||'').trim().toLowerCase(),ns=rgNames();
+L.innerHTML=ns.length?'':'<div class="mut" style="padding:6px;font-size:12px">কোনো রেকর্ড নেই</div>';
+ns.filter(n=>!q||n.toLowerCase().includes(q)).forEach(n=>{const lb=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=RGS.has(n);
+cb.onchange=()=>{cb.checked?RGS.add(n):RGS.delete(n);rgMsLabel();rgCalc()};
+const sp=document.createElement('span');sp.textContent=n;if(n==rec){const sm=document.createElement('small');sm.textContent='  (বর্তমান)';sp.appendChild(sm)}
+lb.append(cb,sp);L.appendChild(lb)})}
+function rgMsOpen(o){const p=$('#rgMsPop');p.hidden=!o;$('#rgMsBtn').setAttribute('aria-expanded',o?'true':'false');if(o){$('#rgMsQ').value='';rgMsFill();$('#rgMsQ').focus()}}
+$('#rgMsBtn').addEventListener('click',()=>rgMsOpen($('#rgMsPop').hidden));
+$('#rgMsQ').addEventListener('input',rgMsFill);
+$('#rgMsAll').addEventListener('click',e=>{e.preventDefault();rgNames().forEach(n=>RGS.add(n));rgMsFill();rgMsLabel();rgCalc()});
+$('#rgMsNone').addEventListener('click',e=>{e.preventDefault();RGS.clear();rgMsFill();rgMsLabel();rgCalc()});
+document.addEventListener('mousedown',e=>{if(!$('#rgMsPop').hidden&&!e.target.closest('#rgMs'))rgMsOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#rgMsPop').hidden)rgMsOpen(false)});
+/* রেঞ্জ অনুযায়ী যোগ্য প্রার্থী গণনা (বর্তমান রেকর্ডের R = যোগ্য প্রার্থী; একাধিক পদ বাছলে প্রতিটির আলাদা ও মোট) */
+window.rgCalc=async function(){const tok=++rgTok,v=($('#rgIn').value||'').trim(),box=$('#rgBox'),n=$('#rgN'),inf=$('#rgInfo'),m=$('#rgMode').value,lab=m=='id'?'আইডি':'ক্রম';box.classList.remove('bad');
+for(const x of[...RGS])if(!rgNames().includes(x))RGS.delete(x);rgMsLabel();
 if(!v){n.textContent='—';inf.textContent='ক্রম বা আইডির রেঞ্জ লিখুন';return}
+if(!RGS.size){
 if(!R.length){n.textContent='0';inf.textContent='বর্তমান রেকর্ডে কোনো যোগ্য প্রার্থী নেই';return}
 const f=slFind(v,m);n.textContent=f.rows.length;
-let s=(m=='id'?'আইডি':'ক্রম')+' রেঞ্জে '+f.set.size+'টি নম্বরের মধ্যে '+f.rows.length+' জন যোগ্য (মোট যোগ্য '+R.length+' জন)';
+let s=lab+' রেঞ্জে '+f.set.size+'টি নম্বরের মধ্যে '+f.rows.length+' জন যোগ্য (মোট যোগ্য '+R.length+' জন)';
 if(f.miss.length)s+=' · যাদের পাওয়া যায়নি/Reject: '+f.miss.slice(0,12).join(', ')+(f.miss.length>12?'… (মোট '+f.miss.length+')':'');
 if(f.multi.length)s+=' · ⚠ একই শেষ ৩ ডিজিটে একাধিক আইডি: '+f.multi.join(', ');
 if(f.bad.length){box.classList.add('bad');s+=' · বোঝা যায়নি: '+f.bad.join(', ')}
-inf.textContent=s};
+inf.textContent=s;return}
+n.textContent='…';inf.textContent='হিসাব হচ্ছে…';
+const names=rgNames().filter(x=>RGS.has(x)),out=[];let tot=0,all=0,bad=[];
+for(const nm of names){let rows=null;try{rows=await rgRowsOf(nm)}catch(_){}if(tok!=rgTok)return;
+if(!rows){out.push('• '+nm+' : ডাটা পাওয়া যায়নি');continue}
+const f=rgFindIn(rows,v,m);tot+=f.rows.length;all+=rows.length;if(f.bad.length)bad=f.bad;
+out.push('• '+nm+' : '+f.rows.length+' জন (যোগ্য '+rows.length+' জনের মধ্যে)'+(f.multi.length?' · ⚠ একই শেষ ৩ ডিজিট: '+f.multi.join(', '):''))}
+if(tok!=rgTok)return;
+n.textContent=tot;if(bad.length)box.classList.add('bad');
+inf.textContent=names.length+'টি পদে '+lab+' রেঞ্জ অনুযায়ী মোট '+tot+' জন যোগ্য (মোট যোগ্য '+all+' জন)\n'+out.join('\n')+(bad.length?'\nবোঝা যায়নি: '+bad.join(', '):'')};
 $('#rgIn').addEventListener('input',rgCalc);$('#rgMode').addEventListener('change',rgCalc);rgCalc();
 </script>
 <script>
