@@ -3959,9 +3959,16 @@ const showDone=(r,done,note,pending,view)=>{const mb=document.getElementById('mb
   const q=(e[0].q||[]).map(t=>/^(অথবা|or)$/i.test(String(t).trim())?'<p style="text-align:center;margin:4px 0"><b>'+esc(t)+'</b></p>':'<p style="margin:4px 0">'+esc(t)+'</p>').join('')||'<span class="mut">—</span>';
   return`<tr data-pi="${groups.indexOf(g)}"><td ${td} data-c="sl">${esc(g.k)}</td><td ${td} data-c="main">${c2}${upd.length?'<div class="mut" style="font-size:12px;margin-top:4px">✓ আপডেট: '+upd.map(esc).join(', ')+'</div>':''}</td><td ${td.replace('white-space:normal','white-space:nowrap')} data-c="cnt">${c3}</td><td ${td} data-c="q">${q}</td></tr>`}).join('');
  const th='style="border:1px solid #333;padding:6px 8px;background:#e8f3ec;text-align:center"';
+ const dlRaw=String(r.deadline||(()=>{try{return hdDlFind(r.terms||[])}catch(e){return''}})()||'').trim();
+ const dlBox=(()=>{const base='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:9px 14px;border-radius:8px;cursor:pointer;';
+  if(!dlRaw)return '<div id="hdDl" title="ডাবল ক্লিক করে শেষ তারিখ যোগ করুন" style="'+base+'border:2px dashed #b9a56a;background:#fffaf0;color:#7a6a3a"><span style="font-weight:700">📅 আবেদনপত্র দাখিলের শেষ তারিখ:</span><span>বিজ্ঞপ্তিতে পাওয়া যায়নি — ডাবল ক্লিক করে যোগ করুন</span></div>';
+  const s=adBn(dlRaw),m=s.match(/[০-৯]{1,2}\s*\/\s*[০-৯]{1,2}\s*\/\s*[০-৯]{4}/);
+  let body;if(m){const i=s.indexOf(m[0]);body=esc(s.slice(0,i))+'<mark style="background:#ffe14d;color:#7a1f00;font-weight:800;padding:2px 10px;border-radius:5px;font-size:15px;box-shadow:0 0 0 1px #e0b800 inset">'+esc(m[0])+'</mark>'+esc(s.slice(i+m[0].length))}else body='<mark style="background:#ffe14d;color:#7a1f00;font-weight:800;padding:2px 10px;border-radius:5px">'+esc(s)+'</mark>';
+  return '<div id="hdDl" title="ডাবল ক্লিক করে সংশোধন করুন" style="'+base+'border:2px solid #e08a00;background:#fff1cc;color:#5c3b00"><span style="font-weight:700">📅 আবেদনপত্র দাখিলের শেষ তারিখ:</span><span>'+body+'</span></div>'})();
  mb.innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0">📢 ${pending?'নিয়োগ বিজ্ঞপ্তি — ডাটাবেজে যোগের প্রিভিউ':view?'সর্বশেষ সংরক্ষিত নিয়োগ বিজ্ঞপ্তি':'নিয়োগ বিজ্ঞপ্তি ডাটাবেজে যোগ হয়েছে'}</h2><span class="grow"></span>${pending?'<button id="hdSave" type="button" class="p" style="font-weight:700;margin-right:8px">💾 সংরক্ষণ</button>':''}<button id="hdX" type="button">✕ বন্ধ</button></div>
  <div class="row" style="align-items:center;gap:8px;flex-wrap:${view?'nowrap':'wrap'};margin:6px 0">${view?(note?'<span class="mut">'+esc(note)+'</span>':'')+'<input id="hdNq" type="search" autocomplete="off" placeholder="🔍 স্মারক / তারিখ / পদ দিয়ে খুঁজুন" title="লিখে Enter চাপলে প্রথম মিলটি খুলবে" style="flex:1 1 0;min-width:0;width:auto"><select id="hdNs" title="টুলে থাকা সব নিয়োগ বিজ্ঞপ্তি (স্মারক ও তারিখসহ)" style="flex:0 1 auto;width:auto;max-width:48%;min-width:0"></select>':'<span class="mut">স্মারক নং-ঢাপ্রপ্রবি/'+esc(adBn(r.memo))+'; তারিখ: '+esc(adBn(r.date))+' খ্রি. '+(note?'· '+esc(note):'')+'</span>'}</div>
  <div style="margin:6px 0"><b>${esc(adBn(String(r.posts.length)))}টি পদ</b> ${pending?'পাওয়া গেছে — সংরক্ষণ চাপলে ডাটাবেজে যোগ হবে':'ডাটাবেজে সংরক্ষিত'} (স্মারক নং, তারিখ, পদের নাম, বিভাগ/দপ্তর, গ্রেড-বেতন, পদসংখ্যা${r.posts.some(p=>p.q&&p.q.length)?', শিক্ষাগত যোগ্যতা ও অভিজ্ঞতা':''})। সংরক্ষণের পর HTML ফাইল আপলোড করলে ফাইলের নামে <code style="display:inline">[${esc(r.memo?bnD(r.memo):'স্মারক')}_${esc(r.date?r.date.replace(/\//g,'-'):'দিন-মাস-সাল')}]</code> ধাঁচের ট্যাগ থাকলে এখান থেকে তথ্য রেকর্ডে বসবে।${done.length?' ইতোমধ্যে '+esc(adBn(String(done.length)))+'টি রেকর্ড আপডেট হয়েছে।':''} <b style="color:#0b6b3a">✎ টেবিলের যেকোনো ঘরে ডাবল ক্লিক করলে তথ্য সংশোধন করা যাবে।</b></div>
+${dlBox}
  <div id="hdTbl" style="max-height:62vh;overflow:auto"><table style="border-collapse:collapse;width:100%;font-size:13.5px"><thead><tr><th ${th}>ক্রমিক নং</th><th ${th}>পদের নাম, বিভাগ/দপ্তর,<br>বেতন স্কেল ও গ্রেড<br>(জাঃবেঃস্কেল ২০২৬ অনুযায়ী)</th><th ${th}>পদ সংখ্যা</th><th ${th}>শিক্ষাগত যোগ্যতা ও অভিজ্ঞতা</th></tr></thead><tbody>${rows}</tbody></table></div>`;
  /* ---------- ডাবল ক্লিকে সংশোধন ---------- */
  {const tb=mb.querySelector('tbody');
@@ -3998,7 +4005,17 @@ const showDone=(r,done,note,pending,view)=>{const mb=document.getElementById('mb
   td.onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;e.stopPropagation();if(b.dataset.a=='ok')save();else redraw()};
   td.onkeydown=e=>{if(e.key=='Escape'){e.preventDefault();redraw()}else if(e.key=='Enter'&&(e.ctrlKey||e.target.tagName=='INPUT')){e.preventDefault();save()}};
   td.ondblclick=e=>e.stopPropagation();
- }}
+ }
+  const dl=mb.querySelector('#hdDl');
+  if(dl)dl.ondblclick=()=>{if(dl.querySelector('input'))return;try{window.getSelection().removeAllRanges()}catch(e){}
+   dl.style.display='block';
+   dl.innerHTML='<div style="font-size:12px;color:#8a5a00;font-weight:700">আবেদনপত্র দাখিলের শেষ তারিখ (যেমন: ১৭/০৮/২০২৬ খ্রি. (সোমবার) রাত ১১:৫৯ মিনিট)</div><input data-f="dl" '+inS+' value="'+eh(r.deadline||'')+'"><div style="margin-top:4px"><button type="button" data-a="ok" class="p" style="font-weight:700">✓ সংরক্ষণ</button> <button type="button" data-a="no">✕ বাতিল</button></div>';
+   const inp=dl.querySelector('input');inp.focus();
+   const sv=()=>{r.deadline=inp.value.trim();const ok=persist();toast(pending?'✓ সংশোধিত (সংরক্ষণ বাটনে চাপলে ডাটাবেজে যাবে)':ok?'✓ শেষ তারিখ সংরক্ষিত হয়েছে':'⚠ ব্রাউজারে সংরক্ষণ হয়নি (রিলোডে হারাবে)');redraw()};
+   dl.onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;e.stopPropagation();if(b.dataset.a=='ok')sv();else redraw()};
+   dl.onkeydown=e=>{if(e.key=='Escape'){e.preventDefault();redraw()}else if(e.key=='Enter'){e.preventDefault();sv()}};
+   dl.ondblclick=e=>e.stopPropagation()};
+  }
  document.getElementById('hdX').onclick=()=>document.getElementById('modal').classList.remove('on');
  /* সব নিয়োগ বিজ্ঞপ্তির সার্চ + ড্রপডাউন (শুধু "দেখুন" মোডে) */
  if(view){const nq=document.getElementById('hdNq'),ns=document.getElementById('hdNs');if(nq&&ns){
@@ -4019,6 +4036,17 @@ const showDone=(r,done,note,pending,view)=>{const mb=document.getElementById('mb
   nq.oninput=()=>fill(nq.value);
   nq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(cur.length)open(cur[0].x)}};
  }}const sb=document.getElementById('hdSave');if(sb)sb.onclick=()=>{const ok=saveNotice(r);sb.textContent=ok?'✓ সংরক্ষিত':'⚠ সংরক্ষণ হয়নি';sb.disabled=true;toast(ok?'✓ ডাটাবেজে সংরক্ষিত হয়েছে':'⚠ ব্রাউজারে সংরক্ষণ হয়নি (রিলোডে হারাবে)')};document.getElementById('modal').classList.add('on')};
+const hdDlFind=L=>{try{const D=/([০-৯0-9]{1,2})\s*[\/\-.]\s*([০-৯0-9]{1,2})\s*[\/\-.]\s*([০-৯0-9]{4})/;
+ const WD=/(রবিবার|সোমবার|মঙ্গলবার|বুধবার|বৃহস্পতিবার|বৃহস্পতিবার|শুক্রবার|শনিবার)/,TM=/(রাত|বিকাল|দুপুর|সকাল)\s*([০-৯0-9]{1,2}\s*[:.]\s*[০-৯0-9]{2})/;
+ const build=w=>{const m=w.match(D);if(!m)return'';const rest=w.slice(w.indexOf(m[0])+m[0].length,w.indexOf(m[0])+m[0].length+90);
+  const wd=rest.match(WD),tm=rest.match(TM);
+  return m[1]+'/'+m[2]+'/'+m[3]+' খ্রি.'+(wd?' ('+wd[1]+')':'')+(tm?' '+tm[1]+' '+tm[2].replace(/\s+/g,'')+' মিনিট':'')};
+ const A=Array.from(L||[]).map(x=>String(x||''));
+ for(let i=0;i<A.length;i++){const w=A[i]+' '+(A[i+1]||'');
+  if(/আগ্রহী|অনলাইনে\s*আবেদন\s*কর|আবেদন\s*করিতে\s*হইবে|আবেদন\s*করতে\s*হবে/.test(A[i])&&D.test(w)&&!/হার্ড\s*কপি/.test(A[i])){const r=build(w);if(r)return r}}
+ for(let i=0;i<A.length;i++){const w=A[i]+' '+(A[i+1]||'');
+  if(/শেষ\s*(তারিখ|সময়)|দাখিলের/.test(A[i])&&D.test(w)){const r=build(w);if(r)return r}}
+ }catch(e){}return''};
 const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.docx';inp.hidden=true;document.body.appendChild(inp);
 const btn=document.getElementById('hdAdBtn');if(btn)btn.onclick=()=>inp.click();
 /* 👁 সর্বশেষ সংরক্ষিত নিয়োগ বিজ্ঞপ্তি দেখুন */
@@ -4042,8 +4070,8 @@ inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.value='';if(!f)return
     if(!posts.length){const ent=parseEntries(L);posts=ent.map((e,i)=>({sl:adBn(String(i+1).padStart(2,'0')),post:e.post,dept:e.dept,grade:e.grade||'',count:'',q:[],kp:revKeys(AD_PH,e.post,4),kd:e.dept?revKeys(AD_DP,e.dept,2):[]}))}
     if(!memo||!posts.length)throw new Error('বিজ্ঞপ্তি থেকে স্মারক নং বা পদ চেনা যায়নি');
     const xt=src.type=='docx'?parseDocxExtra(src):{terms:[],signer:''};
-    r={fromFile:true,__pending:true,memo:bnD(memo),date:bnD(String(pm.date||'')).replace(/\s*খ্রি\.?/,''),title:'নিয়োগ বিজ্ঞপ্তি',full:memo,deadline:'',site:'',signer:xt.signer,age:'',fees:[],terms:xt.terms,posts};
-    note='প্রিভিউ — “সংরক্ষণ” বাটনে ক্লিক করলে ডাটাবেজে যোগ হবে'}}
+    r={fromFile:true,__pending:true,memo:bnD(memo),date:bnD(String(pm.date||'')).replace(/\s*খ্রি\.?/,''),title:'নিয়োগ বিজ্ঞপ্তি',full:memo,deadline:hdDlFind(L),site:'',signer:xt.signer,age:'',fees:[],terms:xt.terms,posts};
+    if(ex&&ex.fromFile&&ex.__edited&&Array.isArray(ex.posts)&&ex.posts.length==posts.length)r.posts=ex.posts;note='প্রিভিউ — “সংরক্ষণ” বাটনে ক্লিক করলে ডাটাবেজে যোগ হবে'}}
   if(r.__pending){const okS=saveNotice(r);if(okS){showDone(r,[],'আপলোডের সাথে সাথে নিজে থেকেই সংরক্ষিত',false);toast('✓ নিয়োগ বিজ্ঞপ্তি সংরক্ষিত হয়েছে (Backup-এও যাবে)')}else{r.__pending=1;showDone(r,[],note,true);toast('⚠ ব্রাউজারে সংরক্ষণ হয়নি — সংরক্ষণ বাটনে আবার চেষ্টা করুন')}}else{const done=await applyNotice(r);showDone(r,done,note);toast('✓ বিজ্ঞপ্তি টুলে যোগ হয়েছে')}}
  catch(e){console.error(e);toast('⚠ '+(e.message||e))}};
 })();
