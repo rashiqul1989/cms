@@ -692,7 +692,7 @@ el.textContent='\u09b8\u09b0\u09cd\u09ac\u09b6\u09c7\u09b7 \u0986\u09aa\u09a1\u0
 <button type="button" id="stfRe" title="টেবিলের সব নাম খালি করুন">↺ রিসেট</button>
 <button type="button" id="stfSv" class="p" title="এই ফরমটি Staff Record ট্যাবে সংরক্ষিত হবে">💾 সংরক্ষণ</button><button type="button" id="stfWd" class="p">📄 Word (.docx)</button></div>
 <div class="stfGrid"><div class="stfPk"><input id="stfQ2" class="stfSe" placeholder="🔍 Staff List থেকে খুঁজুন (নাম / পদবী / দপ্তর)"><label class="stfCtT" title="ক্যাট-১/২/৩ বাটন দেখান বা লুকান"><input type="checkbox" id="stfCtTg"> ⇄ ক্যাটাগরি পরিবর্তনের অপশন দেখান</label><div id="stfPkB"></div></div><div class="stfPv"><div id="stfDoc"></div></div></div></div>
-<div class="card noprint" id="wrAll" hidden><div id="wrAHead"><div class="row" style="align-items:center;margin:0 0 8px"><h3 style="margin:0">🗂 All Written Committee</h3><button type="button" id="wrAInfoBtn" title="নির্দেশনা দেখান / লুকান" aria-expanded="false" style="padding:2px 9px;font-size:15px;line-height:1.2">▶</button><span class="grow"></span><span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap" title="সব কমিটির নিচের স্বাক্ষরের প্রথম পদবী"><b>স্বাক্ষর:</b><label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" id="wrSgD"> ডেপুটি রেজিস্ট্রার</label><label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" id="wrSgA"> অতিরিক্ত রেজিস্ট্রার</label></span><button type="button" id="wrAllPdf" title="নিচে স্মারক নং / ক্যাটাগরি / সার্চ / সর্টে যে তালিকা দেখা যাচ্ছে, শুধু সেটিই সেই ক্রমে ডাউনলোড হবে">📕 সব কমিটি PDF</button><button type="button" id="wrAllDocx" title="নিচে স্মারক নং / ক্যাটাগরি / সার্চ / সর্টে যে তালিকা দেখা যাচ্ছে, শুধু সেটিই সেই ক্রমে ডাউনলোড হবে">📄 সব কমিটি Word (.docx)</button><button type="button" id="wrAdir" title="ক্রম উল্টান">⬇ নতুন আগে</button><label style="display:flex;gap:6px;align-items:center" title="তালিকা সাজানোর ধরন"><b>↕ সর্ট:</b><select id="wrAsort" style="width:auto"><option value="t">সর্বশেষ সংরক্ষণ</option><option value="p">পদের নাম</option><option value="g">গ্রেড</option><option value="d">দপ্তর</option></select></label></div><div class="row" id="wrAInfo" style="align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap"><p class="mut" style="margin:0">Entry ট্যাবে “💾 সংরক্ষণ” চাপলে কমিটিগুলো এখানে রেকর্ড আকারে জমা থাকে। এগুলো ব্যাকআপেও যায়। <b>একটি কার্ড টেনে অন্য কার্ডের ওপর ছাড়লে দুটি কমিটি জয়েন হয়ে একটি হবে (আগে অনুমতি চাইবে)।</b></p><span class="grow"></span></div><div class="row"><input id="wrAq" class="grow" placeholder="🔍 রেকর্ড / পদ / বিভাগ দিয়ে খুঁজুন" autocomplete="off"><label class="wrAf" title="স্মারক নং অনুযায়ী কমিটি দেখান"><b>স্মারক নং:</b> <select id="wrAm"><option value="">সব</option></select></label><button type="button" id="wrAms" class="wrAms" title="স্মারক অনুযায়ী সর্ট">⇅</button><label class="wrAf" title="ক্যাটাগরি অনুযায়ী কমিটি দেখান"><b>ক্যাটাগরি:</b> <select id="wrAc"><option value="">সব</option></select></label><button type="button" class="d" id="wrDelAll" title="All Written Committee-র সব সংরক্ষিত কমিটি মুছে ফেলুন (নিশ্চিতকরণ লাগবে)">🗑 Delete All</button></div></div><style>.wrAf{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;margin:0}.wrAms{padding:4px 9px!important;min-width:34px;height:34px;border:1.5px solid var(--pr,#00843f)!important;border-radius:8px!important;background:#fff!important;color:var(--pr,#00843f)!important;font-weight:700;font-size:15px;line-height:1;margin:0 2px}.wrAms.on{background:var(--pr,#00843f)!important;color:#fff!important}.wrAf select{width:auto;min-width:110px;border:1.5px solid var(--pr,#00843f);border-radius:8px;padding:5px 8px;background:#fff;font-weight:600}</style><div id="wrAundo"></div><div id="wrAList"></div></div><div class="card noprint" id="stfRecW" hidden><div id="stfRecHead"><div class="row" style="align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🗃 Staff Record</h3><button type="button" id="stfRecInfoBtn" title="নির্দেশনা দেখান / লুকান" aria-expanded="false" style="padding:2px 9px;font-size:15px;line-height:1.2">▶</button><span class="grow"></span><button type="button" id="stfRecPdf" title="সংরক্ষিত সব পদের ফরম একটি PDF-এ">📕 সব রেকর্ড PDF</button><button type="button" id="stfRecDocx" title="সংরক্ষিত সব পদের ফরম একটি Word ফাইলে">📄 সব রেকর্ড Word (.docx)</button><button type="button" id="stfRecDir" title="ক্রম উল্টান">⬇ নতুন আগে</button><label style="display:flex;gap:6px;align-items:center" title="তালিকা সাজানোর ধরন (সব রেকর্ড ডাউনলোডও এই ক্রমে হবে)"><b>↕ সর্ট:</b><select id="stfRecSort" style="width:auto"><option value="t">সর্বশেষ সংরক্ষণ</option><option value="p">পদের নাম</option><option value="g">গ্রেড</option><option value="d">বিভাগ / দপ্তর</option></select></label></div><div class="row" style="align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap"><p class="mut" style="margin:0">Entry For Staff ফরমে “💾 সংরক্ষণ” চাপলে ফরমটি এখানে জমা থাকে। এখান থেকে প্রিভিউ, ইডিট (ফরম আবার খুলবে), Word / PDF ডাউনলোড বা মুছে ফেলা যাবে। এগুলো ব্যাকআপেও যায়।</p><span class="grow"></span></div><div class="row"><input id="stfRecQ" class="grow" placeholder="🔍 পদ / স্মারক / দপ্তর / নাম দিয়ে খুঁজুন" autocomplete="off"><button type="button" class="d" id="stfRecDelAll" title="Staff Record-এর সব সংরক্ষিত ফরম মুছে ফেলুন (নিশ্চিতকরণ লাগবে)">🗑 Delete All</button></div></div><div id="stfRecList"></div></div></div>
+<div class="card noprint" id="wrAll" hidden><div id="wrAHead"><div class="row" style="align-items:center;margin:0 0 8px"><h3 style="margin:0">🗂 All Written Committee</h3><button type="button" id="wrAInfoBtn" title="নির্দেশনা দেখান / লুকান" aria-expanded="false" style="padding:2px 9px;font-size:15px;line-height:1.2">▶</button><span class="grow"></span><span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap" title="সব কমিটির নিচের স্বাক্ষরের প্রথম পদবী"><b>স্বাক্ষর:</b><label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" id="wrSgD"> ডেপুটি রেজিস্ট্রার</label><label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" id="wrSgA"> অতিরিক্ত রেজিস্ট্রার</label></span><button type="button" id="wrAllPdf" title="নিচে স্মারক নং / ক্যাটাগরি / সার্চ / সর্টে যে তালিকা দেখা যাচ্ছে, শুধু সেটিই সেই ক্রমে ডাউনলোড হবে">📕 সব কমিটি PDF</button><button type="button" id="wrAllDocx" title="নিচে স্মারক নং / ক্যাটাগরি / সার্চ / সর্টে যে তালিকা দেখা যাচ্ছে, শুধু সেটিই সেই ক্রমে ডাউনলোড হবে">📄 সব কমিটি Word (.docx)</button><button type="button" id="wrAdir" title="ক্রম উল্টান">⬇ নতুন আগে</button><label style="display:flex;gap:6px;align-items:center" title="তালিকা সাজানোর ধরন"><b>↕ সর্ট:</b><select id="wrAsort" style="width:auto"><option value="t">সর্বশেষ সংরক্ষণ</option><option value="p">পদের নাম</option><option value="g">গ্রেড</option><option value="d">দপ্তর</option></select></label></div><div class="row" id="wrAInfo" style="align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap"><p class="mut" style="margin:0">Entry ট্যাবে “💾 সংরক্ষণ” চাপলে কমিটিগুলো এখানে রেকর্ড আকারে জমা থাকে। এগুলো ব্যাকআপেও যায়। <b>একটি কার্ড টেনে অন্য কার্ডের ওপর ছাড়লে দুটি কমিটি জয়েন হয়ে একটি হবে (আগে অনুমতি চাইবে)।</b></p><span class="grow"></span></div><div class="row"><input id="wrAq" class="grow" placeholder="🔍 রেকর্ড / পদ / বিভাগ দিয়ে খুঁজুন" autocomplete="off"><label class="wrAf" title="স্মারক নং অনুযায়ী কমিটি দেখান"><b>স্মারক নং:</b> <select id="wrAm"><option value="">সব</option></select></label><button type="button" id="wrAms" class="wrAms" title="স্মারক অনুযায়ী সর্ট">⇅</button><label class="wrAf" title="ক্যাটাগরি অনুযায়ী কমিটি দেখান"><b>ক্যাটাগরি:</b> <select id="wrAc"><option value="">সব</option></select></label><button type="button" class="d" id="wrDelAll" title="All Written Committee-র সব সংরক্ষিত কমিটি মুছে ফেলুন (নিশ্চিতকরণ লাগবে)">🗑 Delete All</button></div></div><style>.wrAf{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;margin:0}.wrAms{padding:4px 9px!important;min-width:34px;height:34px;border:1.5px solid var(--pr,#00843f)!important;border-radius:8px!important;background:#fff!important;color:var(--pr,#00843f)!important;font-weight:700;font-size:15px;line-height:1;margin:0 2px}.wrAms.on{background:var(--pr,#00843f)!important;color:#fff!important}.wrAf select{width:auto;min-width:110px;border:1.5px solid var(--pr,#00843f);border-radius:8px;padding:5px 8px;background:#fff;font-weight:600}</style><div id="wrAundo"></div><div id="wrAList"></div></div><div class="card noprint" id="stfRecW" hidden><div id="stfRecHead"><div class="row" style="align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🗃 Staff Record</h3><button type="button" id="stfRecInfoBtn" title="নির্দেশনা দেখান / লুকান" aria-expanded="false" style="padding:2px 9px;font-size:15px;line-height:1.2">▶</button><span class="grow"></span><button type="button" id="stfRecPdf" title="সংরক্ষিত সব পদের ফরম একটি PDF-এ">📕 সব রেকর্ড PDF</button><button type="button" id="stfRecDocx" title="সংরক্ষিত সব পদের ফরম একটি Word ফাইলে">📄 সব রেকর্ড Word (.docx)</button><button type="button" id="stfRecDir" title="ক্রম উল্টান">⬇ নতুন আগে</button><label style="display:flex;gap:6px;align-items:center" title="তালিকা সাজানোর ধরন (সব রেকর্ড ডাউনলোডও এই ক্রমে হবে)"><b>↕ সর্ট:</b><select id="stfRecSort" style="width:auto"><option value="t">সর্বশেষ সংরক্ষণ</option><option value="p">পদের নাম</option><option value="g">গ্রেড</option><option value="d">বিভাগ / দপ্তর</option></select></label></div><div class="row" style="align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap"><p class="mut" style="margin:0">Entry For Staff ফরমে “💾 সংরক্ষণ” চাপলে ফরমটি এখানে জমা থাকে। এখান থেকে প্রিভিউ, ইডিট (ফরম আবার খুলবে), Word / PDF ডাউনলোড বা মুছে ফেলা যাবে। এগুলো ব্যাকআপেও যায়।</p><span class="grow"></span></div><div class="row"><input id="stfRecQ" class="grow" placeholder="🔍 পদ / স্মারক / দপ্তর / নাম দিয়ে খুঁজুন" autocomplete="off"><label class="wrAf" title="স্মারক নং অনুযায়ী রেকর্ড দেখান"><b>স্মারক নং:</b> <select id="stfRecM"><option value="">সব</option></select></label><button type="button" id="stfRecMs" class="wrAms" title="স্মারক অনুযায়ী সর্ট">⇅</button><label class="wrAf" title="ক্যাটাগরি অনুযায়ী রেকর্ড দেখান"><b>ক্যাটাগরি:</b> <select id="stfRecC"><option value="">সব</option></select></label><button type="button" class="d" id="stfRecDelAll" title="Staff Record-এর সব সংরক্ষিত ফরম মুছে ফেলুন (নিশ্চিতকরণ লাগবে)">🗑 Delete All</button></div></div><div id="stfRecList"></div></div></div>
 <div class="sec" id="t-cp"><div class="card noprint">
 <div class="row"><input id="cpTitle" class="grow" placeholder="শিরোনাম (যেমন: আবেদনকৃত প্রার্থীদের তথ্য)" value="আবেদনকৃত প্রার্থীদের তথ্য"><input id="cpQ" type="search" autocomplete="off" placeholder="🔍 খুঁজুন (নাম, আইডি, মোবাইল, বিশ্ববিদ্যালয়, ঠিকানা…)" title="এখানে লিখলে শুধু মিলে যাওয়া আবেদনকারীরাই প্রিভিউ/PDF/Word-এ আসবে" style="flex:0 0 340px;width:340px;max-width:34%"><label><input type="checkbox" id="cpHead" checked> প্রতিষ্ঠানের নাম ও লোগো</label><label style="font-weight:600"><input type="checkbox" id="cpAd"> নিয়োগ বিজ্ঞপ্তির তথ্য এড করুন</label><input type="checkbox" id="cpQt" checked hidden></div>
 <div class="row" style="margin-top:8px"><label>লেআউট: <select id="cpLay"><option value="d">Landscape (বিস্তারিত)</option><option value="t">Portrait (কাস্টম ফিল্ড — Legal)</option><option value="l">Landscape (কাস্টম ফিল্ড — Legal)</option></select></label>
@@ -5011,6 +5011,7 @@ function dirDlg(){
     '<div class="kpUp"><button type="button" class="p" id="kdUp">📄 DOCX আপলোড (ইউনিকোড)</button><input type="file" id="kdFile" accept=".docx" hidden><span class="kpHint" id="kdMsg">টেবিল বা অনুচ্ছেদ — যেকোনোভাবে নাম ও পদ/দপ্তর থাকলে পড়া যাবে। আপলোড করলে একই পদ/দপ্তরের নাম বদলাবে, নতুনগুলো যোগ হবে, বাকি অপরিবর্তিত থাকবে।</span></div>'+
     '<div class="kdBar"><b>কমিটিতে যেভাবে বসবে</b><button type="button" id="kdEd">✏️ সম্পাদনা (টেক্সট)</button></div>'+
     '<div class="kdTbl" id="kdTbl">'+dirTblHtml(D.list)+'</div>'+
+     '<div class="kdTbl" id="kdDiff" style="display:none"></div>'+
     '<textarea id="kdList" rows="12" style="display:none" placeholder="প্রতি লাইনে একজন:  পদ, দপ্তর | নাম&#10;যেমন:  ডীন, সিভিল ইঞ্জিনিয়ারিং অনুষদ | অধ্যাপক ড. ...">'+e(listTxt(D.list))+'</textarea>'+
     '<div class="kpHint">এন্ট্রি: <b id="kdCnt">'+B(D.list.length)+'</b> টি<span id="kdFmt" style="display:none"> — প্রতি লাইনে একজন: <b>পদ, দপ্তর | নাম</b> (মাঝখানে খাড়া দাগ |)। ভুল পড়া হলে এখানেই ঠিক করে নিন।</span></div>'+
     '</div><div class="uxFt"><button type="button" class="p" id="kdSave">💾 সংরক্ষণ</button><button type="button" id="kdRst" title="ভাইস-চ্যান্সেলর/প্রো-ভাইস-চ্যান্সেলরের নাম ডিফল্টে এবং তালিকা খালি করবে">↺ ডিফল্টে ফিরুন</button><button type="button" class="uxCancel">বাতিল</button></div></div>';
@@ -5018,7 +5019,19 @@ function dirDlg(){
   const $$=id=>ov.querySelector(id),ta=$$('#kdList'),cnt=()=>{const L=listParse(ta.value);$$('#kdCnt').textContent=B(L.length);$$('#kdTbl').innerHTML=dirTblHtml(L)};
   ov.querySelector('.uxX').onclick=ov.querySelector('.uxCancel').onclick=dirClose;
   ta.addEventListener('input',cnt);
-  $$('#kdEd').onclick=()=>{const on=ta.style.display=='none';ta.style.display=on?'':'none';$$('#kdTbl').style.display=on?'none':'';$$('#kdFmt').style.display=on?'':'none';
+   /* v323: আপলোডের ফলে কী বদলাবে — ডায়ালগ খোলার সময়ের তালিকার সাথে বর্তমান তালিকার তুলনা */
+   const base=listParse(ta.value),key=x=>nk(x[0])||x[0];
+   const diff=()=>{const old=new Map(base.map(x=>[key(x),x])),out=[];
+     [['#kdVc','ভাইস-চ্যান্সেলর',D.vc],['#kdPvc','প্রো-ভাইস-চ্যান্সেলর',D.pvc],['#kdReg','রেজিস্ট্রার',D.reg]].forEach(([id,r,o])=>{const a=sp(o||''),b=sp($$(id).value);if(a!=b)out.push({t:!a?'n':!b?'d':'c',r,a,b})});
+     listParse(ta.value).forEach(x=>{const k=key(x),o=old.get(k);old.delete(k);if(!o)out.push({t:'n',r:x[0],a:'',b:x[1]});else if(o[1]!=x[1])out.push({t:'c',r:x[0],a:o[1],b:x[1]})});
+     old.forEach(x=>out.push({t:'d',r:x[0],a:x[1],b:''}));
+     const ord={c:0,n:1,d:2};return out.sort((p,q)=>ord[p.t]-ord[q.t])};
+   const diffHtml=l=>l.length?'<table><thead><tr><th>ক্রমিক</th><th>ধরন</th><th>পদ, দপ্তর</th><th>আগের নাম</th><th>নতুন নাম</th></tr></thead><tbody>'+
+     l.map((x,i)=>'<tr><td class="c">'+B(i+1)+'</td><td style="white-space:nowrap"><b>'+({c:'নাম বদল',n:'নতুন',d:'বাদ'})[x.t]+'</b></td><td>'+e(x.r)+'</td><td style="color:#c62828">'+(x.a?'<s>'+e(x.a)+'</s>':'—')+'</td><td style="color:#1b7f3b">'+(x.b?'<b>'+e(x.b)+'</b>':'—')+'</td></tr>').join('')+'</tbody></table>':'<div class="none">কোনো পরিবর্তন নেই</div>';
+   const showDiff=on=>{const d=$$('#kdDiff');if(on){d.innerHTML=diffHtml(diff());ta.style.display='none';$$('#kdFmt').style.display='none';$$('#kdEd').textContent='✏️ সম্পাদনা (টেক্সট)';cnt()}
+     d.style.display=on?'':'none';$$('#kdTbl').style.display=on||ta.style.display!='none'?'none':'';ov.querySelector('.kdBar b').textContent=on?'আপলোডের ফলে যা বদলাবে':'কমিটিতে যেভাবে বসবে';
+     const b=$$('#kdChg');if(b)b.textContent=on?'📋 পুরো তালিকা দেখুন':'👁 কী বদলাবে দেখুন'};
+  $$('#kdEd').onclick=()=>{showDiff(false);const on=ta.style.display=='none';ta.style.display=on?'':'none';$$('#kdTbl').style.display=on?'none':'';$$('#kdFmt').style.display=on?'':'none';
     $$('#kdEd').textContent=on?'📋 টেবিল দেখুন':'✏️ সম্পাদনা (টেক্সট)';if(!on)cnt()};
   $$('#kdUp').onclick=()=>$$('#kdFile').click();
   $$('#kdFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
@@ -5027,9 +5040,10 @@ function dirDlg(){
     try{const r=await dirReadDocx(f);
       const cur=listParse(ta.value),m=new Map(cur.map(x=>[nk(x[0])||x[0],x]));let nw=0,up=0;
       r.list.forEach(x=>{const k=nk(x[0])||x[0];const o=m.get(k);if(!o)nw++;else if(o[1]!=x[1])up++;m.set(k,x)});
-      ta.value=listTxt([...m.values()]);cnt();
+      ta.value=listTxt([...m.values()]);cnt();showDiff(false);
       if(r.vc)$$('#kdVc').value=r.vc;if(r.pvc)$$('#kdPvc').value=r.pvc;
-      msg.innerHTML=r.list.length||r.vc||r.pvc?'✓ <b>'+e(f.name)+'</b> থেকে '+B(r.list.length)+' টি এন্ট্রি পাওয়া গেছে — নতুন '+B(nw)+', নাম বদলেছে '+B(up)+(r.vc||r.pvc?' · ভাইস-চ্যান্সেলর/প্রো-ভাইস-চ্যান্সেলরের নামও এসেছে':'')+'। নিচে দেখে নিয়ে <b>সংরক্ষণ</b> চাপুন।':'<span class="w">⚠ কোনো নাম পড়া যায়নি — ফাইলে নামের সাথে পদ/দপ্তর (যেমন: ডীন, ... অনুষদ) আছে কি দেখুন, অথবা নিচে হাতে লিখুন</span>'}
+      msg.innerHTML=r.list.length||r.vc||r.pvc?'✓ <b>'+e(f.name)+'</b> থেকে '+B(r.list.length)+' টি এন্ট্রি পাওয়া গেছে — নতুন '+B(nw)+', নাম বদলেছে '+B(up)+' <button type="button" id="kdChg">👁 কী বদলাবে দেখুন</button>'+(r.vc||r.pvc?' · ভাইস-চ্যান্সেলর/প্রো-ভাইস-চ্যান্সেলরের নামও এসেছে':'')+'। নিচে দেখে নিয়ে <b>সংরক্ষণ</b> চাপুন।':'<span class="w">⚠ কোনো নাম পড়া যায়নি — ফাইলে নামের সাথে পদ/দপ্তর (যেমন: ডীন, ... অনুষদ) আছে কি দেখুন, অথবা নিচে হাতে লিখুন</span>';
+     const cb=$$('#kdChg');if(cb)cb.onclick=()=>showDiff($$('#kdDiff').style.display=='none')}
     catch(err){console.error(err);msg.innerHTML='<span class="w">⚠ '+e(err.message||err)+'</span>'}};
   $$('#kdSave').onclick=()=>{
     const o={vc:sp($$('#kdVc').value),pvc:sp($$('#kdPvc').value),reg:sp($$('#kdReg').value),list:listParse(ta.value)};
@@ -6391,6 +6405,7 @@ nav.tabs button[data-t=wr]{white-space:nowrap;line-height:1.5}
 #t-wr .wrAi .wrAm div{flex:1 1 0;min-width:0;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #t-wr .wrAi .wrAb{flex:none;flex-wrap:nowrap!important}#t-wr .wrAi .wrAb button{padding:4px 10px;font-size:13px;white-space:nowrap}
 #t-wr .wrAi .wrPrB{flex:none;padding:3px 10px!important;font-size:12px!important}
+#t-wr .wrAi .wrAb .wrCk{width:20px;height:20px;min-width:20px;flex:none;align-self:center;margin:0 0 0 4px;padding:0;cursor:pointer;accent-color:#00843f}
 #t-wr .wrAi[draggable=true]{cursor:grab}#t-wr .wrAi.dragging{opacity:.45}
 #t-wr .wrAi.dropOn{outline:3px dashed #c2185b;outline-offset:2px}
 #t-wr #wrAundo .wrUn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#d9f2e1;color:#0b6b32;border:1px solid #2e9e5b;border-radius:10px;padding:8px 12px;margin:8px 0}
@@ -6769,22 +6784,22 @@ const ACs=AC();let ws=ACs.map(c=>Math.round(c.w*TW/wsum()));ws[ws.length-1]+=TW-
  /* শিরোনাম */
  const L1=4600,L3=4600,L2=TW-L1-L3;
  body+=tbl([L1,L2,L3],[tr([tc(L1,pp(logo(),{jc:'right'})),tc(L2,pp(rn('ঢাকা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়, গাজীপুর',{b:1,s:42}),{jc:'center'})+pp(rn('গাজীপুর-১৭০৭',{b:1,s:30}),{jc:'center'})),tc(L3,pp(''))])],{nb:1});
- body+=pp(rn('তারিখ : '+fmtDate(W.ldate,dEmpty()),{b:1,s:26}),{jc:'right',bf:80,af:60});
- body+=pp(rn(intro(),{b:1,s:26}),{jc:'center',af:140,ln:276});
+ body+=pp(rn('তারিখ : '+fmtDate(W.ldate,dEmpty()),{b:1,s:22}),{jc:'right',bf:80,af:60});/* v321: পদ-নাম বাদে বাকি লেখা ২ সাইজ ছোট (১৩→১১ pt) */
+ body+=pp(intro().split(/(“[^”]*”(?:\s*\([^)]*\))?)/).filter(Boolean).map(sg=>/^“/.test(sg)?rn(sg,{b:1,s:26}):rn(sg,{b:1,s:22})).join(''),{jc:'center',af:140,ln:276});/* পদ-নাম (গ্রেডসহ) আগের মাপে, বাকি অংশ ২ সাইজ ছোট */
  /* মূল টেবিল */
- const hdr=tr(ACs.map((c,i)=>tc(ws[i],pp(rn(colT(c),{b:1,s:18}),{jc:'center',ln:250})+(c.r!=null?pp(rn(rateSub(c),{s:18}),{jc:'center',bf:40,ln:250}):''),{sh:'F2F2F2'})),{hd:1,h:900});
+ const hdr=tr(ACs.map((c,i)=>tc(ws[i],pp(rn(colT(c),{b:1,s:16}),{jc:'center'})+(c.r!=null?pp(rn(rateSub(c),{s:16}),{jc:'center'}):''),{sh:'F2F2F2'})),{hd:1,h:900});
  const cellP=(r,c,i)=>{
-  if(c.k=='d')return pp(rn(cellTxt(r,c),{s:18}),{jc:'left'});
-  if(c.k=='n')return pp(nLines(r).map((t,ti)=>(ti?br:'')+rn(t,{s:18})).join(''),{jc:'center'});
+  if(c.k=='d')return pp(rn(cellTxt(r,c),{s:16}),{jc:'left'});
+  if(c.k=='n')return pp(nLines(r).map((t,ti)=>(ti?br:'')+rn(t,{s:16})).join(''),{jc:'center'});
   const bl=persons(r[c.k]);if(!bl.length)return pp('');
   const hg=bl.length>=10?420:340;
-  return bl.map((b,bi)=>'<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="'+hg+'"/></w:tabs><w:spacing w:before="0" w:after="'+(bi<bl.length-1?40:0)+'" w:line="252" w:lineRule="auto"/><w:ind w:left="'+hg+'" w:hanging="'+hg+'"/><w:jc w:val="left"/></w:pPr>'+rn(toBn(bi+1)+'।',{s:18})+'<w:r><w:tab/></w:r>'+b.map((t,ti)=>(ti?br:'')+rn(t,{s:18})).join('')+'</w:p>').join('')};
+  return bl.map((b,bi)=>'<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="'+hg+'"/></w:tabs><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="'+hg+'" w:hanging="'+hg+'"/><w:jc w:val="left"/></w:pPr>'+rn(toBn(bi+1)+'।',{s:16})+'<w:r><w:tab/></w:r>'+b.map((t,ti)=>(ti?br:'')+rn(t,{s:16})).join('')+'</w:p>').join('')};
  const bH=Math.max(1500,blankH()-1300);/* স্বাক্ষর যেন একই পাতায় থাকে */const rows=W.rows.map(r=>tr(ACs.map((c,i)=>tc(ws[i],cellP(r,c,i),{va:'top'})),{h:rowBlank(r)?bH:827}));
  body+=tbl(ws,[hdr].concat(rows));
  /* স্বাক্ষর */
  const sw=[Math.floor(TW/3),Math.floor(TW/3)];sw.push(TW-sw[0]-sw[1]);
  body+=pp('',{af:0,bf:0,ln:240,keep:1});
- body+=tbl(sw,[tr([signT(),'রেজিস্ট্রার','ভাইস-চ্যান্সেলর'].map((t,i)=>tc(sw[i],pp(rn('_________________',{b:1,s:22}),{jc:'center',bf:450,keep:1})+pp(rn(t,{b:1,s:22}),{jc:'center'}))),{})],{nb:1});
+ body+=tbl(sw,[tr([signT(),'রেজিস্ট্রার','ভাইস-চ্যান্সেলর'].map((t,i)=>tc(sw[i],pp(rn('_________________',{b:1,s:18}),{jc:'center',bf:450,keep:1})+pp(rn(t,{b:1,s:18}),{jc:'center'}))),{})],{nb:1});
  bodies.push(body)}}finally{W=_oW;cur=_oC}
  const bodyAll=bodies.join(PB);
  const sect='<w:sectPr><w:footerReference w:type="default" r:id="rId10"/><w:pgSz w:w="'+PW+'" w:h="'+PH+'" w:orient="landscape"/><w:pgMar w:top="'+MG+'" w:right="'+MG+'" w:bottom="'+MG+'" w:left="'+MG+'" w:header="'+MG+'" w:footer="'+MG+'" w:gutter="0"/></w:sectPr>';
@@ -6809,6 +6824,7 @@ window.wrMakeDocx=makeDocx;
 
 /* ---------- খোলা / ইভেন্ট ---------- */
 async function openFor(n){
+ window.__wrCopy=null;
  if(!n){cur='';W=null;g('wrBody').hidden=true;renderMore();renderPreview();return}
  cur=n;const saved=loadAll()[n];
  W=saved?norm(saved):norm(await fresh(n));
@@ -6919,9 +6935,13 @@ function allCmp(o){
   else if(aSortBy=='d')r=tx(aDept(a,W_(a)),aDept(b,W_(b)));
   else if(aSortBy=='g'){const x=aGrade(W_(a)),y=aGrade(W_(b));if(x==y)r=0;else if(x==Infinity)return 1;else if(y==Infinity)return -1;else r=x<y?-1:1}
   return r?r*(aSortAsc?1:-1):ts(a,b)}}
+/* v322: চেক মার্ক করা কমিটি — সর্ট/ফিল্টার বদলালেও টিক থাকে */
+const aSel=new Set();
+const syncDel=()=>{const b=g('wrDelAll'),n=aSel.size;b.textContent=n?'🗑 Delete ('+toBn(n)+')':'🗑 Delete All';b.title=n?'শুধু চেক মার্ক করা '+toBn(n)+'টি কমিটি মুছে ফেলুন':'All Written Committee-র সব সংরক্ষিত কমিটি মুছে ফেলুন (নিশ্চিতকরণ লাগবে)'};
 function renderAll(){
  try{renderRecs()}catch(e){}/* সংরক্ষণ/মুছলে রেকর্ড-তালিকার রঙও বদলায় */
  const o=allLoad(),q=nz(g('wrAq').value),keys=Object.keys(o).sort(allCmp(o));
+  aSel.forEach(k=>{if(!o[k])aSel.delete(k)});syncDel();
  g('wrCnt').textContent=toBn(keys.length);
  /* v318: স্মারক নং ও ক্যাটাগরি ড্রপডাউন */
  const EN_=x=>String(x==null?'':x).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
@@ -6941,14 +6961,15 @@ function renderAll(){
   const ds=rows.map(r=>toBn(String(r.d||'').trim())).filter(Boolean).join(', '),ns=rows.map(r=>toBn(String(r.n||'').trim())).filter(Boolean).join(', ');
   const cnt=rows.reduce((a,r)=>a+['c','s','p','m','r','e'].reduce((b,f)=>b+persons(r[f]).length,0),0);
   const nm=(()=>{const E=typeof toEn=='function'?toEn:x=>x,S=new Set(),add=v=>{v=E(String(v==null?'':v)).replace(/\s/g,'').split('/').pop();if(v)S.add(v)};add(w.memo);(w.recs||[]).forEach(m=>{const i=(w.xi&&w.xi[m])||(w.vk&&w.vk[m]);if(i)add(i.memo)});return Math.max(1,Math.min(3,S.size))})();
-   return'<div class="wrAi s'+nm+'" draggable="true" data-k="'+esc(k)+'"><div class="wrAm"><b title="'+esc(k)+'">📁 '+esc(k)+'</b>'+((w.recs||[]).length?' <span class="wrTg nt" title="একাধিক পদ একত্রে — স্প্লিট করে আলাদা করা যায়">🔗 '+toBn(1+w.recs.length)+'টি পদ একত্রে</span>':'')+(w.vk&&Object.keys(w.vk).length?' <span class="wrTg nt">📢 বিজ্ঞপ্তির পদ'+(Object.values(w.vk).some(v=>v.link)?' · 🔗 রেকর্ড যুক্ত':' · রেকর্ড এখনো নেই')+'</span>':'')+'<div title="'+esc('পদ: '+(w.post||'—')+(w.dept?' · '+w.dept:''))+'">পদ: '+esc(w.post||'—')+(w.dept?' · '+esc(w.dept):'')+' · পরীক্ষার তারিখ: '+esc(ds||'—')+' · প্রার্থী: '+esc(ns||'—')+' · দায়িত্বপ্রাপ্ত এন্ট্রি: '+toBn(cnt)+' · সংরক্ষিত: '+esc(fmtTs(x.savedAt))+'</div></div>'+(w.prac?'<div class="wrPrB">[ব্যবহারিকসহ]</div>':'')+'<div class="wrAb"><button type="button" class="p" data-wa="open">✏️ খুলুন / এডিট</button><button type="button" data-wa="docx">📄 Word</button>'+((w.recs||[]).length?'<button type="button" data-wa="split" title="একত্রিত পদগুলো আলাদা আলাদা একক কমিটিতে ভাগ করুন">✂ স্প্লিট</button>':'')+'<button type="button" class="d" data-wa="del">🗑 মুছুন</button></div></div>'}).join(''):'<p class="mut">'+(keys.length?'কোনো কমিটি মেলেনি।':'এখনো কোনো কমিটি সংরক্ষিত নেই — Entry ট্যাবে কমিটি তৈরি করে “💾 সংরক্ষণ” চাপুন।')+'</p>'}
+   return'<div class="wrAi s'+nm+'" draggable="true" data-k="'+esc(k)+'"><div class="wrAm"><b title="'+esc(k)+'">📁 '+esc(k)+'</b>'+((w.recs||[]).length?' <span class="wrTg nt" title="একাধিক পদ একত্রে — স্প্লিট করে আলাদা করা যায়">🔗 '+toBn(1+w.recs.length)+'টি পদ একত্রে</span>':'')+(w.vk&&Object.keys(w.vk).length?' <span class="wrTg nt">📢 বিজ্ঞপ্তির পদ'+(Object.values(w.vk).some(v=>v.link)?' · 🔗 রেকর্ড যুক্ত':' · রেকর্ড এখনো নেই')+'</span>':'')+'<div title="'+esc('পদ: '+(w.post||'—')+(w.dept?' · '+w.dept:''))+'">পদ: '+esc(w.post||'—')+(w.dept?' · '+esc(w.dept):'')+' · পরীক্ষার তারিখ: '+esc(ds||'—')+' · প্রার্থী: '+esc(ns||'—')+' · দায়িত্বপ্রাপ্ত এন্ট্রি: '+toBn(cnt)+' · সংরক্ষিত: '+esc(fmtTs(x.savedAt))+'</div></div>'+(w.prac?'<div class="wrPrB">[ব্যবহারিকসহ]</div>':'')+'<div class="wrAb"><button type="button" class="p" data-wa="open">✏️ খুলুন / এডিট</button><button type="button" data-wa="copy" title="এই কমিটির সদস্যসহ হুবহু একটি কপি তৈরি করে Entry-তে খুলুন — তারপর পদ, তারিখ ও অন্যান্য তথ্য বদলে সংরক্ষণ করুন">📋 Copy</button><button type="button" data-wa="docx">📄 Word</button>'+((w.recs||[]).length?'<button type="button" data-wa="split" title="একত্রিত পদগুলো আলাদা আলাদা একক কমিটিতে ভাগ করুন">✂ স্প্লিট</button>':'')+'<button type="button" class="d" data-wa="del">🗑 মুছুন</button><input type="checkbox" class="wrCk"'+(aSel.has(k)?' checked':'')+' title="Delete-এর জন্য চেক মার্ক করুন" aria-label="'+esc(k)+' বাছাই করুন"></div></div>'}).join(''):'<p class="mut">'+(keys.length?'কোনো কমিটি মেলেনি।':'এখনো কোনো কমিটি সংরক্ষিত নেই — Entry ট্যাবে কমিটি তৈরি করে “💾 সংরক্ষণ” চাপুন।')+'</p>'}
 function saveCommittee(){
  if(!cur||!W){toast('⚠ আগে রেকর্ড বাছাই করুন');return}
  const any=W.rows.some(r=>['c','s','p','m','r','e'].some(f=>String(r[f]||'').trim()));
  if(!any&&!confirm('কোনো দায়িত্বপ্রাপ্ত শিক্ষক/কর্মকর্তার নাম দেওয়া হয়নি। তবুও সংরক্ষণ করবেন?'))return;
  const o=allLoad(),had=!!o[cur];
+ if(window.__wrCopy&&had&&!confirm('“'+cur+'” নামে একটি কমিটি আগে থেকেই সংরক্ষিত আছে।\n\nOK = সেটি এই কপি দিয়ে প্রতিস্থাপন করুন\nCancel = বাতিল (নতুন কপির জন্য ওপর থেকে অন্য পদ টিক দিন)'))return;
  o[cur]={rec:cur,created:(o[cur]&&o[cur].created)||Date.now(),savedAt:Date.now(),staff:!!window.__wrStaff,w:JSON.parse(JSON.stringify(W))};
- if(allSave(o)){renderAll();toast(had?'💾 কমিটি হালনাগাদ হয়েছে — All Written Committee':'💾 কমিটি সংরক্ষিত হয়েছে — All Written Committee')}}
+ if(allSave(o)){window.__wrCopy=null;renderAll();toast(had?'💾 কমিটি হালনাগাদ হয়েছে — All Written Committee':'💾 কমিটি সংরক্ষিত হয়েছে — All Written Committee')}}
 g('wrSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.ws=='e'&&window.__wrFocusOff)window.__wrFocusOff();setMode(b.dataset.ws)}});
 g('wrAq').addEventListener('input',renderAll);g('wrAm').addEventListener('change',renderAll);g('wrAms').addEventListener('click',()=>{let v=0;try{v=+localStorage.getItem('duet_wr_msort')||0}catch(e){}v=v==0?1:v==1?-1:0;try{localStorage.setItem('duet_wr_msort',String(v))}catch(e){}renderAll()});g('wrAc').addEventListener('change',renderAll);
 /* ---- কার্ড টেনে এনে জয়েন (merge) ---- */
@@ -7018,7 +7039,14 @@ g('wrAundo').addEventListener('click',e=>{if(e.target.id!='wrUndoBtn'||!lastMerg
   if(cur&&rc[cur])W=norm(JSON.parse(JSON.stringify(rc[cur].w)));
   lastMerge=null;showUndo('');renderAll();toast('↩ আগের অবস্থায় ফেরানো হয়েছে')}});
 
+aList.addEventListener('change',e=>{if(!e.target.classList.contains('wrCk'))return;const k=e.target.closest('.wrAi').dataset.k;if(e.target.checked)aSel.add(k);else aSel.delete(k);syncDel()});
 g('wrDelAll').addEventListener('click',()=>{const o=allLoad(),n=Object.keys(o).length;
+  const sel=[...aSel].filter(k=>o[k]);
+  if(sel.length){/* চেক মার্ক থাকলে শুধু সেগুলো মুছবে */
+   if(!confirm('⚠ চেক মার্ক করা '+toBn(sel.length)+'টি কমিটি মুছে ফেলবেন?\n\n'+sel.map((k,i)=>toBn(i+1)+'। '+k).join('\n')+'\n\n(Entry-র খসড়া মুছবে না; এই কাজ ফেরানো যাবে না)'))return;
+   sel.forEach(k=>delete o[k]);
+   if(allSave(o)){aSel.clear();lastMerge=null;showUndo('');renderAll();toast('🗑 '+toBn(sel.length)+'টি কমিটি মুছে ফেলা হয়েছে')}
+   return}
   if(!n){toast('ℹ মুছে ফেলার মতো কোনো কমিটি নেই');return}
   const WORD='Delete All';
   const t=prompt('⚠ All Written Committee-র সংরক্ষিত সব '+toBn(n)+'টি কমিটি স্থায়ীভাবে মুছে যাবে।\n(Entry-র খসড়া মুছবে না; এই কাজ ফেরানো যাবে না — আগে Backup নিয়ে রাখা ভালো)\n\nনিশ্চিত করতে নিচের বক্সে হুবহু লিখুন:  '+WORD,'');
@@ -7035,9 +7063,19 @@ g('wrAll').addEventListener('click',async e=>{
  const b=e.target.closest('button[data-wa]');if(!b)return;const k=b.closest('.wrAi').dataset.k,o=allLoad(),x=o[k];if(!x)return;
  if(b.dataset.wa=='del'){if(!confirm('“'+k+'” রেকর্ডের সংরক্ষিত কমিটি মুছে ফেলবেন?\n(Entry-র খসড়া মুছবে না)'))return;delete o[k];if(allSave(o)){renderAll();toast('🗑 কমিটি মুছে ফেলা হয়েছে')}return}
  if(b.dataset.wa=='split'){await splitCommittee(k);return}
+  if(b.dataset.wa=='copy'){
+  /* v321: কমিটি কপি — সদস্যসহ সব তথ্য হুবহু রেখে একই রেকর্ড-নামে Entry-তে খোলে; স্মারক/ক্যাটাগরি/পদ বাছাই সক্রিয় থাকে — অন্য পদ বাছলে রেকর্ডের নাম ও শীর্ষ তথ্য সেই পদ অনুযায়ী বদলে যায়, কমিটির সদস্যরা একই থাকে */
+  const dr=loadAll()[k];if(dr&&JSON.stringify(dr)!=JSON.stringify(x.w)&&!confirm('এই রেকর্ডের Entry-তে অসংরক্ষিত পরিবর্তনসহ একটি খসড়া আছে।\n\nOK = কপির খসড়া দিয়ে প্রতিস্থাপন করুন\nCancel = বাতিল'))return;
+  const nw=norm(JSON.parse(JSON.stringify(x.w)));nw.recs=[];nw.recCnt={};nw.xi={};delete nw.vk;
+  cur=k;W=norm(JSON.parse(JSON.stringify(nw)));saveW();window.__wrHdrOpen=true;
+  const sel=g('wrRec');if(![...sel.options].some(op=>op.value==k)){const op=document.createElement('option');op.value=k;op.textContent=k;sel.appendChild(op)}sel.value=k;
+  setMode(x.staff?'s':'e');buildForm();renderPreview();
+  try{await window.__wrCopyStart(k,nw)}catch(err){console.error(err)}
+  toast('📋 কপি তৈরি — ওপরে স্মারক/ক্যাটাগরি থেকে অন্য পদ টিক দিলে রেকর্ডের নাম ও শীর্ষ তথ্য সেই পদ অনুযায়ী বদলাবে; তারপর “💾 সংরক্ষণ” চাপুন');
+  const _go=()=>{try{const t=g('wrPick')||g('wrBody');if(t&&!t.hidden)t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}};setTimeout(_go,120);setTimeout(_go,700);return}
   if(b.dataset.wa=='open'){
   const dr=loadAll()[k];if(dr&&JSON.stringify(dr)!=JSON.stringify(x.w)&&!confirm('এই রেকর্ডের Entry-তে অসংরক্ষিত পরিবর্তনসহ একটি খসড়া আছে।\n\nOK = সংরক্ষিত কমিটি দিয়ে খসড়া প্রতিস্থাপন করুন\nCancel = বাতিল'))return;
-  cur=k;W=norm(JSON.parse(JSON.stringify(x.w)));saveW();
+  cur=k;W=norm(JSON.parse(JSON.stringify(x.w)));saveW();window.__wrCopy=null;
   const sel=g('wrRec');if(![...sel.options].some(op=>op.value==k)){const op=document.createElement('option');op.value=k;op.textContent=k;sel.appendChild(op)}sel.value=k;
   setMode('e');buildForm();renderPreview();try{await window.__wrSyncSel()}catch(x){}toast('✏️ সংরক্ষিত কমিটি Entry-তে খোলা হয়েছে');const _go=()=>{try{const t=g('wrBody');if(t&&!t.hidden)t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}};setTimeout(_go,120);setTimeout(_go,700);return}
  if(b.dataset.wa=='docx'){
@@ -7149,7 +7187,7 @@ async function syncAllVirt(){
  try{const a=allLoad();let c2=false;Object.keys(a).forEach(k=>{const w=a[k]&&a[k].w;if(w&&w.vk&&syncVirt(w,k))c2=true;if(w&&fixDot1(w))c2=true});if(c2)allSave(a)}catch(e){}}
 const showUnk=()=>!!g('wrUnk').checked;
 let focusOnly=false;/* All Written Committee থেকে খুললে শুধু সেই কমিটির রেকর্ড(গুলো) দেখানো হয় */
-const visible=n=>{const i=RI[n];return i&&(focusOnly?SEL.includes(n):(window.__wrStaff?(i.el!=2||showUnk()||SEL.includes(n)):(i.el==1||(i.el==2&&showUnk())||SEL.includes(n))))};
+const visible=n=>{const i=RI[n];/* v321: যে পদের রেকর্ড (প্রার্থীর তথ্য) নেই, সেই বিজ্ঞপ্তির পদ নির্বাচিত না থাকলে তালিকায় দেখাবে না — নইলে একই পদ দুবার আসে */if(i&&i.virt&&!SEL.includes(n))return false;return i&&(focusOnly?SEL.includes(n):(window.__wrStaff?(i.el!=2||showUnk()||SEL.includes(n)):(i.el==1||(i.el==2&&showUnk())||SEL.includes(n))))};
 const CATS={t:'শিক্ষক',o:'কর্মকর্তা',e:'কর্মচারী',u:'শ্রেণি অনির্ধারিত'};
 function renderMemo(){
  const groups={};
@@ -7243,6 +7281,20 @@ async function fillXiGrades(){/* আগে সংরক্ষিত যুক্
 async function refreshPick(){try{migVirtAll();await loadRI();await fillXiGrades();await syncAllVirt();renderMemo();try{if(T.classList.contains('wrA'))renderAll()}catch(e){}}catch(e){console.error(e)}}
 function ensureVk(){if(!W||!cur)return;const mem=[cur].concat(W.recs||[]),vk={};mem.forEach(m=>{if(VIRT[m]||(W.vk&&W.vk[m]))vk[m]=Object.assign({},VIRT[m]||{},(W.vk&&W.vk[m])||{})});W.vk=vk}
 async function tick(n,on){
+ /* v321: কপি-মোড — প্রথমবার অন্য পদ টিক দিলে মূল পদ বদলে যায় (সদস্য একই থাকে); মূল পদের টিক খোলা যায় না */
+ if(window.__wrCopy){
+  if(!on&&SEL[0]===n){renderRecs();return}
+  if(on&&!SEL.includes(n)&&!window.__wrCopy.sw&&SEL.length<=1&&!(W&&W.recs&&W.recs.length)){
+   const fr=norm(await fresh(n)),nw=norm(JSON.parse(JSON.stringify(window.__wrCopy.w)));
+   ['memo','mdate','post','dept','grade'].forEach(f=>{nw[f]=fr[f]==null?'':fr[f]});
+   nw.recs=[];nw.recCnt={};nw.xi={};delete nw.vk;const cn=fr.rows[0].n;nw.rows.forEach(r=>{r.n=cn;r.na=cn});
+   cur=n;W=nw;SEL.length=0;SEL.push(n);
+   if(VIRT[n]&&RI[n]&&RI[n].virt){W.vk={};W.vk[n]=Object.assign({},VIRT[n])}
+   saveW();window.__wrCopy.sw=true;
+   const e0=g('wrRec');if(e0){if(![...e0.options].some(o=>o.value==n)){const op=document.createElement('option');op.value=n;op.textContent=n;e0.appendChild(op)}e0.value=n}
+   buildForm();renderPreview();ensureVk();await syncAllVirt();renderRecs();
+   toast('📋 পদ পরিবর্তন হয়েছে — রেকর্ডের নাম ও শীর্ষ তথ্য নতুন পদ অনুযায়ী হালনাগাদ; কমিটির সদস্য একই আছে');return}
+ }
  if(on){
   if(!SEL.length){SEL.push(n);if(VIRT[n]&&RI[n]&&RI[n].virt)VIRT[n]=Object.assign({},VIRT[n]);await openFor(n);W.recs.forEach(r=>{if(!SEL.includes(r))SEL.push(r)});if(W.vk)Object.assign(VIRT,W.vk);if(VIRT[n]&&RI[n]&&RI[n].virt){W.vk=W.vk||{};W.vk[n]=W.vk[n]||Object.assign({},VIRT[n])}if(!RI[n])await loadRI()}
   else if(!SEL.includes(n)){SEL.push(n);await addMoreRec(n);if(RI[n]&&RI[n].virt){W.vk=W.vk||{};W.vk[n]=W.vk[n]||Object.assign({},VIRT[n])}}
@@ -7281,6 +7333,11 @@ window.__stfOpenRecs=recs=>q(async()=>{
  pickMemos.clear();SEL.forEach(n=>{if(RI[n])pickMemos.add(mkey(RI[n]))});pickCat='';focusOnly=true;renderMemo();
  toast(miss.length?'✏️ ফরম খোলা হয়েছে — ⚠ '+toBn(miss.length)+'টি পদ আর নেই':'✏️ সংরক্ষিত ফরম Entry For Staff-এ খোলা হয়েছে')});
 T.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wrHdrTg');if(!t)return;window.__wrHdrOpen=!window.__wrHdrOpen;const b=g('wrBody');b.classList.toggle('hdrOpen',!!window.__wrHdrOpen);t.textContent=window.__wrHdrOpen?'▾ লুকান':'▸ দেখান / সম্পাদনা'});
+window.__wrCopyStart=async(k,tpl)=>{window.__wrCopy={w:JSON.parse(JSON.stringify(tpl)),sw:false};focusOnly=false;
+ await loadRI();try{await syncAllVirt()}catch(e){}
+ SEL.length=0;if(RI[k])SEL.push(k);pickMemos.clear();
+ if(RI[k])pickMemos.add(mkey(RI[k]));else if(W)pickMemos.add(mkey({memo:W.memo}));
+ pickCat='';renderMemo()};
 window.__wrSyncSel=async()=>{focusOnly=false;if(W&&W.vk)Object.assign(VIRT,W.vk);SEL.length=0;if(cur){SEL.push(cur);(W.recs||[]).forEach(r=>{if(!SEL.includes(r))SEL.push(r)})}
  await loadRI();await syncAllVirt();pickMemos.clear();SEL.forEach(n=>{if(RI[n])pickMemos.add(mkey(RI[n]))});pickCat='';focusOnly=true;renderMemo()};
 document.addEventListener('click',e=>{if(e.target&&e.target.id=='wrShowAll')window.__wrFocusOff()});
@@ -7646,9 +7703,23 @@ function rCmp(x,y){var c=0;
  return rAsc?c:-c}
 function rAll(){var o=rLoad();return Object.keys(o).map(function(k){return o[k]}).sort(rCmp)}
 function rDirTxt(){var b=G('stfRecDir');if(b)b.textContent=rBy=='t'?(rAsc?'⬆ পুরোনো আগে':'⬇ নতুন আগে'):(rAsc?'⬆ ক্রমানুসারে (A→Z / ছোট→বড়)':'⬇ উল্টো ক্রমে (Z→A / বড়→ছোট)')}
-function rSorted(){var q=sp((G('stfRecQ')||{}).value).toLowerCase(),a=rAll();
- if(!q)return a;return a.filter(function(r){var t=[rTitle(r),r.key,rDp(r),(recInfo(r).memos||[]).join(' ')].concat([1,2,3].reduce(function(z,c){return z.concat((r.rows[c]||[]).map(function(x){return x.n+' '+x.des+' '+x.dept}))},[])).join(' ').toLowerCase();return t.indexOf(q)>=0})}
-function rList(){var L=G('stfRecList');if(!L)return;var all2=rLoad(),tot=Object.keys(all2).length,a=rSorted();
+/* v321: স্মারক নং / ক্যাটাগরি / স্মারক-সর্ট (All Written Committee-র মতো) */
+var CATNs={t:'শিক্ষক',o:'কর্মকর্তা',e:'কর্মচারী',u:'অনির্ধারিত'};
+function rMemos(r){var a=[];(r.recs||[]).forEach(function(n){var i=(r.info||{})[n]||{},m=en(String(i.memo==null?'':i.memo)).replace(/\s/g,'').split('/').pop().replace(/\D/g,'');if(!m){var mm=String(n).match(/\[\s*([\d০-৯]+)[_\s-]/);if(mm)m=en(mm[1])}if(m&&a.indexOf(m)<0)a.push(m)});return a}
+function rCats(r){var a=[];(r.recs||[]).forEach(function(n){var i=(r.info||{})[n]||{},c='u';try{c=window.recCat?window.recCat(String(i.post||'').replace(/^📢\s*/,''),i.grade):'u'}catch(e){}if(c=='u'&&/professor|lecturer|অধ্যাপক|প্রভাষক/i.test(String(i.post||n)))c='t';c=c||'u';if(a.indexOf(c)<0)a.push(c)});return a.length?a:['u']}
+function rMsd(){var v=0;try{v=+localStorage.getItem('duet_stf_msort')||0}catch(e){}return v}
+function rFill(){var sM=G('stfRecM'),sC=G('stfRecC');if(!sM||!sC)return;var vM=sM.value,vC=sC.value,all0=rAll(),mc={},cc={};
+ all0.forEach(function(r){var ms=rMemos(r),cs=rCats(r);if(!vC||cs.indexOf(vC)>=0){(ms.length?ms:['-']).forEach(function(m){mc[m]=(mc[m]||0)+1})}if(!vM||ms.indexOf(vM)>=0||(vM=='-'&&!ms.length)){cs.forEach(function(c){cc[c]=(cc[c]||0)+1})}});
+ var ms=Object.keys(mc).sort(function(a,b){return(+b||0)-(+a||0)});if(vM&&!mc[vM])ms.push(vM);
+ sM.innerHTML='<option value="">সব ('+bn(all0.length)+')</option>'+ms.map(function(m){return'<option value="'+esc(m)+'">'+(m=='-'?'স্মারক নেই':bn(m))+' ('+bn(mc[m]||0)+')</option>'}).join('');sM.value=vM;
+ var cs2=['t','o','e','u'].filter(function(c){return cc[c]||c==vC});
+ sC.innerHTML='<option value="">সব ('+bn(all0.length)+')</option>'+cs2.map(function(c){return'<option value="'+c+'">'+CATNs[c]+' ('+bn(cc[c]||0)+')</option>'}).join('');sC.value=vC;
+ var sb=G('stfRecMs'),msd=rMsd();if(sb){sb.textContent=msd==1?'⇣':msd==-1?'⇡':'⇅';sb.classList.toggle('on',!!msd);sb.title=msd==1?'স্মারক অনুযায়ী সর্ট: বড় নং আগে (ক্লিকে ছোট নং আগে)':msd==-1?'স্মারক অনুযায়ী সর্ট: ছোট নং আগে (ক্লিকে সর্ট বন্ধ)':'স্মারক অনুযায়ী সর্ট করুন (ক্লিকে বড় নং আগে)'}}
+function rSorted(){var q=sp((G('stfRecQ')||{}).value).toLowerCase(),a=rAll(),vM=(G('stfRecM')||{}).value||'',vC=(G('stfRecC')||{}).value||'',msd=rMsd();
+ if(msd){var ix=a.map(function(r,i){return{r:r,i:i,m:parseInt((rMemos(r)[0]||''),10)}});ix.sort(function(x,y){var xa=isNaN(x.m),ya=isNaN(y.m);if(xa!=ya)return xa?1:-1;if(!xa&&x.m!=y.m)return(x.m-y.m)*(msd==1?-1:1);return x.i-y.i});a=ix.map(function(z){return z.r})}
+ return a.filter(function(r){var ms=rMemos(r);if(vM&&!(ms.indexOf(vM)>=0||(vM=='-'&&!ms.length)))return false;if(vC&&rCats(r).indexOf(vC)<0)return false;if(!q)return true;
+  var t=[rTitle(r),r.key,rDp(r),(recInfo(r).memos||[]).join(' ')].concat([1,2,3].reduce(function(z,c){return z.concat((r.rows[c]||[]).map(function(x){return x.n+' '+x.des+' '+x.dept}))},[])).join(' ').toLowerCase();return t.indexOf(q)>=0})}
+function rList(){var L=G('stfRecList');if(!L)return;try{rFill()}catch(e){}var all2=rLoad(),tot=Object.keys(all2).length,a=rSorted();
  ['stfRecPdf','stfRecDocx'].forEach(function(i){var b=G(i);if(b)b.disabled=!tot});
  if(!tot){L.innerHTML='<div class="srEmpty">কোনো রেকর্ড সংরক্ষিত নেই — Entry For Staff ট্যাবে ফরম সাজিয়ে “💾 সংরক্ষণ” চাপুন।</div>';return}
  if(!a.length){L.innerHTML='<div class="srEmpty">কোনো মিল পাওয়া যায়নি</div>';return}
@@ -7657,7 +7728,7 @@ function rList(){var L=G('stfRecList');if(!L)return;var all2=rLoad(),tot=Object.
   +'<div class="srMt">'+(q.memos.length?'স্মারক '+esc(bn(q.memos.join(', ')))+' · ':'')+esc(fd(r.date))+' · <span class="srEx ex_'+esc(EXT[r.exam]?r.exam:'w')+'">'+esc(EXT[r.exam]||EXT.w)+'</span> · <b>'+bn(recTotal(r))+' জন</b> · সংরক্ষিত : '+esc(tsFmt(r.savedAt))+'</div>'
   +'<div class="srAc"><button type="button" data-a="pv">'+(open?'🙈 প্রিভিউ বন্ধ':'👁 প্রিভিউ')+'</button><button type="button" class="p" data-a="ed" title="ফরমটি Entry For Staff-এ খুলে সম্পাদনা করুন">✏️ ইডিট</button><button type="button" data-a="dx">📄 Word (.docx)</button><button type="button" data-a="pd">📕 PDF</button><button type="button" data-a="del" title="এই রেকর্ড মুছুন">🗑 মুছুন</button></div>'
   +(open?'<div class="srPv"><div class="srRD">'+docHtml(true,recModel(r))+'</div></div>':'')+'</div>'}).join('')}
-G('stfRecQ').addEventListener('input',rList);
+G('stfRecQ').addEventListener('input',rList);G('stfRecM').addEventListener('change',rList);G('stfRecC').addEventListener('change',rList);G('stfRecMs').addEventListener('click',function(){var v=rMsd();v=v==0?1:v==1?-1:0;try{localStorage.setItem('duet_stf_msort',String(v))}catch(e){}rList()});
 G('stfRecDir').addEventListener('click',function(){rAsc=!rAsc;rDirTxt();rList()});
 G('stfRecSort').addEventListener('change',function(){rBy=this.value;rAsc=rBy!='t';rDirTxt();rList()});
 G('stfRecList').addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var k=b.closest('.srCd').dataset.k,o=rLoad(),r=o[k];if(!r)return;var a=b.dataset.a;
@@ -7674,7 +7745,7 @@ G('stfRecDelAll').addEventListener('click',function(){var o=rLoad(),n=Object.key
  if(rPut({})){rOpen={};cnt();rList();try{window.__wrRepaint&&window.__wrRepaint()}catch(x){}tst('🗑 Staff Record-এর সব রেকর্ড মুছে ফেলা হয়েছে ('+bn(n)+'টি)')}});
 G('stfRecDocx').addEventListener('click',function(){var a=rSorted0();dlDocx(a,'Staff Record ('+a.length+' forms).docx',this)});
 G('stfRecPdf').addEventListener('click',function(){var a=rSorted0();dlPdf(a,'Staff Record ('+a.length+' forms).pdf',this)});
-function rSorted0(){return rAll()}
+function rSorted0(){return rSorted()}
 window.__stfRecRender=function(){cnt();rList()};
 /* ---- ইডিট: সংরক্ষিত ফরম Entry For Staff-এ ফিরিয়ে আনা ---- */
 function openRec(k){var r=rLoad()[k];if(!r||!r.snap)return;
@@ -7890,7 +7961,7 @@ async function loadList(){
   const vN=t=>sp(t).replace(/[\s()]/g,'');
   (window.__duetNotices||[]).forEach(r=>{const k=nk0(r.memo,r.date);(r.posts||[]).forEach((p,i)=>{const post=cl(p.post),g=parseInt(bn(String(p.grade||'')).replace(/[^\d]/g,''),10)||0;let cat=null;if(LEC.test(post))cat='t';else if(g==9||g==10)cat='o';else if(g>=11&&g<=20)cat='e';if(!cat)return;
     if(out.some(x=>!x.virt&&nk0(x.amemo,x.adate)==k&&vN(x.post)==vN(post)&&(!vN(p.dept)||!vN(x.dept)||vN(x.dept)==vN(p.dept))))return;
-    out.push({name:'__v|'+k+'|'+i,virt:true,defOn:out.some(x=>!x.virt&&nk0(x.amemo,x.adate)==k),cat,grade:g||'',post,dept:cl(p.dept||''),amemo:sp(r.memo),adate:sp(r.date),total:0})})});
+    if(window.__scShowVirt)out.push({name:'__v|'+k+'|'+i,virt:true,defOn:out.some(x=>!x.virt&&nk0(x.amemo,x.adate)==k),cat,grade:g||'',post,dept:cl(p.dept||''),amemo:sp(r.memo),adate:sp(r.date),total:0})})});
   return out.map((x,i)=>[x,i]).sort((a,b)=>gn(a[0])-gn(b[0])||a[1]-b[1]).map(a=>a[0])}
 
 /* ---------- মডেল ---------- */
