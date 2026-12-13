@@ -1308,30 +1308,65 @@ async function rnRefresh(){
 const tok=++rnTok,bs=[...document.querySelectorAll('[data-rnb]')];
 bs.forEach(b=>{b.disabled=true;b.style.opacity='.45';b.style.cursor='not-allowed';b.title='একই পদ, বিভাগ/দপ্তর ও গ্রেডের আরেকটি রেকর্ড আপলোড হলে এটি সক্রিয় হবে'});
 try{const names=Object.keys(META),ks={},mg={};for(const n of names){ks[n]=await rnKey(n);try{const a=(n==rec&&AD)?AD:((await store.get(n))||{}).ad||{};mg[n]=rnMList(a).length}catch(e){mg[n]=0}}if(tok!=rnTok)return;
-bs.forEach(b=>{const n=b.dataset.rnb,k=ks[n];if(mg[n]||names.some(m=>m!=n&&rnSame(k,n,ks[m],m))){b.disabled=false;b.style.opacity='';b.style.cursor='';b.title=mg[n]?'পুন:বিজ্ঞপ্তি যুক্ত আছে — আরও যুক্ত করুন বা Split করে পৃথক করুন':'একই পদ, বিভাগ ও গ্রেডের পুন:বিজ্ঞপ্তির রেকর্ড যুক্ত করুন'}})}catch(e){console.error(e)}}
+bs.forEach(b=>{const n=b.dataset.rnb,k=ks[n];const same=names.some(m=>m!=n&&rnSame(k,n,ks[m],m));if(mg[n]||names.length>1){b.disabled=false;b.style.opacity='';b.style.cursor='';b.title=mg[n]?'পুন:বিজ্ঞপ্তি যুক্ত আছে — আরও যুক্ত করুন বা Split করে পৃথক করুন':(same?'একই পদ, বিভাগ ও গ্রেডের পুন:বিজ্ঞপ্তির রেকর্ড যুক্ত করুন':'একই পদের রেকর্ড নেই — তবে ড্রপডাউন থেকে অন্য রেকর্ড বেছে যুক্ত করা যাবে')}})}catch(e){console.error(e)}}
 async function rnOpen(base){
 if(!META[base])return;let infos=[];
 try{for(const n of Object.keys(META)){if(n!=base)infos.push(await window.recCatInfo(n))}}catch(e){infos=Object.keys(META).filter(n=>n!=base).map(n=>({name:n,post:'',grade:'',cat:'u'}))}
 let bc='';try{bc=(await window.recCatInfo(base)).cat}catch(e){}
+const allI=infos.slice();
 if(bc)infos=infos.filter(x=>x.cat==bc);
 const bk=await rnKey(base),kk=await Promise.all(infos.map(x=>rnKey(x.name)));infos=infos.filter((x,i)=>rnSame(bk,base,kk[i],x.name));
 let bad={};try{bad=(base==rec&&AD)?AD:((await store.get(base))||{}).ad||{}}catch(e){}const mg=rnMList(bad);
-if(!infos.length&&!mg.length){toast('⚠ একই পদ, বিভাগ ও গ্রেডের অন্য কোনো রেকর্ড নেই');return}
+if(!allI.length&&!mg.length){toast('⚠ যুক্ত করার মতো অন্য কোনো রেকর্ড নেই');return}
 const g={t:[],o:[],e:[],u:[]};infos.forEach(x=>(g[x.cat]||g.u).push(x));
+const rnCnt=(n,inl)=>{let m=null;try{m=META[n]||(typeof AMETA!=='undefined'&&AMETA[n])||null}catch(_){}if(!m)return'';const ok=+m.n||0,rj=+m.del||0;return'<span style="'+(inl?'margin-left:12px':'float:right;margin-left:10px')+';font-weight:700;color:#0a7d3b;white-space:nowrap" title="মোট আবেদনকারী '+(ok+rj)+' জন · Rejected '+rj+' জন">যোগ্য প্রার্থী : '+ok+' জন</span>'};
 let h='<div class="row" style="align-items:center"><h2 style="margin:0">📢 পুন:বিজ্ঞপ্তি</h2><span class="grow"></span><button id="rnX" type="button">✕ বন্ধ</button></div>'+
-'<div class="mut" style="margin:4px 0 10px;word-break:break-word">মূল রেকর্ড: <b>'+esc(base)+'</b><br>ক্যাটাগরি: <b>'+esc(rnCats[bc]||'—')+'</b> · শুধু একই পদ, বিভাগ/দপ্তর ও গ্রেডের রেকর্ড দেখানো হচ্ছে<br>নিচের তালিকা থেকে পুন:বিজ্ঞপ্তির রেকর্ডটি বেছে নিন — সেটি এই রেকর্ডের নিচে যুক্ত হয়ে একটি রেকর্ডে পরিণত হবে।</div>'+
-'<input id="rnQ" placeholder="🔍 রেকর্ড খুঁজুন" style="width:100%;margin-bottom:8px">';
-['t','o','e','u'].forEach(k=>{if(!g[k].length)return;h+='<div class="rnC" style="margin:8px 0"><b>'+rnCats[k]+'</b> <span class="mut">('+g[k].length+')</span>'+g[k].map(x=>'<label class="rnR" style="display:block;padding:5px 6px;border:1px solid var(--bd);border-radius:6px;margin-top:4px;cursor:pointer"><input type="radio" name="rnPick" value="'+esc(x.name)+'"> '+esc(x.name)+'<small class="mut"> '+esc(x.post||'')+(x.grade?' · গ্রেড-'+esc(x.grade):'')+'</small></label>').join('')+'</div>'});
-if(!infos.length)h+='<div class="mut" style="margin:8px 0">যুক্ত করার মতো একই পদের অন্য কোনো রেকর্ড এখন নেই।</div>';
-if(mg.length)h+='<div style="margin:12px 0 0;padding:8px;border:1px dashed var(--bd);border-radius:6px"><b>এই রেকর্ডে যুক্ত পুন:বিজ্ঞপ্তি</b> <span class="mut">('+mg.length+') — পৃথক করতে বেছে নিয়ে Split চাপুন</span>'+mg.map((x,i)=>'<label style="display:block;padding:5px 6px;margin-top:4px;cursor:pointer"><input type="radio" name="rnSp" value="'+esc(x.n)+'"'+(i==mg.length-1?' checked':'')+'> '+esc(x.n)+'</label>').join('')+'</div>';
-h+='<div class="row" style="margin-top:12px"><span class="grow"></span><button id="rnSplit" type="button" '+(mg.length?'title="যুক্ত করা পুন:বিজ্ঞপ্তির রেকর্ড আবার আগের মতো পৃথক করুন"':'disabled style="opacity:.45;cursor:not-allowed" title="এই রেকর্ডে কোনো পুন:বিজ্ঞপ্তি যুক্ত করা হয়নি"')+'>✂ Split</button> <button id="rnGo" type="button" class="p"'+(infos.length?'':' disabled style="opacity:.45;cursor:not-allowed"')+'>✔ যুক্ত করুন</button></div>';
+'<div class="mut" style="margin:4px 0 10px;word-break:break-word">মূল রেকর্ড: <b>'+esc(base)+'</b>'+rnCnt(base,1)+'<br>ক্যাটাগরি: <b>'+esc(rnCats[bc]||'—')+'</b><br>নিচের তালিকা থেকে পুন:বিজ্ঞপ্তির রেকর্ডটি বেছে নিন — সেটি এই রেকর্ডের নিচে যুক্ত হয়ে একটি রেকর্ডে পরিণত হবে।<br><span id="rnHint"></span></div>'+
+'<div id="rnF" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+'<div style="flex:1;min-width:150px;font-size:12px;font-weight:700;position:relative">স্মারক<button type="button" id="rnFm" title="একাধিক স্মারক টিক দেওয়া যাবে" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;text-align:left;font-weight:400;padding:6px 8px;font-size:13px"><span id="rnFmT" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">সব স্মারক</span><span>▾</span></button><div id="rnFmP" style="display:none;position:absolute;z-index:5;left:0;min-width:100%;top:100%;margin-top:2px;max-height:240px;overflow:auto;background:var(--card,#fff);color:var(--tx,#111);border:1px solid var(--bd,#ccc);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:4px;box-sizing:border-box"></div></div>'+
+'<label style="flex:1;min-width:140px;font-size:12px;font-weight:700">ক্যাটাগরি<select id="rnFc" style="width:100%;font-weight:400"></select></label>'+
+'<label style="flex:2;min-width:240px;font-size:12px;font-weight:700">রেকর্ড<select id="rnFr" style="width:100%;font-weight:400"></select></label></div>'+
+'<div id="rnSel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:12.5px"><label style="display:flex;gap:5px;align-items:center;margin:0;cursor:pointer;font-weight:700"><input type="checkbox" id="rnAll"> এই তালিকার সব বাছাই</label><span id="rnPc" class="mut"></span></div><div id="rnL"></div>';
+if(mg.length)h+='<div style="margin:12px 0 0;padding:8px;border:1px dashed var(--bd);border-radius:6px"><b>এই রেকর্ডে যুক্ত পুন:বিজ্ঞপ্তি</b> <span class="mut">('+mg.length+') — পৃথক করতে এক বা একাধিক বেছে নিয়ে Split চাপুন</span>'+(mg.length>1?'<label style="display:block;padding:5px 6px;margin-top:4px;cursor:pointer"><input type="checkbox" id="rnSpAll"> <b>সব বাছাই</b></label>':'')+mg.map((x,i)=>'<label style="display:block;padding:5px 6px;margin-top:4px;cursor:pointer"><input type="checkbox" name="rnSp" value="'+esc(x.n)+'"'+(i==mg.length-1?' checked':'')+'>'+rnCnt(x.n)+' '+esc(x.n)+'</label>').join('')+'</div>';
+h+='<div class="row" style="margin-top:12px"><span class="grow"></span><button id="rnSplit" type="button" '+(mg.length?'title="যুক্ত করা পুন:বিজ্ঞপ্তির রেকর্ড আবার আগের মতো পৃথক করুন"':'disabled style="opacity:.45;cursor:not-allowed" title="এই রেকর্ডে কোনো পুন:বিজ্ঞপ্তি যুক্ত করা হয়নি"')+'>✂ Split</button> <button id="rnGo" type="button" class="p"'+(allI.length?'':' disabled style="opacity:.45;cursor:not-allowed"')+'>✔ যুক্ত করুন</button></div>';
 $('#mb').innerHTML=h;$('#modal').classList.add('on');
 $('#rnX').onclick=()=>$('#modal').classList.remove('on');
-$('#rnQ').oninput=()=>{const q=bn($('#rnQ').value).toLowerCase().trim();$$('.rnR').forEach(l=>{l.style.display=!q||bn(l.textContent).toLowerCase().includes(q)?'':'none'});$$('.rnC').forEach(c=>{c.style.display=[...c.querySelectorAll('.rnR')].some(l=>l.style.display!='none')?'':'none'})};
-$('#rnSplit').onclick=async()=>{if(!mg.length)return;const sp=document.querySelector('input[name=rnSp]:checked');if(!sp){toast('⚠ কোন রেকর্ডটি পৃথক করবেন বেছে নিন');return}await rnSplit(base,sp.value)};
-$('#rnGo').onclick=async()=>{const pk=document.querySelector('input[name=rnPick]:checked');if(!pk){toast('⚠ আগে একটি রেকর্ড বেছে নিন');return}await rnMerge(base,pk.value)}}
-async function rnMerge(base,other){
-if(!confirm('“'+other+'”\nরেকর্ডটি “'+base+'” রেকর্ডের নিচে যুক্ত হবে।\n\n• আবেদনকারী, Reject ও ছবি একত্র হবে (SL ও আইডি আপলোডের মতোই থাকবে, কেউ বাদ যাবে না)।\n• উপরের স্মারক লাইনে “এবং পুন:বিজ্ঞপ্তির স্মারক নং ও তারিখ” যুক্ত হবে।\n• “'+other+'” রেকর্ডটি আর্কাইভে চলে যাবে (আর্কাইভ থেকে ফেরত আনা যাবে)।\n\nচালিয়ে যাবেন?'))return;
+const brk=n=>{const m=String(n).match(/\[([^\]]*\d{4}[^\]]*)\]/);return m?m[1]:''},memoLb=v=>{if(!v)return'স্মারকবিহীন';const p=v.split('_');return p[0]+(p[1]?' ('+p[1]+')':'')};
+const fc=$('#rnFc'),fr=$('#rnFr'),LL=$('#rnL'),HT=$('#rnHint'),memoSel=new Set();
+const memos=[...new Set(allI.map(x=>brk(x.name)))].sort((a,b)=>String(b).localeCompare(String(a)));
+const fmB=$('#rnFm'),fmP=$('#rnFmP'),fmT=$('#rnFmT'),mRow='display:flex;gap:6px;align-items:center;padding:4px 6px;margin:0;font-weight:400;font-size:13px;cursor:pointer;white-space:nowrap';
+const fmDraw=()=>{fmP.innerHTML='<label style="'+mRow+';font-weight:700"><input type="checkbox" data-all="1" style="width:auto;margin:0"'+(memoSel.size?'':' checked')+'> সব স্মারক</label>'+memos.map(v=>'<label style="'+mRow+'"><input type="checkbox" value="'+esc(v)+'" style="width:auto;margin:0"'+(memoSel.has(v)?' checked':'')+'> '+esc(memoLb(v))+'</label>').join('');
+ fmT.textContent=memoSel.size?[...memoSel].map(v=>memoLb(v)).join(', '):'সব স্মারক';fmB.title=memoSel.size?'বাছাই করা স্মারক: '+memoSel.size+' টি':'একাধিক স্মারক টিক দেওয়া যাবে'};
+fmDraw();
+fmB.onclick=()=>{fmP.style.display=fmP.style.display=='none'?'block':'none'};
+fmP.addEventListener('change',ev=>{const t=ev.target;if(!t||t.tagName!='INPUT')return;if(t.dataset.all)memoSel.clear();else if(t.checked)memoSel.add(t.value);else memoSel.delete(t.value);fmDraw();fillR();draw()});
+const fmOut=ev=>{if(!document.body.contains(fmP)){document.removeEventListener('click',fmOut,true);return}if(!ev.target.closest||!ev.target.closest('#rnFm,#rnFmP'))fmP.style.display='none'};
+document.addEventListener('click',fmOut,true);
+const cats=['t','o','e','u'].filter(k=>allI.some(x=>(x.cat||'u')==k));
+fc.innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(k=>'<option value="'+k+'">'+rnCats[k]+'</option>').join('');
+if(bc&&cats.indexOf(bc)>=0)fc.value=bc;
+const pool=()=>allI.filter(x=>(!memoSel.size||memoSel.has(brk(x.name)))&&(!fc.value||(x.cat||'u')==fc.value));
+const fillR=()=>{const cur=fr.value,p=pool();fr.innerHTML='<option value="">সব রেকর্ড</option>'+p.map(x=>{let m=null;try{m=META[x.name]}catch(_){}return'<option value="'+esc(x.name)+'">'+esc(x.name)+(m?' — যোগ্য '+(+m.n||0)+' জন':'')+'</option>'}).join('');if(p.some(x=>x.name==cur))fr.value=cur};
+const picked=new Set();
+const rowH=x=>'<label class="rnR" style="display:block;padding:5px 6px;border:1px solid var(--bd);border-radius:6px;margin-top:4px;cursor:pointer"><input type="checkbox" name="rnPick" value="'+esc(x.name)+'"'+(picked.has(x.name)?' checked':'')+'>'+rnCnt(x.name)+' '+esc(x.name)+'<small class="mut"> '+esc(x.post||'')+(x.grade?' · গ্রেড-'+esc(x.grade):'')+'</small></label>';
+const draw=()=>{let L,txt,emp='এই ফিল্টারে কোনো রেকর্ড নেই।';
+ if(fr.value){picked.add(fr.value);L=allI.filter(x=>x.name==fr.value);txt='বেছে নেওয়া রেকর্ড দেখানো হচ্ছে'}
+ else if(!memoSel.size&&fc.value==(bc&&cats.indexOf(bc)>=0?bc:'')){L=infos;txt='ডিফল্টে শুধু একই পদ, বিভাগ/দপ্তর ও গ্রেডের রেকর্ড দেখানো হচ্ছে — অন্য পদ যুক্ত করতে স্মারক/ক্যাটাগরি বদলান বা “রেকর্ড” মেনু থেকে বেছে নিন';emp='একই পদের কোনো রেকর্ড নেই — উপরের মেনু থেকে অন্য রেকর্ড বেছে নিন।'}
+ else{L=pool();txt='ফিল্টার অনুযায়ী সব রেকর্ড দেখানো হচ্ছে'}
+ const g2={t:[],o:[],e:[],u:[]};L.forEach(x=>(g2[x.cat]||g2.u).push(x));let o='';
+ ['t','o','e','u'].forEach(k=>{if(!g2[k].length)return;o+='<div class="rnC" style="margin:8px 0"><b>'+rnCats[k]+'</b> <span class="mut">('+g2[k].length+')</span>'+g2[k].map(x=>rowH(x)).join('')+'</div>'});
+ LL.innerHTML=o||'<div class="mut" style="margin:8px 0">'+emp+'</div>';HT.textContent=txt;upd()};
+const upd=()=>{[...picked].forEach(n=>{if(!META[n])picked.delete(n)});let tot=0;picked.forEach(n=>{tot+=(+(META[n]||{}).n||0)});
+ const pc=$('#rnPc');if(pc)pc.textContent=picked.size?'বাছাই করা: '+picked.size+' টি রেকর্ড · মোট যোগ্য প্রার্থী: '+tot+' জন':'কোনো রেকর্ড বাছাই করা হয়নি — একাধিক রেকর্ড টিক দিতে পারবেন';
+ const cb=[...LL.querySelectorAll('input[name=rnPick]')],on=cb.filter(c=>c.checked).length,al=$('#rnAll');if(al){al.disabled=!cb.length;al.checked=!!cb.length&&on==cb.length;al.indeterminate=on>0&&on<cb.length}};
+LL.addEventListener('change',ev=>{const t=ev.target;if(t&&t.name=='rnPick'){if(t.checked)picked.add(t.value);else picked.delete(t.value);upd()}});
+$('#rnAll').onchange=ev=>{LL.querySelectorAll('input[name=rnPick]').forEach(c=>{c.checked=ev.target.checked;if(c.checked)picked.add(c.value);else picked.delete(c.value)});upd()};
+fc.onchange=()=>{fillR();draw()};fr.onchange=draw;fillR();draw();
+$('#rnSplit').onclick=async()=>{if(!mg.length)return;const sp=[...document.querySelectorAll('input[name=rnSp]:checked')].map(x=>x.value);if(!sp.length){toast('⚠ কোন রেকর্ড(গুলো) পৃথক করবেন বেছে নিন');return}await rnSplit(base,sp)};
+{const sa=$('#rnSpAll'),cbs=()=>[...document.querySelectorAll('input[name=rnSp]')],sy=()=>{if(!sa)return;const c=cbs(),n=c.filter(x=>x.checked).length;sa.checked=!!c.length&&n==c.length;sa.indeterminate=n>0&&n<c.length};if(sa){sa.onchange=()=>{cbs().forEach(x=>x.checked=sa.checked)};cbs().forEach(x=>x.addEventListener('change',sy));sy()}}
+$('#rnGo').onclick=async()=>{const L=[...picked].filter(n=>META[n]);if(!L.length){toast('⚠ আগে অন্তত একটি রেকর্ড বেছে নিন');return}await rnMergeMany(base,L)}}
+async function rnMerge(base,other,quiet){
+if(!quiet&&!confirm('“'+other+'”\nরেকর্ডটি “'+base+'” রেকর্ডের নিচে যুক্ত হবে।\n\n• আবেদনকারী, Reject ও ছবি একত্র হবে (SL ও আইডি আপলোডের মতোই থাকবে, কেউ বাদ যাবে না)।\n• উপরের স্মারক লাইনে “এবং পুন:বিজ্ঞপ্তির স্মারক নং ও তারিখ” যুক্ত হবে।\n• “'+other+'” রেকর্ডটি আর্কাইভে চলে যাবে (আর্কাইভ থেকে ফেরত আনা যাবে)।\n\nচালিয়ে যাবেন?'))return;
 try{
 if(rec!=base){if(!(await openRecord(base,true))){toast('⚠ মূল রেকর্ড খোলা যায়নি');return}}else await svNow();
 const o=await store.get(other);if(!o||o.arch){toast('⚠ রেকর্ডটি পাওয়া যায়নি');return}
@@ -1345,17 +1380,27 @@ AD=AD||{};AD.rnL=rnMList(AD).filter(x=>x.n!=other).concat([{n:other,m:m||'',d:d|
 hist=[];sel.clear();flt=[];init();try{adApply()}catch(e){}
 await svNow();
 o.arch=true;o.archAt=Date.now();await store.set(other,o);putMeta(o);rsel.delete(other);
-recRender();$('#modal').classList.remove('on');
-toast('✓ পুন:বিজ্ঞপ্তি যুক্ত হয়েছে — '+add+' জন যোগ')
+recRender();if(!quiet){$('#modal').classList.remove('on');toast('✓ পুন:বিজ্ঞপ্তি যুক্ত হয়েছে — '+add+' জন যোগ')}
+return add
 }catch(err){console.error(err);toast('⚠ '+err.message)}}
+async function rnMergeMany(base,list){
+if(list.length==1)return rnMerge(base,list[0]);
+if(!confirm('নিচের '+list.length+'টি রেকর্ড “'+base+'” রেকর্ডের নিচে একে একে যুক্ত হবে:\n\n'+list.map((n,i)=>(i+1)+'. '+n).join('\n')+'\n\n• আবেদনকারী, Reject ও ছবি একত্র হবে (SL ও আইডি আপলোডের মতোই থাকবে, কেউ বাদ যাবে না)।\n• উপরের স্মারক লাইনে প্রতিটির “পুন:বিজ্ঞপ্তির স্মারক নং ও তারিখ” যুক্ত হবে।\n• যুক্ত হওয়া রেকর্ডগুলো আর্কাইভে চলে যাবে (আর্কাইভ থেকে ফেরত আনা যাবে)।\n\nচালিয়ে যাবেন?'))return;
+let tot=0,ok=0;
+for(const n of list){const r=await rnMerge(base,n,true);if(typeof r!='number'){toast('⚠ “'+n+'” যুক্ত করা যায়নি — প্রক্রিয়া এখানেই থামানো হয়েছে');break}tot+=r;ok++}
+try{$('#modal').classList.remove('on')}catch(_){}
+if(ok)toast('✓ '+ok+'টি পুন:বিজ্ঞপ্তি যুক্ত হয়েছে — মোট '+tot+' জন যোগ')}
 /* v314: যুক্ত করা পুন:বিজ্ঞপ্তির তালিকা (পুরনো সংস্করণে যুক্ত হলে rname থেকে) */
 function rnMList(a){a=a||{};if(Array.isArray(a.rnL)&&a.rnL.length)return a.rnL.filter(x=>x&&x.n);return a.rname?[{n:a.rname,m:a.rmemo||'',d:a.rdate||''}]:[]}
 /* ---- Split: যুক্ত করা পুন:বিজ্ঞপ্তির রেকর্ড আবার আগের মতো পৃথক করা ---- */
-async function rnSplit(base,other){
-if(!confirm('“'+other+'”\nরেকর্ডটি “'+base+'” থেকে পৃথক করা হবে।\n\n• যুক্ত করার সময় যে আবেদনকারী, Reject ও মুছে ফেলা তথ্য এসেছিল তা মূল রেকর্ড থেকে সরানো হবে।\n• স্মারক লাইন থেকে এই পুন:বিজ্ঞপ্তির স্মারক নং ও তারিখ বাদ যাবে।\n• “'+other+'” রেকর্ডটি আর্কাইভ থেকে আগের অবস্থায় ফিরে আসবে।\n\nচালিয়ে যাবেন?'))return;
+async function rnSplit(base,others){
+others=[].concat(others).filter(Boolean);if(!others.length)return;
+if(!confirm((others.length>1?others.length+' টি রেকর্ড “'+base+'” থেকে পৃথক করা হবে:\n'+others.map(x=>'  – '+x).join('\n'):'“'+others[0]+'”\nরেকর্ডটি “'+base+'” থেকে পৃথক করা হবে।')+'\n\n• যুক্ত করার সময় যে আবেদনকারী, Reject ও মুছে ফেলা তথ্য এসেছিল তা মূল রেকর্ড থেকে সরানো হবে।\n• স্মারক লাইন থেকে এই পুন:বিজ্ঞপ্তির স্মারক নং ও তারিখ বাদ যাবে।\n• পৃথক করা রেকর্ড(গুলো) আর্কাইভ থেকে আগের অবস্থায় ফিরে আসবে।\n\nচালিয়ে যাবেন?'))return;
 try{
 if(rec!=base){if(!(await openRecord(base,true))){toast('⚠ মূল রেকর্ড খোলা যায়নি');return}}else await svNow();
-const o=await store.get(other);if(!o){toast('⚠ “'+other+'” রেকর্ডটি আর্কাইভে পাওয়া যায়নি (স্থায়ীভাবে মুছে ফেলা হয়ে থাকতে পারে) — পৃথক করা সম্ভব নয়');return}
+let tot=0;const done=[],fail=[];
+for(const other of others){
+const o=await store.get(other);if(!o){fail.push(other);continue}
 const tagged=R.some(r=>r.rnSrc==other)||RJ.some(r=>r.rnSrc==other);let rm=0;
 if(tagged){const f=r=>{if(r.rnSrc==other){rm++;return false}return true};R=R.filter(f);RJ=RJ.filter(f)}
 else{/* পুরনো সংস্করণে যুক্ত: আর্কাইভের রেকর্ডের আইডি ধরে (প্রতিটি আইডি একবার) সরানো */
@@ -1367,8 +1412,9 @@ AD=AD||{};const L=rnMList(AD).filter(x=>x.n!=other);if(L.length){const z=L[L.len
 hist=[];sel.clear();flt=[];init();try{adApply()}catch(e){}
 await svNow();
 delete o.arch;delete o.archAt;await store.set(other,o);putMeta(o);try{delete AMETA[other]}catch(e){}
+tot+=rm;done.push(other)}
 recRender();$('#modal').classList.remove('on');
-toast('✂ পৃথক করা হয়েছে — '+rm+' জন সরানো হয়েছে, “'+other+'” রেকর্ড ফিরে এসেছে')
+toast(done.length?'✂ পৃথক করা হয়েছে — '+done.length+' টি রেকর্ড ফিরে এসেছে, '+tot+' জন সরানো হয়েছে'+(fail.length?' · ⚠ আর্কাইভে পাওয়া যায়নি: '+fail.join(', '):''):'⚠ আর্কাইভে পাওয়া যায়নি (স্থায়ীভাবে মুছে ফেলা হয়ে থাকতে পারে): '+fail.join(', '))
 }catch(err){console.error(err);toast('⚠ '+err.message)}}
 /* ---- আর্কাইভ ---- */
 let asel=new Set();
@@ -4184,16 +4230,68 @@ function npFinMark(){let m={};try{m=JSON.parse(localStorage.getItem('duet_final_
   document.querySelectorAll('.catBox .npBtn[data-np]').forEach(b=>b.classList.toggle('fin',!!m[b.getAttribute('data-np')]));
   document.querySelectorAll('.catBox .npBtn[data-upg]').forEach(b=>{const u=UPG.find(x=>x.id==b.getAttribute('data-upg'));b.classList.toggle('fin',!!(u&&m[u.rec+'|'+u.id]))})}
 window.npFinMark=npFinMark;
+/* ---- নিয়োগপত্র: ব্যাকআপ / রিস্টোর (শুধু চূড়ান্ত নিয়োগপত্র + নোটশীটের তথ্য + সংশ্লিষ্ট আপগ্রেডেশন) ---- */
+const NPBK_FIN='duet_final_np_v1',NPBK_NOTE={t:['duet_note_t_v1','শিক্ষক'],o:['duet_note_o_v1','কর্মকর্তা'],e:['duet_note_e_v1','কর্মচারী']};
+function npBkCss(){if(document.getElementById('npBkCss'))return;const s=document.createElement('style');s.id='npBkCss';
+  s.textContent='.npBkBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.npBkL{flex:1;min-width:200px}.npBkBt{display:flex;gap:8px}.npBkBt .npUpgAdd{padding:4px 14px;font-size:13px}.npRsBox{max-width:860px;width:94vw}.npRsLs{max-height:52vh;overflow:auto;border:1px solid var(--bd,#ccc);border-radius:8px;margin:8px 0}.npRsH{position:sticky;top:0;background:var(--hl,#eef6ee);font-weight:700;padding:6px 10px;border-bottom:1px solid var(--bd,#ccc);font-size:13px}.npRsR{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border-bottom:1px solid var(--bd,#e5e5e5);cursor:pointer;font-size:13px}.npRsR:last-child{border-bottom:0}.npRsR input{margin-top:3px}.npRsR .nm{flex:1;min-width:0}.npRsR .nm i{display:block;font-style:normal;opacity:.75;font-size:12px}.npRsR .st{white-space:nowrap;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px}.st.n{background:#dff5e6;color:#0a6b35}.st.u{background:#fff1c9;color:#8a5a00}.st.s{background:#e8e8e8;color:#555}.npRsF{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}.npRsN{font-size:12px;opacity:.8;margin:4px 0 0}';
+  document.head.appendChild(s)}
+function npBkSave(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function npBkRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(x){return null}}
+function npBkBackup(){
+  const fin=npBkRead(NPBK_FIN)||{},fk=Object.keys(fin).filter(k=>fin[k]&&Array.isArray(fin[k].cands)&&fin[k].cands.length),finals={};
+  fk.forEach(k=>finals[k]=fin[k]);
+  const notes={};Object.keys(NPBK_NOTE).forEach(c=>{const v=npBkRead(NPBK_NOTE[c][0]);if(v&&typeof v=='object'&&Object.keys(v).length)notes[c]=v});
+  const upIds=new Set(fk.map(k=>finals[k]).filter(f=>f.upg&&f.uid).map(f=>f.uid)),upgs=(window.UPGS||[]).filter(u=>upIds.has(u.id));
+  if(!fk.length&&!Object.keys(notes).length){toast('⚠ ব্যাকআপ নেওয়ার মতো কোনো চূড়ান্ত নিয়োগপত্র বা নোটশীটের তথ্য নেই');return}
+  const out={app:'duet-np-backup',v:1,ts:Date.now(),finals,notes,upgs};
+  npBkSave(new Blob([JSON.stringify(out)],{type:'application/json;charset=utf-8'}),'নিয়োগপত্র-ব্যাকআপ-'+new Date().toISOString().slice(0,10)+'.json');
+  toast('✔ ব্যাকআপ হয়েছে — '+bn(String(fk.length))+' টি নিয়োগপত্র, '+bn(String(Object.keys(notes).length))+' টি নোটশীট',4200)}
+function npBkRestoreDlg(data,id){
+  npBkCss();const old=document.querySelector('.uxOv.npRsOv');if(old)old.remove();
+  const locF=npBkRead(NPBK_FIN)||{},bf=data.finals||{},bn_=data.notes||{},bu=Array.isArray(data.upgs)?data.upgs:[];
+  const fd=ts=>{try{return ts?new Date(ts).toLocaleString('bn-BD'):'—'}catch(x){return '—'}};
+  const rows=[];
+  Object.keys(bf).forEach(k=>{const b=bf[k];if(!b||!Array.isArray(b.cands))return;const l=locF[k];let st,on;
+    if(!l){st=['n','নতুন'];on=true}else if((b.ts||0)>(l.ts||0)){st=['u','ব্যাকআপ নতুন — হালনাগাদ হবে'];on=true}else{st=['s','এই কম্পিউটারের তথ্য নতুন/একই — বাদ'];on=false}
+    let miss='';try{if(!b.upg&&b.rec&&!(META&&META[b.rec]))miss=' · রেকর্ডটি এই কম্পিউটারে নেই (নোটশীটে ব্যবহার হবে)'}catch(x){}
+    rows.push({t:'f',k,on,st,nm:(b.rec||k)+(b.upg?' (আপগ্রেডেশন)':''),sub:(b.post||'—')+' · '+bn(String(b.cands.length))+' জন · সংরক্ষণ: '+fd(b.ts)+miss})});
+  Object.keys(bn_).forEach(c=>{if(!NPBK_NOTE[c])return;const l=npBkRead(NPBK_NOTE[c][0]);let st,on,dis=false;
+    if(!l){st=['n','নতুন'];on=true}else if(JSON.stringify(l)==JSON.stringify(bn_[c])){st=['s','একই — বাদ'];on=false;dis=true}else{st=['u','এই কম্পিউটারে আছে — বাছলে প্রতিস্থাপন হবে'];on=false}
+    rows.push({t:'n',k:c,on,dis,st,nm:'নোটশীট — '+NPBK_NOTE[c][1],sub:'ক্যাটাগরির নোটশীট সেটিং/তথ্য'})});
+  const ov=document.createElement('div');ov.className='uxOv npRsOv';
+  const sec=(t,ty)=>{const r=rows.map((x,i)=>({x,i})).filter(o=>o.x.t==ty);return r.length?'<div class="npRsH">'+t+' ('+bn(String(r.length))+')</div>'+r.map(o=>'<label class="npRsR"><input type="checkbox" data-i="'+o.i+'"'+(o.x.on?' checked':'')+(o.x.dis?' disabled':'')+'><span class="nm">'+esc(o.x.nm)+'<i>'+esc(o.x.sub)+'</i></span><span class="st '+o.x.st[0]+'">'+esc(o.x.st[1])+'</span></label>').join(''):''};
+  ov.innerHTML='<div class="uxBox npRsBox" role="dialog" aria-modal="true"><div class="uxHd"><b>⬆ রিস্টোর — কী কী ফিরে আসবে</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd" style="padding:6px 16px 16px"><div style="font-size:13px">ব্যাকআপের তারিখ: <b>'+esc(fd(data.ts))+'</b></div><p class="npRsN">এই কম্পিউটারের বর্তমান তথ্য মুছবে না — শুধু টিক দেওয়া আইটেম যোগ বা হালনাগাদ হবে।</p><div class="npRsLs">'+(rows.length?sec('চূড়ান্ত নিয়োগপত্র','f')+sec('নোটশীট','n'):'<div style="padding:14px">ফাইলে রিস্টোর করার মতো কোনো তথ্য নেই।</div>')+'</div><div class="npRsF"><label style="cursor:pointer"><input type="checkbox" id="npRsAll"> সব বাছাই</label><span style="display:flex;gap:8px"><button type="button" id="npRsNo">বাতিল</button><button type="button" class="p" id="npRsGo"'+(rows.length?'':' disabled')+'>✔ রিস্টোর করুন</button></span></div></div></div>';
+  document.body.appendChild(ov);
+  const cbs=()=>[...ov.querySelectorAll('input[data-i]:not(:disabled)')],all=ov.querySelector('#npRsAll'),sy=()=>{const c=cbs(),n=c.filter(x=>x.checked).length;all.checked=!!c.length&&n==c.length;all.indeterminate=n>0&&n<c.length;const g=ov.querySelector('#npRsGo');if(g)g.textContent='✔ রিস্টোর করুন'+(n?' ('+bn(String(n))+')':'')};
+  all.onchange=()=>{cbs().forEach(x=>x.checked=all.checked);sy()};ov.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.i!=null)sy()});sy();
+  const close=()=>ov.remove();ov.querySelector('.uxX').onclick=close;ov.querySelector('#npRsNo').onclick=close;ov.addEventListener('mousedown',e=>{if(e.target==ov)close()});
+  ov.querySelector('#npRsGo').onclick=()=>{
+    const pick=cbs().filter(x=>x.checked).map(x=>rows[+x.dataset.i]);if(!pick.length){toast('⚠ রিস্টোরের জন্য কিছু বাছাই করা হয়নি');return}
+    let nf=0,nn=0,nu=0;const m=npBkRead(NPBK_FIN)||{};
+    try{pick.filter(r=>r.t=='f').forEach(r=>{const b=bf[r.k];m[r.k]=b;nf++;
+        if(b.upg&&b.uid&&window.UPGS&&!window.UPGS.some(u=>u.id==b.uid)){const u=bu.find(x=>x&&x.id==b.uid);if(u){window.UPGS.push(Object.assign({letters:[]},u));nu++}}});
+      if(nf)localStorage.setItem(NPBK_FIN,JSON.stringify(m));
+      if(nu){try{upgPut()}catch(x){}}
+      pick.filter(r=>r.t=='n').forEach(r=>{localStorage.setItem(NPBK_NOTE[r.k][0],JSON.stringify(bn_[r.k]));nn++})}
+    catch(err){console.error(err);toast('⚠ রিস্টোর সম্পূর্ণ হয়নি: '+(err&&err.message||err));return}
+    close();try{npFinMark()}catch(x){}try{render(id)}catch(x){}
+    toast('✔ রিস্টোর সম্পন্ন — '+bn(String(nf))+' টি নিয়োগপত্র, '+bn(String(nn))+' টি নোটশীট'+(nu?', '+bn(String(nu))+' টি আপগ্রেডেশন':''),4500)}}
+function npBkBind(box,id){npBkCss();const b=box.querySelector('#npBkBtn'),r=box.querySelector('#npRsBtn');
+  if(b)b.onclick=()=>{try{npBkBackup()}catch(e){console.error(e);toast('⚠ ব্যাকআপ নেওয়া যায়নি: '+(e&&e.message||e))}};
+  if(r)r.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
+    f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;let d=null;try{d=JSON.parse(await file.text())}catch(e){}
+      if(!d||d.app!='duet-np-backup'||typeof d.finals!='object'){toast('⚠ এটি বৈধ নিয়োগপত্র ব্যাকআপ ফাইল নয়');return}
+      npBkRestoreDlg(d,id)};f.click()}}
 async function render(id){
   upgCss();const box=document.getElementById(id);if(!box)return;
   box.innerHTML='<p class="mut">লোড হচ্ছে…</p>';
   const a=await all(),g={t:[],o:[],e:[],u:[]};a.forEach(x=>{if(META[x.name]&&META[x.name].src=='আপগ্রেডেশন'&&UPG.some(u=>u.recName==x.name))return;g[x.cat].push(x)});
   const e=esc,hl=t=>e(t).replace(/\(আপগ্রেডেশন\)/g,'<mark class="npUpgHl">(আপগ্রেডেশন)</mark>'),cur=a.find(x=>x.name==rec),cn=cur&&CATS.find(c=>c.k==cur.cat);
-  let h='<div class="catCur">'+(rec?('বর্তমান রেকর্ড: <b>'+hl(rec)+'</b> → '+(cn?'<b>'+e(cn.t)+'</b>':'<span class="mut">তালিকায় নেই</span>')):'<span class="mut">কোনো রেকর্ড খোলা নেই</span>')+'</div><div class="catG">';
+  let h='<div class="catCur npBkBar"><span class="npBkL">'+(rec?('বর্তমান রেকর্ড: <b>'+hl(rec)+'</b> → '+(cn?'<b>'+e(cn.t)+'</b>':'<span class="mut">তালিকায় নেই</span>')):'<span class="mut">কোনো রেকর্ড খোলা নেই</span>')+'</span><span class="npBkBt"><button type="button" class="npUpgAdd" id="npBkBtn" title="নিয়োগপত্র প্রস্তুত (চূড়ান্ত) ও নোটশীটের তথ্য ফাইলে ব্যাকআপ নিন">⬇ ব্যাকআপ</button><button type="button" class="npUpgAdd" id="npRsBtn" title="ব্যাকআপ ফাইল থেকে রিস্টোর করুন (আগে তালিকা দেখাবে)">⬆ রিস্টোর</button></span></div><div class="catG">';
   CATS.forEach(c=>{if(c.k=='u'&&!g.u.length)return;
     h+='<div class="catC"><h4><b>'+e(c.t)+'</b>'+(c.k=='t'?'<div class="npUpgRow"><button type="button" class="npCatRst" data-rk="t" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="t" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button><button type="button" class="npUpgAdd" id="npUpgAdd" title="শুধু নিয়োগপত্র তৈরির জন্য — অন্য কোথাও সংরক্ষিত হয় না">⬆ আপগ্রেডেশন</button></div>':'<div class="npUpgRow"><button type="button" class="npCatRst" data-rk="'+c.k+'" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="'+c.k+'" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button></div>')+'<span>'+(g[c.k].length+(c.k=='t'?UPG.filter(upgLive).length:0))+'</span></h4><ul>'+
     (g[c.k].length?g[c.k].map(x=>'<li class="npLi '+(x.name==rec?'cur':'')+'"><div class="npT">'+hl(x.name)+'<i>'+e(x.post||'—')+(x.grade?' · গ্রেড-'+e(x.grade):'')+'</i></div>'+((UPG.some(u=>u.recName==x.name)||(META[x.name]&&META[x.name].src=='আপগ্রেডেশন'))?'<button type="button" class="npUpgX" data-x="'+e((UPG.find(u=>u.recName==x.name)||{}).id||'')+'" data-rn="'+e(x.name)+'" title="আপগ্রেডেশন মুছুন" aria-label="আপগ্রেডেশন মুছুন"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>':'')+'<button type="button" class="npBtn" data-np="'+e(x.name)+'">নিয়োগপত্র প্রস্তুত</button></li>').join(''):'<li class="mut">কোনো রেকর্ড নেই</li>')+(c.k=='t'?upgLis():'')+'</ul></div>'});
-  box.innerHTML=h+'</div>';npFinMark();try{window.catSrInit(box,'.npLi','.npT','button.npBtn')}catch(x){}
+  box.innerHTML=h+'</div>';npFinMark();try{npBkBind(box,id)}catch(x){console.error(x)}try{window.catSrInit(box,'.npLi','.npT','button.npBtn')}catch(x){}
   box.querySelectorAll('.npBtn[data-np]').forEach(b=>b.onclick=()=>window.npOpen(b.getAttribute('data-np')));
   /* ক্যাটাগরি অনুযায়ী সব নিয়োগপত্র (চূড়ান্ত) রিসেট */
   box.querySelectorAll('.npCatRst').forEach(b=>b.onclick=()=>{
@@ -6533,7 +6631,7 @@ const dirList=()=>{try{const o=JSON.parse(localStorage.getItem(DIRK)||'{}')||{};
 
 /* ---------- ফরম্যাট ---------- */
 const money=v=>{const t=String(v==null?'':v).trim();if(!t)return'......../-';const n=Number(toEn(t).replace(/[^\d.]/g,''));return toBn(isNaN(n)?t:n.toLocaleString('en-IN'))+'/-'};
-const fmtDate=(s,fb)=>{s=toBn(String(s||'').trim());if(!s)return fb;return /খ্রি/.test(s)?s:(/^[০-৯]/.test(s)?s+' খ্রি.':s)};
+const fmtDate=(s,fb)=>{s=toBn(String(s||'').trim());if(!s)return fb;return /খ্রি/.test(s)?s:((/^[০-৯]/.test(s)||/[০-৯]\s*$/.test(s))?s+' খ্রি.':s)};
 const dEmpty=()=>'........../........../'+YR()+' খ্রি.';
 const rel=d=>{d=String(d||'').trim();if(!d)return'';return d+(/[\u0982\u0983]$/.test(d)?'-এর':/[\u0995-\u09B9\u09DC-\u09DF\u09CE]$/.test(d)?'ের':'র')};
 const gradeTxt=gr=>{const d=toEn(gr||'').replace(/\D/g,'');return d?'গ্রেড-'+toBn(d):''};
@@ -6755,7 +6853,7 @@ const blankH=()=>{const nb=W.rows.filter(rowBlank).length||1;return Math.max(180
 function sheetHtml(){
  const th=AC().map(c=>'<th style="width:'+(c.w*100/wsum()).toFixed(2)+'%">'+esc(colT(c))+(c.r!=null?'<div class="sb">'+esc(rateSub(c))+'</div>':'')+'</th>').join('');
  const cell=(r,c)=>{if(c.k=='d')return esc(cellTxt(r,c));if(c.k=='n')return nLines(r).map(esc).join('<br>');return persons(r[c.k]).map((b,i)=>'<div class="pb"><span class="no">'+toBn(i+1)+'।</span><span class="tx">'+b.map(esc).join('<br>')+'</span></div>').join('')};
- const bh=blankH();const rows=W.rows.map(r=>'<tr'+(rowBlank(r)?' style="height:'+(bh/56.7).toFixed(1)+'mm"':'')+'>'+AC().map(c=>'<td'+(c.k=='n'?' class="nc"':' class="l"')+'>'+cell(r,c)+'</td>').join('')+'</tr>').join('');
+ const bh=blankH();const rows=W.rows.map(r=>'<tr'+(rowBlank(r)?' style="height:'+(bh/56.7).toFixed(1)+'mm"':'')+'>'+AC().map(c=>'<td'+(c.k=='n'?' class="nc"':c.k=='d'?' class="l" style="text-align:center"':' class="l"')+'>'+cell(r,c)+'</td>').join('')+'</tr>').join('');
  const sg=[signT(),'রেজিস্ট্রার','ভাইস-চ্যান্সেলর'].map(t=>'<td>_________________<br>'+t+'</td>').join('');
  return '<div class="pg"><div class="wrH"><img src="'+LOGO+'" alt=""><div><div class="t1">ঢাকা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়, গাজীপুর</div><div class="t2">গাজীপুর-১৭০৭</div></div></div>'
  +'<div class="wrD">তারিখ : '+esc(fmtDate(W.ldate,dEmpty()))+'</div><p class="wrI">'+esc(intro())+'</p>'
@@ -6791,7 +6889,7 @@ const ACs=AC();let ws=ACs.map(c=>Math.round(c.w*TW/wsum()));ws[ws.length-1]+=TW-
  /* মূল টেবিল */
  const hdr=tr(ACs.map((c,i)=>tc(ws[i],pp(rn(colT(c),{b:1,s:16}),{jc:'center'})+(c.r!=null?pp(rn(rateSub(c),{s:16}),{jc:'center'}):''),{sh:'F2F2F2'})),{hd:1,h:900});
  const cellP=(r,c,i)=>{
-  if(c.k=='d')return pp(rn(cellTxt(r,c),{s:16}),{jc:'left'});
+  if(c.k=='d')return pp(rn(cellTxt(r,c),{s:16}),{jc:'center'});
   if(c.k=='n')return pp(nLines(r).map((t,ti)=>(ti?br:'')+rn(t,{s:16})).join(''),{jc:'center'});
   const bl=persons(r[c.k]);if(!bl.length)return pp('');
   const hg=bl.length>=10?420:340;
@@ -7562,7 +7660,7 @@ function sv(){try{all[st.key]={sel:st.sel,date:st.date,intro:st.intro,exam:st.ex
 function today(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return bn(p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear())}
 /* ---- পরিচিতি লেখা ---- */
 var rel=function(d){d=sp(d);if(!d)return'';return d+(/[\u0982\u0983]$/.test(d)?'-এর':/[\u0995-\u09B9\u09DC-\u09DF\u09CE]$/.test(d)?'ের':'র')};
-var fd=function(s){s=bn(sp(s));if(!s)return'........../........../'+bn(new Date().getFullYear())+' খ্রি.';return /খ্রি/.test(s)?s:(/^[০-৯]/.test(s)?s+' খ্রি.':s)};
+var fd=function(s){s=bn(sp(s));if(!s)return'........../........../'+bn(new Date().getFullYear())+' খ্রি.';return /খ্রি/.test(s)?s:((/^[০-৯]/.test(s)||/[০-৯]\s*$/.test(s))?s+' খ্রি.':s)};
 var WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 var fdw=function(s){var r=fd(s);if(/\(/.test(r))return r;var m=en(sp(s)).match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/);if(!m)return r;var d=+m[1],mo=+m[2],y=+m[3],t=new Date(Date.UTC(y,mo-1,d));if(t.getUTCDate()!=d||t.getUTCMonth()!=mo-1)return r;return r+' ('+WD[t.getUTCDay()]+')'};
 var jo=function(a,w){return a.length>2?a.slice(0,-1).join(', ')+' '+w+' '+a[a.length-1]:a.join(' '+w+' ')};
@@ -8157,6 +8255,11 @@ function css(){if(q('#scCss'))return;const s=document.createElement('style');s.i
 s.textContent+='.scTg{flex:none;width:28px;height:28px;padding:0;border:1px solid var(--bd,#bbb);border-radius:6px;background:#fff;cursor:pointer;font-size:12px;line-height:1;color:#0a7d3c}.scTg:hover{background:#eef6f0}';
 s.textContent+='.scL .scRec{min-width:0;max-width:100%;padding:8px;box-sizing:border-box;overflow:hidden}.scL .scRec table{table-layout:fixed;width:100%;font-size:11.5px;line-height:1.35}.scL .scRec th,.scL .scRec td{padding:4px 5px;word-break:break-word;overflow-wrap:anywhere}.scL .scRec th{font-size:11px}.scL .scRec td.ac button{font-size:13px;font-weight:700;padding:7px 6px;margin:4px 0}.scL .scRec h4{font-size:13.5px}.scL .scRec td.l{padding:4px 3px;overflow:hidden}.scL .scRec td.l div.ln{white-space:nowrap;word-break:normal;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;line-height:1.45;margin:1px 0}.scL .scRec td:nth-child(3),.scL .scRec th:nth-child(3){font-size:11.5px;padding:4px 3px;line-height:1.35;overflow:hidden;white-space:normal;word-break:break-all;overflow-wrap:anywhere;min-width:0}.scL .scRec th,.scL .scRec td:nth-child(-n+2){overflow:hidden;padding-left:3px;padding-right:3px}';
 s.textContent+='.scRec tr[data-id]{cursor:pointer}.scRec tr.sel td{background:#e3f4e8}.scRec td.ac{white-space:normal;min-width:84px}.scRec td.ac button{display:block;width:100%;margin:2px 0;text-align:left}.scRec table{font-size:12.5px}';
+s.textContent+='.scSel{flex-wrap:nowrap;align-items:flex-start}.scSel details[data-d=n]{flex:0 0 30%;min-width:0;box-sizing:border-box}.scSel details[data-d=p]{flex:1 1 0;min-width:0;box-sizing:border-box}.scSelB label span.scPn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+s.textContent+='.scUw{flex:none;color:#c62828;font-size:16px;cursor:help;font-weight:700}.scUsed{color:#c62828;font-weight:600}';
+s.textContent+='.scHd{flex-wrap:nowrap}.scHd>*{flex-shrink:0}.scHd input.scPost{flex:2 1 120px;min-width:0}.scHd input.scDept{flex:2 1 120px;min-width:0}.scHd .scCnt,.scHd .scDel,.scHd .scTg{flex:none}';
+s.textContent+='.scAr{display:inline-flex;flex-direction:column;gap:1px;flex:none}.scAr button{padding:0;width:22px;height:15px;font-size:10px;line-height:1;border:1px solid var(--bd,#bbb);border-radius:4px;background:#fff;color:#0a7d3c;cursor:pointer}.scAr button:hover{background:#e3f4e8}';
+s.textContent+='.scMv{width:auto!important;margin:0!important;flex:none;accent-color:#e67e22;transform:scale(1.2);cursor:pointer}.scLi.mvOn{background:rgba(230,126,34,.12);box-shadow:inset 3px 0 0 #e67e22}.scMvBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;background:var(--hl,#fff6e5);border-top:1px solid var(--bd);font-size:12.5px}.scMvBar label{display:flex;gap:5px;align-items:center;margin:0;cursor:pointer;font-weight:600}.scMvBar input{width:auto;margin:0;accent-color:#e67e22}.scMvBar .mvsp{flex:1}.scMvN{font-weight:600}.scMvBar button{padding:3px 9px;font-size:12.5px}.scMvBar button:disabled{opacity:.45;cursor:not-allowed}';
 s.textContent+='.scMst{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;margin-right:8px}.scMst label{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;margin:0}.scMst input{width:auto;margin:0}';
 s.textContent+='.scCpR{display:flex;align-items:center;gap:6px;margin:3px 0;padding:2px 4px;border-radius:6px;border:1px dashed transparent}.scCpR input{flex:1;min-width:0;font-weight:400}.scCpR b{min-width:24px;text-align:right;font-weight:700}.scCpR button{padding:2px 8px;font-size:12px}.scCpH{cursor:grab;user-select:none;font-size:18px;padding:0 4px;color:var(--mut,#667)}.scCpR.dg{opacity:.4}.scCpR.up{border-top:2px solid #0a7d3c}.scCpR.dn{border-bottom:2px solid #0a7d3c}';
 s.textContent+='.scCfg summary{display:flow-root}.scRecBtn{float:right;padding:3px 12px;font-size:13px;margin:-2px 0 -2px 8px}.scEd{background:#fff7d6;color:#5a4500;font-weight:600;font-size:13px}.scEd button{margin-left:8px;padding:2px 9px;font-size:12px}'+
@@ -8164,7 +8267,7 @@ s.textContent+='.scCfg summary{display:flow-root}.scRecBtn{float:right;padding:3
 document.head.appendChild(s)}
 
 const nk0=(m,d)=>bnD(sp(m)).replace(/\s/g,'').split('/').pop()+'|'+bnD(sp(d)).replace(/খ্রি\.?/,'').replace(/\s/g,'');
-const nKey=x=>nk0(x.amemo,x.adate),pKey=x=>sp((S.recs[x.name]||{}).post!=null?S.recs[x.name].post:x.post),isOn=x=>x.virt?(typeof (S.recs[x.name]||{}).on=='boolean'?S.recs[x.name].on:!!x.defOn):(S.recs[x.name]||{}).on!==false,vvAll=x=>vis(x)&&(!x.virt||isOn(x))&&SK.has(nKey(x)),vv=x=>vvAll(x)&&isOn(x);
+const nKey=x=>nk0(x.amemo,x.adate),pKey=x=>sp((S.recs[x.name]||{}).post!=null?S.recs[x.name].post:x.post),isOn=x=>x.virt?(typeof (S.recs[x.name]||{}).on=='boolean'?S.recs[x.name].on:!!x.defOn):(S.recs[x.name]||{}).on===true,vvAll=x=>vis(x)&&(!x.virt||isOn(x))&&SK.has(nKey(x)),vv=x=>vvAll(x)&&isOn(x);
 let SK=new Set();const selKeys=()=>{const z=new Set(S.cfg.exN||[]);LIST.forEach(y=>{if(vis(y)&&isOn(y))z.add(nKey(y))});return z};
 const exN=()=>S.cfg.exN||(S.cfg.exN=[]);
 const allOn=(v,k)=>{const R=v.it.filter(x=>!x.virt);return exN().includes(k)||(R.length>0&&R.every(isOn))};
@@ -8177,10 +8280,10 @@ function selGroups(){const its=LIST.filter(x=>vis(x)&&x.cat==TAB),N=new Map(),P=
   return{its,N,P}}
 function selHtml(){const g=selGroups();if(!g.its.length&&!g.N.size)return'';
   const blk=(kind,ttl,M)=>{const arr=[...M.entries()],withIt=arr.filter(([k,v])=>v.it.length),onN=arr.filter(([k,v])=>allOn(v,k)).length;
-    return'<details data-d="'+kind+'"'+(SELOPEN[kind]?' open':'')+'><summary>'+ttl+' <small class="mut">('+bnD(onN)+'/'+bnD(arr.length)+' নির্বাচিত'+')</small></summary><div class="scSelB">'+arr.map(([k,v])=>'<label><input type="checkbox" data-sel="'+kind+'" data-key="'+e(k)+'"'+(allOn(v,k)?' checked':'')+'><span>'+e(v.l)+' <small class="mut">— '+(kind=='n'&&v.tot?'বিজ্ঞপ্তিতে '+bnD(v.tot)+'টি পদ · ':'')+'এই ট্যাবে '+bnD(v.it.filter(x=>!x.virt).length)+'টি আবেদনকৃত পদ'+(v.it.some(x=>x.virt)?' · রেকর্ডবিহীন '+bnD(v.it.filter(x=>x.virt).length)+'টি':'')+'</small></span></label>').join('')+'</div></details>'};
+    return'<details data-d="'+kind+'"'+(SELOPEN[kind]?' open':'')+'><summary>'+ttl+' <small class="mut">('+bnD(onN)+'/'+bnD(arr.length)+' নির্বাচিত'+')</small></summary><div class="scSelB">'+arr.map(([k,v])=>'<label><input type="checkbox" data-sel="'+kind+'" data-key="'+e(k)+'"'+(allOn(v,k)?' checked':'')+'><span>'+e(v.l)+'</span></label>').join('')+'</div></details>'};
   return'<div class="scSel">'+blk('n','📢 নিয়োগ বিজ্ঞপ্তি নির্বাচন',g.N)+pBlk(g)+'</div>'}
 function pBlk(g){const grp=[...g.N.entries()].filter(([k,v])=>exN().includes(k)||v.it.some(isOn));let tot=0,on=0;grp.forEach(([k,v])=>{tot+=v.it.length;on+=v.it.filter(isOn).length});
-  const body=grp.length?grp.map(([k,v])=>'<div class="scSelH"><span>'+e(v.l)+'</span><label class="scSelAll" title="এই বিজ্ঞপ্তির সব পদ একসঙ্গে নির্বাচন / বাদ"><input type="checkbox" data-sel="a" data-key="'+e(k)+'"'+(v.it.every(isOn)?' checked':'')+'>Sel All</label></div>'+v.it.map(x=>'<label><input type="checkbox" data-sel="i" data-key="'+e(x.name)+'"'+(isOn(x)?' checked':'')+'><span>'+e(pKey(x))+(sp((S.recs[x.name]||{}).dept!=null?S.recs[x.name].dept:x.dept)?' <small class="mut">— '+e(sp((S.recs[x.name]||{}).dept!=null?S.recs[x.name].dept:x.dept))+'</small>':'')+'</span></label>').join('')).join(''):'<div class="mut" style="font-size:12.5px">বামে কোনো বিজ্ঞপ্তি নির্বাচন করলে সেই বিজ্ঞপ্তির পদগুলো এখানে আসবে</div>';
+  const body=grp.length?grp.map(([k,v])=>'<div class="scSelH"><span>'+e(v.l)+'</span><label class="scSelAll" title="এই বিজ্ঞপ্তির সব পদ একসঙ্গে নির্বাচন / বাদ"><input type="checkbox" data-sel="a" data-key="'+e(k)+'"'+(v.it.every(isOn)?' checked':'')+'>Sel All</label></div>'+v.it.map(x=>'<label><input type="checkbox" data-sel="i" data-key="'+e(x.name)+'"'+(isOn(x)?' checked':'')+'><span class="scPn" title="'+e(pKey(x)+(sp(dptOf(x))?' — '+sp(dptOf(x)):''))+'">'+e(pKey(x))+(sp(dptOf(x))?' <small class="mut">— '+e(DSH(sp(dptOf(x))))+'</small>':'')+'</span>'+uBadge(x)+'</label>').join('')).join(''):'<div class="mut" style="font-size:12.5px">বামে কোনো বিজ্ঞপ্তি নির্বাচন করলে সেই বিজ্ঞপ্তির পদগুলো এখানে আসবে</div>';
   return'<details data-d="p"'+(SELOPEN.p?' open':'')+'><summary>📌 পদ নির্বাচন <small class="mut">('+bnD(on)+'/'+bnD(tot)+' নির্বাচিত)</small></summary><div class="scSelB">'+body+'</div></details>'}
 function selSync(){const g=selGroups();document.querySelectorAll('#scBox [data-sel=a]').forEach(c=>{const v=g.N.get(c.dataset.key);if(!v)return;const k=v.it.filter(isOn).length;c.checked=v.it.length>0&&k==v.it.length;c.indeterminate=k>0&&k<v.it.length});document.querySelectorAll('#scBox [data-sel=n]').forEach(c=>{const v=g.N.get(c.dataset.key);if(!v)return;const ok=allOn(v,c.dataset.key);c.checked=ok;c.indeterminate=!ok&&v.it.some(isOn)})}
 let SELOPEN={};
@@ -8221,7 +8324,7 @@ function render(){
   const mems=new Set();Object.values(S.recs).forEach(s=>(s.m||[]).forEach(k=>{if(sp(k.t))mems.add(sp(k.t))}));
   const c=S.cfg;
   let h='<datalist id="scDl">'+[...mems].map(t=>'<option value="'+e(t)+'">').join('')+'</datalist>'+
-   '<details class="scCfg"><summary>⚙ স্মারক নং, তারিখ, স্বাক্ষরকারী ও অনুলিপি</summary><div class="scGr">'+
+   '<details class="scCfg"><summary>⚙ স্মারক নং, তারিখ, স্বাক্ষরকারী ও অনুলিপি<button type="button" class="scRecBtn p" data-a="newent" title="নতুন অফিস আদেশ শুরু করুন — পদ নির্বাচন ফাঁকা থেকে শুরু হবে">＋ New Entry</button></summary><div class="scGr">'+
          '<label>স্মারক নং — কর্মচারী<input data-c="memoE" value="'+e(c.memoE)+'"></label>'+
    '<label>তারিখ (ফাঁকা = শুধু /মাস/সাল; দিনসহ লিখলে পুরোটাই বসবে)<input data-c="date" value="'+e(c.date)+'" placeholder="'+e(todayBn())+'"></label>'+
    '<label>স্বাক্ষর (অফিস আদেশ) — নাম<input data-c="sig" data-i="0" value="'+e(c.sig[0]||'')+'"></label>'+
@@ -8236,21 +8339,64 @@ function render(){
   CATS.filter(ct=>ct.k==TAB).forEach(ct=>{
     const items=LIST.filter(x=>vv(x)&&x.cat==ct.k);
     h+='<div class="scC" data-k="'+ct.k+'"><h4><b>'+ct.t+'</b><small class="mut">'+HINT[ct.k]+'</small><span class="n">'+items.length+'</span><span class="sp"></span><span class="scMst"><label title="টিক দিলে সব পদের অফিস আদেশে নিজ নিজ পদের আবেদনকারীর সংখ্যা বসবে"><input type="checkbox" data-m="cnt"'+(mCntAll(ct.k)?' checked':'')+'>আবেদনকারীর সংখ্যা</label><label title="টিক দিলে প্রতিটি পদের নিচে বেতন স্কেল ও গ্রেড বসবে"><input type="checkbox" data-m="sg"'+(S.cfg.sg===true?' checked':'')+'>স্কেল ও গ্রেড</label></span>'+
-      (LIST.some(x=>!vis(x)&&x.cat==ct.k)?'<button type="button" data-a="restore" title="বাদ দেওয়া পদ ফিরিয়ে আনুন">↺ বাদ দেওয়া ('+bnD(LIST.filter(x=>!vis(x)&&x.cat==ct.k).length)+')</button>':'')+'<button type="button" data-a="all" title="সব বাছাই / বাদ">☑ সব</button><button type="button" class="p" data-a="save" title="নির্বাচিত পদগুলো নিয়ে অফিস আদেশ Record-এ সংরক্ষণ হবে">💾 সংরক্ষণ</button></h4><ul>'+
+      (LIST.some(x=>!vis(x)&&x.cat==ct.k)?'<button type="button" data-a="restore" title="বাদ দেওয়া পদ ফিরিয়ে আনুন">↺ বাদ দেওয়া ('+bnD(LIST.filter(x=>!vis(x)&&x.cat==ct.k).length)+')</button>':'')+'<button type="button" data-a="all" title="সব বাছাই / বাদ">☑ সব</button><button type="button" class="p" data-a="save" title="নির্বাচিত পদগুলো নিয়ে অফিস আদেশ Record-এ সংরক্ষণ হবে">💾 সংরক্ষণ</button></h4>'+mvBar(ct.k)+'<ul>'+
       (EDIT&&EDIT.cat==ct.k?'<li class="scLi scEd">✏ সংরক্ষিত অফিস আদেশ সম্পাদনা চলছে — “💾 সংরক্ষণ” চাপলে সেটিই হালনাগাদ হবে <button type="button" data-a="edend">নতুন হিসেবে সংরক্ষণ করব</button></li>':'')+(items.length?items.map(x=>itemHtml(x)).join(''):'<li class="mut scLi">এই ট্যাবে কোনো পদ নির্বাচিত নেই — ওপরের “📌 পদ নির্বাচন” থেকে টিক দিন (“'+HINT[ct.k]+'”)</li>')+'</ul></div>'});
   const i=h.indexOf('</div>')+6;
   box.innerHTML=h.slice(0,i)+'<div class="scSplit"><div class="scL">'+(REC?recHtml():h.slice(i))+'</div><div class="scR"><div class="scRh"><span>'+(REC?'👁 প্রিভিউ — সংরক্ষিত অফিস আদেশ':'👁 প্রিভিউ — '+(CATS.find(c=>c.k==TAB)||{}).t+'র অফিস আদেশ (লাইভ)')+'</span><button type="button" class="scDx" data-a="pvprint" title="এই প্রিভিউ প্রিন্ট করুন" style="margin-right:6px">🖨 Print</button><button type="button" class="scDx" data-a="pvword" title="এই প্রিভিউয়ের হুবহু Word (.docx) ফাইল ডাউনলোড করুন">📄 Word (.docx) ডাউনলোড</button></div><div class="scRb" id="scPv"></div></div></div>';
-  renum();selSync();pinLay();box.querySelectorAll('.scSel details').forEach(d=>d.addEventListener('toggle',()=>{SELOPEN[d.dataset.d]=d.open}));pv()}
+  renum();mvSync();selSync();pinLay();box.querySelectorAll('.scSel details').forEach(d=>d.addEventListener('toggle',()=>{SELOPEN[d.dataset.d]=d.open}));pv()}
 let pvT=0;const pvUp=()=>{clearTimeout(pvT);pvT=setTimeout(pv,120)};
 function pv(){const el=q('#scPv');if(!el)return;
   if(REC){const o=orders().find(z=>z.id==RSEL);if(!o){el.innerHTML='<p style="color:#fff;padding:14px">কোনো সংরক্ষিত অফিস আদেশ নেই।</p>';return}const z=Math.min(1,((el.clientWidth||700)-24)/816);el.innerHTML='<div style="zoom:'+z+'">'+pvHtml(o.m)+'</div>';return}
   const m=model(TAB);if(!m.rows.length){el.innerHTML='<p style="color:#fff;padding:14px">প্রিভিউ দেখতে বামে অন্তত একটি পদ টিক দিন।</p>';return}
   const z=Math.min(1,((el.clientWidth||700)-24)/816);el.innerHTML='<div style="zoom:'+z+'">'+pvHtml(m)+'</div>'}
 const OPEN=new Set();
+const MSEL=new Set();
+/* ---- একাধিক পদ বাছাই করে একসাথে উপর-নিচ করা ---- */
+function mvKeep(fn){const els=[];let p=document.getElementById('scBox');while(p){if(p.scrollHeight>p.clientHeight+2){const o=getComputedStyle(p).overflowY;if(o=='auto'||o=='scroll')els.push([p,p.scrollTop])}p=p.parentElement}
+  const wx=window.scrollX,wy=window.scrollY;fn();els.forEach(z=>{z[0].scrollTop=z[1]});window.scrollTo(wx,wy)}
+function mvApply(cat,fn){const L=LIST.filter(x=>vv(x)&&x.cat==cat),N=fn(L);if(!N||N.length!=L.length)return;
+  const idx=L.map(x=>LIST.indexOf(x)).sort((a,b)=>a-b);idx.forEach((p,i)=>{LIST[p]=N[i]});
+  S.cfg.ord=LIST.map(x=>x.name);save();render()}
+function mvDo(cat,how,set){const SS=set||MSEL;
+  mvKeep(()=>mvApply(cat,L=>{const on=x=>SS.has(x.name);if(!L.some(on))return null;let A=L.slice();
+    if(how=='top')A=L.filter(on).concat(L.filter(x=>!on(x)));
+    else if(how=='bot')A=L.filter(x=>!on(x)).concat(L.filter(on));
+    else if(how=='up'){for(let i=1;i<A.length;i++)if(on(A[i])&&!on(A[i-1])){const t=A[i-1];A[i-1]=A[i];A[i]=t}}
+    else if(how=='dn'){for(let i=A.length-2;i>=0;i--)if(on(A[i])&&!on(A[i+1])){const t=A[i+1];A[i+1]=A[i];A[i]=t}}
+    return A}))}
+function mvBar(k){return'<div class="scMvBar" data-k="'+k+'" title="বাম পাশের কমলা টিক দিয়ে একাধিক পদ বাছাই করুন (Shift+ক্লিক = মাঝের সবগুলো), তারপর উপর-নিচে সরান। বাছাই করা কোনো পদের ⠿ ধরে টানলে সবগুলো একসাথে সরবে।"><label><input type="checkbox" data-mv="all"> সব বাছাই</label><span class="scMvN">বাছাই: <b>০</b> টি</span><span class="mvsp"></span>'+
+  '<button type="button" data-mv="top" title="বাছাই করা পদগুলো সবার উপরে">⏫ শীর্ষে</button><button type="button" data-mv="up" title="এক ধাপ উপরে">▲ উপরে</button><button type="button" data-mv="dn" title="এক ধাপ নিচে">▼ নিচে</button><button type="button" data-mv="bot" title="বাছাই করা পদগুলো সবার নিচে">⏬ সবার নিচে</button><button type="button" data-mv="clr">✕ বাছাই বাতিল</button></div>'}
+function mvSync(){const box=document.getElementById('scBox');if(!box)return;
+  box.querySelectorAll('.scMvBar').forEach(bar=>{const L=LIST.filter(x=>vv(x)&&x.cat==bar.dataset.k),n=L.filter(x=>MSEL.has(x.name)).length;
+    const nb=bar.querySelector('.scMvN b');if(nb)nb.textContent=bnD(n);
+    bar.querySelectorAll('button[data-mv]').forEach(b=>{b.disabled=!n});
+    const al=bar.querySelector('input[data-mv=all]');if(al){al.checked=!!L.length&&n==L.length;al.indeterminate=n>0&&n<L.length}});
+  box.querySelectorAll('.scLi[data-n]').forEach(li=>{const on=MSEL.has(li.dataset.n);li.classList.toggle('mvOn',on);const c=li.querySelector('input.scMv');if(c)c.checked=on})}
+/* ---- সংরক্ষিত রেকর্ডে আগে থেকে থাকা পদ শনাক্ত + New Entry ---- */
+const eN2=t=>sp(t).replace(/[\s()]/g,''),dptOf=x=>(S.recs[x.name]||{}).dept!=null?S.recs[x.name].dept:x.dept;
+function usedBy(x){const r=[];orders().forEach(o=>{if(o.cat!=x.cat)return;if(EDIT&&EDIT.id==o.id)return;let hit=false;
+  (o.names||[]).forEach((n,i)=>{if(hit)return;if(n==x.name){hit=true;return}
+    if(LIST.some(y=>y.name==n))return;
+    const sv=(o.recs||{})[n]||{},rw=((o.m&&o.m.rows)||[])[i]||{},ps=eN2(sv.post!=null?sv.post:rw.post),dp=eN2(sv.dept!=null?sv.dept:rw.dept),km=String(n).match(/^__v\|(.+)\|\d+$/),ky=km?km[1]:'';
+    if(ps&&ps==eN2(pKey(x))&&(!dp||!eN2(dptOf(x))||eN2(dptOf(x))==dp)&&(!ky||nKey(x)==ky))hit=true});
+  if(hit)r.push(o)});return r}
+const usedLbl=os=>os.map(o=>(o.m&&o.m.who||'')+' — '+fdT(o.ts)).join('; ');
+const uIcon=x=>{const u=usedBy(x);return u.length?'<span class="scUw" title="'+e('সতর্কতা: এই পদ আগেই সংরক্ষিত অফিস আদেশে আছে ('+usedLbl(u)+')')+'">⚠</span>':''};
+const uBadge=x=>{const u=usedBy(x);return u.length?' <span class="scUw" title="'+e('সতর্কতা: এই পদ আগেই সংরক্ষিত অফিস আদেশে আছে ('+usedLbl(u)+')')+'">⚠</span>':''};
+function blankCat(cat){const g=selGroups();LIST.filter(x=>vis(x)&&x.cat==cat).forEach(x=>{rs(x.name).on=false;MSEL.delete(x.name)});S.cfg.exN=exN().filter(k=>!g.N.has(k));save()}
+function scNewEntry(){
+  const its=LIST.filter(x=>vis(x)&&x.cat==TAB);
+  if(its.some(isOn)&&!confirm('বর্তমান পদ নির্বাচন মুছে নতুন অফিস আদেশ শুরু করবেন?\n(সংরক্ষিত রেকর্ড অপরিবর্তিত থাকবে)'))return;
+  const g=selGroups();EDIT=null;
+  its.forEach(x=>{rs(x.name).on=false;MSEL.delete(x.name)});
+  S.cfg.exN=exN().filter(k=>!g.N.has(k));
+  SELOPEN.n=true;SELOPEN.p=true;save();render();
+  const sc=document.querySelector('#scBox .scSel');if(sc)sc.scrollIntoView({block:'nearest'});
+  toast('✓ নতুন অফিস আদেশ — “নিয়োগ বিজ্ঞপ্তি নির্বাচন” থেকে বিজ্ঞপ্তি ও “পদ নির্বাচন” থেকে পদ বাছাই করুন',5000)}
 function itemHtml(x){
   const s=S.recs[x.name]||{},op=OPEN.has(x.name),on=isOn(x),m=s.m||defM(),post=s.post!=null?s.post:x.post,dept=s.dept!=null?s.dept:x.dept;
-  return'<li class="scLi'+(on?'':' off')+'" data-n="'+e(x.name)+'"><div class="scHd"><span class="scGp" title="ধরে টেনে উপর-নিচে সরান">⠿</span><input type="checkbox" data-f="on"'+(on?' checked':'')+' title="অফিস আদেশে অন্তর্ভুক্ত"><b class="scNo"></b>'+
-   '<input class="scPost" data-f="post" value="'+e(post)+'" placeholder="পদের নাম"><input class="scDept" data-f="dept" value="'+e(dept)+'" placeholder="দপ্তর / বিভাগ"><button type="button" class="scTg" data-a="tgm" title="সভাপতি ও সদস্যদের নাম এন্ট্রি দেখান / লুকান">'+(op?'▼':'▶')+'</button>'+(x.virt?'<span class="scCnt">বিজ্ঞপ্তির পদ</span>':'<label class="scCnt" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="টিক দিলে অফিস আদেশে এই পদের আবেদনকারীর সংখ্যা আসবে"><input type="checkbox" data-f="cnt"'+(s.cnt?' checked':'')+' style="width:auto;margin:0">আবেদনকারী : <b>'+bnD(x.total)+'</b> জন</label>')+'<button type="button" class="scDel" data-a="delp" title="এই পদটি তালিকা থেকে বাদ দিন">✕</button></div>'+
+  return'<li class="scLi'+(on?'':' off')+(MSEL.has(x.name)?' mvOn':'')+'" data-n="'+e(x.name)+'"><div class="scHd"><span class="scGp" title="ধরে টেনে উপর-নিচে সরান">⠿</span><span class="scAr"><button type="button" class="scAr1" data-r="up" title="এই পদটি এক ধাপ উপরে নিন">▲</button><button type="button" class="scAr1" data-r="dn" title="এই পদটি এক ধাপ নিচে নিন">▼</button></span><input type="checkbox" class="scMv"'+(MSEL.has(x.name)?' checked':'')+' title="সরানোর জন্য বাছাই করুন (Shift+ক্লিক = মাঝের সবগুলো)"><input type="checkbox" data-f="on"'+(on?' checked':'')+' title="অফিস আদেশে অন্তর্ভুক্ত"><b class="scNo"></b>'+
+   '<input class="scPost" data-f="post" value="'+e(post)+'" placeholder="পদের নাম"><input class="scDept" data-f="dept" value="'+e(dept)+'" placeholder="দপ্তর / বিভাগ"><button type="button" class="scTg" data-a="tgm" title="সভাপতি ও সদস্যদের নাম এন্ট্রি দেখান / লুকান">'+(op?'▼':'▶')+'</button>'+(x.virt?'<span class="scCnt">বিজ্ঞপ্তির পদ</span>':'<label class="scCnt" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="টিক দিলে অফিস আদেশে এই পদের আবেদনকারীর সংখ্যা আসবে"><input type="checkbox" data-f="cnt"'+(s.cnt?' checked':'')+' style="width:auto;margin:0"><b>'+bnD(x.total)+'</b> জন</label>')+uIcon(x)+'<button type="button" class="scDel" data-a="delp" title="এই পদটি তালিকা থেকে বাদ দিন">✕</button></div>'+
    '<div class="scMem"'+(op?'':' style="display:none"')+'><div class="scMs">'+m.map((k,i)=>mHtml(k,i)).join('')+'</div>'+
    '<div class="scAct"><button type="button" data-a="addm">＋ সদস্য</button><select data-a="cp" title="অন্য পদের কমিটি কপি করুন"><option value="">কমিটি কপি করুন…</option>'+LIST.filter(y=>vis(y)&&y.name!=x.name&&((S.recs[y.name]||{}).m||[]).some(k=>sp(k.t))).map(y=>'<option value="'+e(y.name)+'">'+e(sp((S.recs[y.name].post!=null?S.recs[y.name].post:y.post)+' — '+(S.recs[y.name].dept!=null?S.recs[y.name].dept:y.dept)))+'</option>').join('')+'</select></div></div></li>'}
 const mHtml=(k,i)=>'<div class="scM" data-i="'+i+'"><select data-f="mk" class="scK" title="সদস্যের ধরন — নাম লিখলে সাজেশন আসবে"><option value="t"'+(kOf(k)=='t'?' selected':'')+'>শিক্ষক</option><option value="o"'+(kOf(k)=='o'?' selected':'')+'>কর্মকর্তা</option></select><b>'+bnD(i+1)+'।</b><input data-f="mt" autocomplete="off" value="'+e(k.t)+'" placeholder="নামের শুরুটুকু লিখুন — সাজেশন থেকে বাছুন"><select data-f="mr">'+ROLES.map(r=>'<option'+(r==k.r?' selected':'')+'>'+r+'</option>').join('')+'</select><button type="button" data-a="delm" title="সদস্য মুছুন">✕</button></div>';
@@ -8359,6 +8505,13 @@ function bind(){
     else if(f=='mr'){mOf(n)[+t.closest('.scM').dataset.i].r=t.value;save()}
     else if(f=='mk'){mOf(n)[+t.closest('.scM').dataset.i].k=t.value;save();const inp=t.closest('.scM').querySelector('[data-f=mt]');if(inp&&document.activeElement==inp)sgShow(inp)}
     else if(t.dataset.a=='cp'&&t.value){const src=(S.recs[t.value]||{}).m||[];rs(n).m=src.filter(k=>sp(k.t)).map(k=>({t:k.t,r:k.r}));if(!rs(n).m.length)rs(n).m=defM();save();redo(li)}});
+  let PRE=null;
+  box.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.sel)PRE=new Set(LIST.filter(x=>isOn(x)).map(x=>x.name))},true);
+  box.addEventListener('change',ev=>{const t=ev.target;if(!(t.dataset&&t.dataset.sel)||!t.checked||!PRE)return;
+    const pre=PRE;PRE=null;const bad=LIST.filter(x=>vis(x)&&x.cat==TAB&&isOn(x)&&!pre.has(x.name)&&usedBy(x).length);
+    if(!bad.length)return;
+    const nm=x=>pKey(x)+(sp(dptOf(x))?' — '+sp(dptOf(x)):''),os=[];bad.forEach(x=>usedBy(x).forEach(o=>{if(os.indexOf(o)<0)os.push(o)}));
+    toast('⚠ সতর্কতা: '+(bad.length<=2?bad.map(x=>'“'+nm(x)+'”').join(', '):bnD(bad.length)+'টি পদ')+' আগেই সংরক্ষিত অফিস আদেশে ('+usedLbl(os)+') অন্তর্ভুক্ত আছে — আবার নির্বাচন করলে দ্বৈত হতে পারে',9000)});
   box.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&t.dataset.f=='mt')sgShow(t)});
   box.addEventListener('keydown',ev=>{const t=ev.target;if(!(t.dataset&&t.dataset.f=='mt')||!SG||SG.style.display=='none')return;
     const sel=sgItems.map((x,i)=>x.msg?-1:i).filter(i=>i>=0);if(!sel.length)return;let p=sel.indexOf(sgSel);
@@ -8390,18 +8543,35 @@ function bind(){
   let PD=null;const pClr=()=>box.querySelectorAll('.scLi.up,.scLi.dn,.scLi.dg').forEach(x=>x.classList.remove('up','dn','dg'));
   box.addEventListener('mousedown',ev=>{const h=ev.target.closest&&ev.target.closest('.scGp');if(h)h.closest('.scLi').draggable=true});
   box.addEventListener('mouseup',()=>box.querySelectorAll('.scLi[draggable]').forEach(r=>r.removeAttribute('draggable')));
-  box.addEventListener('dragstart',ev=>{const r=ev.target.closest&&ev.target.closest('.scLi[data-n]');if(!r||!r.draggable)return;PD=r.dataset.n;try{ev.dataTransfer.setData('text/plain','scp');ev.dataTransfer.effectAllowed='move'}catch(_){}setTimeout(()=>r.classList.add('dg'),0)});
+  box.addEventListener('dragstart',ev=>{const r=ev.target.closest&&ev.target.closest('.scLi[data-n]');if(!r||!r.draggable)return;PD=r.dataset.n;try{ev.dataTransfer.setData('text/plain','scp');ev.dataTransfer.effectAllowed='move'}catch(_){}setTimeout(()=>{r.classList.add('dg');if(MSEL.has(PD)&&MSEL.size>1)box.querySelectorAll('.scLi.mvOn').forEach(x=>x.classList.add('dg'))},0)});
   box.addEventListener('dragover',ev=>{const r=ev.target.closest&&ev.target.closest('.scLi[data-n]');if(!r||PD==null)return;ev.preventDefault();const bb=r.getBoundingClientRect(),up=ev.clientY<bb.top+bb.height/2;box.querySelectorAll('.scLi.up,.scLi.dn').forEach(x=>x.classList.remove('up','dn'));if(r.dataset.n!=PD)r.classList.add(up?'up':'dn')});
   box.addEventListener('drop',ev=>{const r=ev.target.closest&&ev.target.closest('.scLi[data-n]');if(!r||PD==null)return;ev.preventDefault();
     const bb=r.getBoundingClientRect(),up=ev.clientY<bb.top+bb.height/2,from=PD;PD=null;pClr();
     if(from==r.dataset.n)return;
     const a=LIST.find(x=>x.name==from),b=LIST.find(x=>x.name==r.dataset.n);if(!a||!b||a.cat!=b.cat)return;
-    LIST.splice(LIST.indexOf(a),1);const bi=LIST.indexOf(b);LIST.splice(up?bi:bi+1,0,a);
-    S.cfg.ord=LIST.map(x=>x.name);save();render()});
+    const grp=(MSEL.has(from)&&MSEL.size>1)?LIST.filter(x=>MSEL.has(x.name)&&vv(x)&&x.cat==a.cat):[a];
+    if(grp.indexOf(b)>=0)return;
+    mvKeep(()=>mvApply(a.cat,L=>{const rest=L.filter(x=>grp.indexOf(x)<0),bi=rest.indexOf(b);if(bi<0)return null;rest.splice(up?bi:bi+1,0,...grp);return rest}))});
   box.addEventListener('dragend',()=>{PD=null;pClr();box.querySelectorAll('.scLi[draggable]').forEach(r=>r.removeAttribute('draggable'))});
   box.addEventListener('dragend',()=>{CPD=-1;cpClr();box.querySelectorAll('.scCpR[draggable]').forEach(r=>r.removeAttribute('draggable'))});
+  let mvLast=null;
+  box.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
+    const cb=t.closest('input.scMv');
+    if(cb){const li=cb.closest('.scLi'),n=li.dataset.n;
+      if(ev.shiftKey&&mvLast&&mvLast!==n){const ls=[...li.parentNode.querySelectorAll('.scLi[data-n]')],i1=ls.findIndex(z=>z.dataset.n==mvLast),i2=ls.indexOf(li);
+        if(i1>=0){const lo=Math.min(i1,i2),hi=Math.max(i1,i2);ls.slice(lo,hi+1).forEach(z=>{if(cb.checked)MSEL.add(z.dataset.n);else MSEL.delete(z.dataset.n)})}}
+      else{if(cb.checked)MSEL.add(n);else MSEL.delete(n)}
+      mvLast=n;mvSync();return}
+    const ar=t.closest('button.scAr1');
+    if(ar){const li=ar.closest('.scLi'),n=li.dataset.n,x=LIST.find(z=>z.name==n);if(!x)return;mvDo(x.cat,ar.dataset.r,MSEL.has(n)?MSEL:new Set([n]));return}
+    const b=t.closest('[data-mv]');if(!b)return;const bar=b.closest('.scMvBar');if(!bar)return;
+    const cat=bar.dataset.k,how=b.dataset.mv,L=LIST.filter(x=>vv(x)&&x.cat==cat);
+    if(how=='all'){L.forEach(x=>{if(b.checked)MSEL.add(x.name);else MSEL.delete(x.name)});mvSync();return}
+    if(how=='clr'){L.forEach(x=>MSEL.delete(x.name));mvSync();return}
+    if(b.disabled)return;mvDo(cat,how)});
   box.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
     const li=b.closest('.scLi'),cat=b.closest('.scC')&&b.closest('.scC').dataset.k;
+    if(a=='newent'){ev.preventDefault();scNewEntry();return}
     if(a=='tgm'){const n=li.dataset.n,mm=li.querySelector('.scMem'),o=!OPEN.has(n);if(o)OPEN.add(n);else OPEN.delete(n);mm.style.display=o?'':'none';b.textContent=o?'▼':'▶';return}
     if(a=='cpadd'){cpArr().push('');save();cpList();const ins=document.querySelectorAll('#scCpL input');if(ins.length)ins[ins.length-1].focus();return}
     if(a=='cpdel'){const r=b.closest('.scCpR');cpArr().splice(+r.dataset.i,1);save();cpList();pv();return}
@@ -8409,7 +8579,7 @@ function bind(){
     if(a=='edend'){EDIT=null;render();return}
     if(a=='delp'){rs(li.dataset.n).del=true;save();render();return}
     if(a=='restore'){LIST.filter(x=>x.cat==cat).forEach(x=>{if(S.recs[x.name])delete S.recs[x.name].del});save();render();return}
-    if(a=='tab'){TAB=b.dataset.k;REC=false;render();return}
+    if(a=='tab'){const nk=b.dataset.k,chg=REC||nk!=TAB;TAB=nk;REC=false;if(chg){EDIT=null;blankCat(TAB)}render();return}
     if(a=='rtab'||a=='rec'){REC=true;render();return}
     if(a=='addm'){mOf(li.dataset.n).push({t:'',r:'সদস্য',k:'o'});save();redo(li);const ins=li.parentNode&&[...li.parentNode.querySelectorAll('.scLi')].find(z=>z.dataset.n==li.dataset.n);if(ins){const i=ins.querySelectorAll('.scM input');if(i.length)i[i.length-1].focus()}}
     else if(a=='delm'){const m=mOf(li.dataset.n),i=+b.closest('.scM').dataset.i;m.splice(i,1);if(!m.length)m.push({t:'',r:'সভাপতি',k:'t'});save();redo(li)}
