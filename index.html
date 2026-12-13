@@ -4237,16 +4237,18 @@ function npBkCss(){if(document.getElementById('npBkCss'))return;const s=document
   document.head.appendChild(s)}
 function npBkSave(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function npBkRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(x){return null}}
-function npBkBackup(){
+async function npBkBackup(){
   const fin=npBkRead(NPBK_FIN)||{},fk=Object.keys(fin).filter(k=>fin[k]&&Array.isArray(fin[k].cands)&&fin[k].cands.length),finals={};
   fk.forEach(k=>finals[k]=fin[k]);
   const notes={};Object.keys(NPBK_NOTE).forEach(c=>{const v=npBkRead(NPBK_NOTE[c][0]);if(v&&typeof v=='object'&&Object.keys(v).length)notes[c]=v});
   const upIds=new Set(fk.map(k=>finals[k]).filter(f=>f.upg&&f.uid).map(f=>f.uid)),upgs=(window.UPGS||[]).filter(u=>upIds.has(u.id));
-  if(!fk.length&&!Object.keys(notes).length){toast('⚠ ব্যাকআপ নেওয়ার মতো কোনো চূড়ান্ত নিয়োগপত্র বা নোটশীটের তথ্য নেই');return}
-  const out={app:'duet-np-backup',v:1,ts:Date.now(),finals,notes,upgs};
+  const drafts={};try{for(const n of Object.keys(META||{})){const v=await window.npdGet(n,'np');if(v&&Array.isArray(v.letters)&&v.letters.length)drafts[n]=v}}catch(x){console.error(x)}
+  const nd=Object.keys(drafts).length;
+  if(!fk.length&&!nd&&!Object.keys(notes).length){toast('⚠ ব্যাকআপ নেওয়ার মতো কোনো খসড়া/চূড়ান্ত নিয়োগপত্র বা নোটশীটের তথ্য নেই');return}
+  const out={app:'duet-np-backup',v:2,ts:Date.now(),finals,drafts,notes,upgs};
   npBkSave(new Blob([JSON.stringify(out)],{type:'application/json;charset=utf-8'}),'নিয়োগপত্র-ব্যাকআপ-'+new Date().toISOString().slice(0,10)+'.json');
-  toast('✔ ব্যাকআপ হয়েছে — '+bn(String(fk.length))+' টি নিয়োগপত্র, '+bn(String(Object.keys(notes).length))+' টি নোটশীট',4200)}
-function npBkRestoreDlg(data,id){
+  toast('✔ ব্যাকআপ হয়েছে — '+bn(String(fk.length))+' টি চূড়ান্ত নিয়োগপত্র, '+bn(String(nd))+' টি খসড়া, '+bn(String(Object.keys(notes).length))+' টি নোটশীট',4200)}
+async function npBkRestoreDlg(data,id){
   npBkCss();const old=document.querySelector('.uxOv.npRsOv');if(old)old.remove();
   const locF=npBkRead(NPBK_FIN)||{},bf=data.finals||{},bn_=data.notes||{},bu=Array.isArray(data.upgs)?data.upgs:[];
   const fd=ts=>{try{return ts?new Date(ts).toLocaleString('bn-BD'):'—'}catch(x){return '—'}};
@@ -4255,39 +4257,46 @@ function npBkRestoreDlg(data,id){
     if(!l){st=['n','নতুন'];on=true}else if((b.ts||0)>(l.ts||0)){st=['u','ব্যাকআপ নতুন — হালনাগাদ হবে'];on=true}else{st=['s','এই কম্পিউটারের তথ্য নতুন/একই — বাদ'];on=false}
     let miss='';try{if(!b.upg&&b.rec&&!(META&&META[b.rec]))miss=' · রেকর্ডটি এই কম্পিউটারে নেই (নোটশীটে ব্যবহার হবে)'}catch(x){}
     rows.push({t:'f',k,on,st,nm:(b.rec||k)+(b.upg?' (আপগ্রেডেশন)':''),sub:(b.post||'—')+' · '+bn(String(b.cands.length))+' জন · সংরক্ষণ: '+fd(b.ts)+miss})});
+  const bd=data.drafts||{};
+  for(const n of Object.keys(bd)){const b=bd[n];if(!b||!Array.isArray(b.letters))continue;let has=false;try{has=!!(META&&META[n])}catch(x){}
+    let st,on,dis=false;
+    if(!has){st=['s','রেকর্ডটি এই কম্পিউটারে নেই — রিস্টোর সম্ভব নয়'];on=false;dis=true}
+    else{const l=await window.npdGet(n,'np');if(!l||!Array.isArray(l.letters)||!l.letters.length){st=['n','নতুন'];on=true}else if((b.ts||0)>(l.ts||0)){st=['u','ব্যাকআপ নতুন — হালনাগাদ হবে'];on=true}else{st=['s','এই কম্পিউটারের খসড়া নতুন/একই — বাদ'];on=false}}
+    rows.push({t:'d',k:n,on,dis,st,nm:n,sub:'খসড়া নিয়োগপত্র · '+bn(String(b.letters.length))+' টি প্রার্থীর পত্র · সংরক্ষণ: '+fd(b.ts)})}
   Object.keys(bn_).forEach(c=>{if(!NPBK_NOTE[c])return;const l=npBkRead(NPBK_NOTE[c][0]);let st,on,dis=false;
     if(!l){st=['n','নতুন'];on=true}else if(JSON.stringify(l)==JSON.stringify(bn_[c])){st=['s','একই — বাদ'];on=false;dis=true}else{st=['u','এই কম্পিউটারে আছে — বাছলে প্রতিস্থাপন হবে'];on=false}
     rows.push({t:'n',k:c,on,dis,st,nm:'নোটশীট — '+NPBK_NOTE[c][1],sub:'ক্যাটাগরির নোটশীট সেটিং/তথ্য'})});
   const ov=document.createElement('div');ov.className='uxOv npRsOv';
   const sec=(t,ty)=>{const r=rows.map((x,i)=>({x,i})).filter(o=>o.x.t==ty);return r.length?'<div class="npRsH">'+t+' ('+bn(String(r.length))+')</div>'+r.map(o=>'<label class="npRsR"><input type="checkbox" data-i="'+o.i+'"'+(o.x.on?' checked':'')+(o.x.dis?' disabled':'')+'><span class="nm">'+esc(o.x.nm)+'<i>'+esc(o.x.sub)+'</i></span><span class="st '+o.x.st[0]+'">'+esc(o.x.st[1])+'</span></label>').join(''):''};
-  ov.innerHTML='<div class="uxBox npRsBox" role="dialog" aria-modal="true"><div class="uxHd"><b>⬆ রিস্টোর — কী কী ফিরে আসবে</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd" style="padding:6px 16px 16px"><div style="font-size:13px">ব্যাকআপের তারিখ: <b>'+esc(fd(data.ts))+'</b></div><p class="npRsN">এই কম্পিউটারের বর্তমান তথ্য মুছবে না — শুধু টিক দেওয়া আইটেম যোগ বা হালনাগাদ হবে।</p><div class="npRsLs">'+(rows.length?sec('চূড়ান্ত নিয়োগপত্র','f')+sec('নোটশীট','n'):'<div style="padding:14px">ফাইলে রিস্টোর করার মতো কোনো তথ্য নেই।</div>')+'</div><div class="npRsF"><label style="cursor:pointer"><input type="checkbox" id="npRsAll"> সব বাছাই</label><span style="display:flex;gap:8px"><button type="button" id="npRsNo">বাতিল</button><button type="button" class="p" id="npRsGo"'+(rows.length?'':' disabled')+'>✔ রিস্টোর করুন</button></span></div></div></div>';
+  ov.innerHTML='<div class="uxBox npRsBox" role="dialog" aria-modal="true"><div class="uxHd"><b>⬆ রিস্টোর — কী কী ফিরে আসবে</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd" style="padding:6px 16px 16px"><div style="font-size:13px">ব্যাকআপের তারিখ: <b>'+esc(fd(data.ts))+'</b></div><p class="npRsN">এই কম্পিউটারের বর্তমান তথ্য মুছবে না — শুধু টিক দেওয়া আইটেম যোগ বা হালনাগাদ হবে।</p><div class="npRsLs">'+(rows.length?sec('খসড়া নিয়োগপত্র','d')+sec('চূড়ান্ত নিয়োগপত্র','f')+sec('নোটশীট','n'):'<div style="padding:14px">ফাইলে রিস্টোর করার মতো কোনো তথ্য নেই।</div>')+'</div><div class="npRsF"><label style="cursor:pointer"><input type="checkbox" id="npRsAll"> সব বাছাই</label><span style="display:flex;gap:8px"><button type="button" id="npRsNo">বাতিল</button><button type="button" class="p" id="npRsGo"'+(rows.length?'':' disabled')+'>✔ রিস্টোর করুন</button></span></div></div></div>';
   document.body.appendChild(ov);
   const cbs=()=>[...ov.querySelectorAll('input[data-i]:not(:disabled)')],all=ov.querySelector('#npRsAll'),sy=()=>{const c=cbs(),n=c.filter(x=>x.checked).length;all.checked=!!c.length&&n==c.length;all.indeterminate=n>0&&n<c.length;const g=ov.querySelector('#npRsGo');if(g)g.textContent='✔ রিস্টোর করুন'+(n?' ('+bn(String(n))+')':'')};
   all.onchange=()=>{cbs().forEach(x=>x.checked=all.checked);sy()};ov.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.i!=null)sy()});sy();
   const close=()=>ov.remove();ov.querySelector('.uxX').onclick=close;ov.querySelector('#npRsNo').onclick=close;ov.addEventListener('mousedown',e=>{if(e.target==ov)close()});
-  ov.querySelector('#npRsGo').onclick=()=>{
+  ov.querySelector('#npRsGo').onclick=async()=>{
     const pick=cbs().filter(x=>x.checked).map(x=>rows[+x.dataset.i]);if(!pick.length){toast('⚠ রিস্টোরের জন্য কিছু বাছাই করা হয়নি');return}
-    let nf=0,nn=0,nu=0;const m=npBkRead(NPBK_FIN)||{};
+    let nf=0,nn=0,nu=0,nd=0;const m=npBkRead(NPBK_FIN)||{};
     try{pick.filter(r=>r.t=='f').forEach(r=>{const b=bf[r.k];m[r.k]=b;nf++;
         if(b.upg&&b.uid&&window.UPGS&&!window.UPGS.some(u=>u.id==b.uid)){const u=bu.find(x=>x&&x.id==b.uid);if(u){window.UPGS.push(Object.assign({letters:[]},u));nu++}}});
       if(nf)localStorage.setItem(NPBK_FIN,JSON.stringify(m));
       if(nu){try{upgPut()}catch(x){}}
-      pick.filter(r=>r.t=='n').forEach(r=>{localStorage.setItem(NPBK_NOTE[r.k][0],JSON.stringify(bn_[r.k]));nn++})}
+      pick.filter(r=>r.t=='n').forEach(r=>{localStorage.setItem(NPBK_NOTE[r.k][0],JSON.stringify(bn_[r.k]));nn++});
+      for(const r of pick.filter(r=>r.t=='d')){if(await window.npdPut(r.k,'np',bd[r.k]))nd++;else throw new Error('খসড়া সংরক্ষণ হয়নি: '+r.k)}}
     catch(err){console.error(err);toast('⚠ রিস্টোর সম্পূর্ণ হয়নি: '+(err&&err.message||err));return}
     close();try{npFinMark()}catch(x){}try{render(id)}catch(x){}
-    toast('✔ রিস্টোর সম্পন্ন — '+bn(String(nf))+' টি নিয়োগপত্র, '+bn(String(nn))+' টি নোটশীট'+(nu?', '+bn(String(nu))+' টি আপগ্রেডেশন':''),4500)}}
+    toast('✔ রিস্টোর সম্পন্ন — '+bn(String(nd))+' টি খসড়া, '+bn(String(nf))+' টি চূড়ান্ত নিয়োগপত্র, '+bn(String(nn))+' টি নোটশীট'+(nu?', '+bn(String(nu))+' টি আপগ্রেডেশন':''),4500)}}
 function npBkBind(box,id){npBkCss();const b=box.querySelector('#npBkBtn'),r=box.querySelector('#npRsBtn');
-  if(b)b.onclick=()=>{try{npBkBackup()}catch(e){console.error(e);toast('⚠ ব্যাকআপ নেওয়া যায়নি: '+(e&&e.message||e))}};
+  if(b)b.onclick=()=>{npBkBackup().catch(e=>{console.error(e);toast('⚠ ব্যাকআপ নেওয়া যায়নি: '+(e&&e.message||e))})};
   if(r)r.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
     f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;let d=null;try{d=JSON.parse(await file.text())}catch(e){}
       if(!d||d.app!='duet-np-backup'||typeof d.finals!='object'){toast('⚠ এটি বৈধ নিয়োগপত্র ব্যাকআপ ফাইল নয়');return}
-      npBkRestoreDlg(d,id)};f.click()}}
+      await npBkRestoreDlg(d,id)};f.click()}}
 async function render(id){
   upgCss();const box=document.getElementById(id);if(!box)return;
   box.innerHTML='<p class="mut">লোড হচ্ছে…</p>';
   const a=await all(),g={t:[],o:[],e:[],u:[]};a.forEach(x=>{if(META[x.name]&&META[x.name].src=='আপগ্রেডেশন'&&UPG.some(u=>u.recName==x.name))return;g[x.cat].push(x)});
   const e=esc,hl=t=>e(t).replace(/\(আপগ্রেডেশন\)/g,'<mark class="npUpgHl">(আপগ্রেডেশন)</mark>'),cur=a.find(x=>x.name==rec),cn=cur&&CATS.find(c=>c.k==cur.cat);
-  let h='<div class="catCur npBkBar"><span class="npBkL">'+(rec?('বর্তমান রেকর্ড: <b>'+hl(rec)+'</b> → '+(cn?'<b>'+e(cn.t)+'</b>':'<span class="mut">তালিকায় নেই</span>')):'<span class="mut">কোনো রেকর্ড খোলা নেই</span>')+'</span><span class="npBkBt"><button type="button" class="npUpgAdd" id="npBkBtn" title="নিয়োগপত্র প্রস্তুত (চূড়ান্ত) ও নোটশীটের তথ্য ফাইলে ব্যাকআপ নিন">⬇ ব্যাকআপ</button><button type="button" class="npUpgAdd" id="npRsBtn" title="ব্যাকআপ ফাইল থেকে রিস্টোর করুন (আগে তালিকা দেখাবে)">⬆ রিস্টোর</button></span></div><div class="catG">';
+  let h='<div class="catCur npBkBar"><span class="npBkL">'+(rec?('বর্তমান রেকর্ড: <b>'+hl(rec)+'</b> → '+(cn?'<b>'+e(cn.t)+'</b>':'<span class="mut">তালিকায় নেই</span>')):'<span class="mut">কোনো রেকর্ড খোলা নেই</span>')+'</span><span class="npBkBt"><button type="button" class="npUpgAdd" id="npBkBtn" title="খসড়া ও চূড়ান্ত নিয়োগপত্র এবং নোটশীটের তথ্য ফাইলে ব্যাকআপ নিন">⬇ ব্যাকআপ</button><button type="button" class="npUpgAdd" id="npRsBtn" title="ব্যাকআপ ফাইল থেকে রিস্টোর করুন (আগে তালিকা দেখাবে)">⬆ রিস্টোর</button></span></div><div class="catG">';
   CATS.forEach(c=>{if(c.k=='u'&&!g.u.length)return;
     h+='<div class="catC"><h4><b>'+e(c.t)+'</b>'+(c.k=='t'?'<div class="npUpgRow"><button type="button" class="npCatRst" data-rk="t" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="t" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button><button type="button" class="npUpgAdd" id="npUpgAdd" title="শুধু নিয়োগপত্র তৈরির জন্য — অন্য কোথাও সংরক্ষিত হয় না">⬆ আপগ্রেডেশন</button></div>':'<div class="npUpgRow"><button type="button" class="npCatRst" data-rk="'+c.k+'" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="'+c.k+'" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button></div>')+'<span>'+(g[c.k].length+(c.k=='t'?UPG.filter(upgLive).length:0))+'</span></h4><ul>'+
     (g[c.k].length?g[c.k].map(x=>'<li class="npLi '+(x.name==rec?'cur':'')+'"><div class="npT">'+hl(x.name)+'<i>'+e(x.post||'—')+(x.grade?' · গ্রেড-'+e(x.grade):'')+'</i></div>'+((UPG.some(u=>u.recName==x.name)||(META[x.name]&&META[x.name].src=='আপগ্রেডেশন'))?'<button type="button" class="npUpgX" data-x="'+e((UPG.find(u=>u.recName==x.name)||{}).id||'')+'" data-rn="'+e(x.name)+'" title="আপগ্রেডেশন মুছুন" aria-label="আপগ্রেডেশন মুছুন"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>':'')+'<button type="button" class="npBtn" data-np="'+e(x.name)+'">নিয়োগপত্র প্রস্তুত</button></li>').join(''):'<li class="mut">কোনো রেকর্ড নেই</li>')+(c.k=='t'?upgLis():'')+'</ul></div>'});
