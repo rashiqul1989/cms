@@ -4237,6 +4237,36 @@ function npBkCss(){if(document.getElementById('npBkCss'))return;const s=document
   document.head.appendChild(s)}
 function npBkSave(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function npBkRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(x){return null}}
+/* ---- ক্যাটাগরি ভিত্তিক ডিফল্ট স্মারক (শেষের ক্রমিক নম্বর বাদে) ---- */
+const NPM_K='duet_np_memo_v1',NPM_DEF={e:'(অংশ-১০)/',o:'(অংশ-০৬)/',t:'(অংশ-১৫)/৪৬৫/১১/'},NPM_PFX={e:'ঢাপ্রপ্রবি/প্রশা/ক:নি:/৪৬৭/১১/',o:'ঢাপ্রপ্রবি/প্রশা/অনি/৪৬৬/১১/',t:'ঢাপ্রপ্রবি/প্রশা/শিনি/'},NPM_CN={e:'কর্মচারী',o:'কর্মকর্তা',t:'শিক্ষক'};
+window.npMemoAll=()=>{const o=npBkRead(NPM_K)||{},r={};['e','o','t'].forEach(c=>r[c]=(typeof o[c]=='string'&&o[c].trim())?o[c].trim():NPM_DEF[c]);return r};
+window.npMemoBase=c=>window.npMemoAll()[c]||NPM_DEF[c];
+window.npMemoSet=(c,v)=>{const o=npBkRead(NPM_K)||{};o[c]=v;localStorage.setItem(NPM_K,JSON.stringify(o))};
+async function npMemoDlg(c){
+  npBkCss();const old=document.querySelector('.uxOv.npMmOv');if(old)old.remove();
+  const cur=window.npMemoBase(c),pf=NPM_PFX[c];
+  const ov=document.createElement('div');ov.className='uxOv npMmOv';
+  ov.innerHTML='<div class="uxBox npRsBox" role="dialog" aria-modal="true" style="max-width:640px"><div class="uxHd"><b>✎ স্মারক — '+esc(NPM_CN[c])+'</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd" style="padding:8px 16px 16px">'+
+   '<p class="npRsN" style="margin:0 0 8px">এই ক্যাটাগরির সব নিয়োগপত্রে স্মারক নং-এ নিচের অংশ আগে থেকেই বসে থাকবে। নিয়োগপত্র প্রস্তুতের সময় শুধু <b>শেষের ক্রমিক নম্বর</b> লিখতে হবে।</p>'+
+   '<label style="display:block;font-size:13px;font-weight:600">স্মারক নং (শেষের নম্বর বাদে)</label>'+
+   '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px"><span style="font-size:13px;white-space:nowrap">'+esc(pf)+'</span><input id="npMmI" value="'+esc(cur)+'" style="flex:1;min-width:200px;padding:7px 9px;border:1px solid var(--bd,#bbb);border-radius:6px;font:inherit"></div>'+
+   '<div id="npMmP" style="margin:10px 0 4px;padding:8px 10px;background:var(--hl,#eef6ee);border-radius:6px;font-size:13px"></div>'+
+   '<label style="display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="npMmD" style="margin-top:3px" checked> <span>এই ক্যাটাগরির বিদ্যমান খসড়া নিয়োগপত্রগুলোতেও প্রয়োগ করুন (প্রতিটির শেষের নম্বর অপরিবর্তিত থাকবে)</span></label>'+
+   '<div class="npRsF" style="margin-top:12px"><button type="button" id="npMmR">↺ ডিফল্টে ফিরুন</button><span style="display:flex;gap:8px"><button type="button" id="npMmN">বাতিল</button><button type="button" class="p" id="npMmS">✔ সংরক্ষণ</button></span></div></div></div>';
+  document.body.appendChild(ov);
+  const I=ov.querySelector('#npMmI'),P=ov.querySelector('#npMmP'),pv=()=>{P.innerHTML='প্রিভিউ: স্মারক নং-'+esc(pf)+esc(I.value.trim())+'<b style="color:#0a7a3d">১২৩</b>;'};
+  I.addEventListener('input',pv);pv();setTimeout(()=>{try{I.focus()}catch(x){}},50);
+  const close=()=>ov.remove();ov.querySelector('.uxX').onclick=close;ov.querySelector('#npMmN').onclick=close;ov.addEventListener('mousedown',e=>{if(e.target==ov)close()});
+  ov.querySelector('#npMmR').onclick=()=>{I.value=NPM_DEF[c];pv()};
+  ov.querySelector('#npMmS').onclick=async()=>{
+    const v=I.value.replace(/\s+/g,'').trim();if(!v){toast('⚠ স্মারকের অংশ ফাঁকা রাখা যাবে না');return}
+    if(!/\/$/.test(v)&&!confirm('স্মারকের শেষে “/” নেই — শেষের ক্রমিক নম্বর সরাসরি জুড়ে যাবে।\n\nচালিয়ে যাবেন?'))return;
+    try{window.npMemoSet(c,v)}catch(x){toast('⚠ সংরক্ষণ করা যায়নি');return}
+    let nd=0;
+    if(ov.querySelector('#npMmD').checked){try{const all=await window.recCatAll();for(const r of all){if(r.cat!=c)continue;const d=await window.npdGet(r.name,'np');if(!d||!Array.isArray(d.letters))continue;let ch=0;
+        d.letters.forEach(l=>{if(l&&l.m){const m=/\/\s*([০-৯0-9]+)\s*$/.exec(l.m),n=v+(m?m[1]:'');if(n!=l.m){l.m=n;ch=1}}});
+        if(ch&&await window.npdPut(r.name,'np',d))nd++}}catch(x){console.error(x)}}
+    close();toast('✔ '+NPM_CN[c]+' — স্মারক সংরক্ষিত: '+v+(nd?' · '+bn(String(nd))+' টি খসড়া হালনাগাদ':''),4500)}}
 async function npBkBackup(){
   const fin=npBkRead(NPBK_FIN)||{},fk=Object.keys(fin).filter(k=>fin[k]&&Array.isArray(fin[k].cands)&&fin[k].cands.length),finals={};
   fk.forEach(k=>finals[k]=fin[k]);
@@ -4245,7 +4275,7 @@ async function npBkBackup(){
   const drafts={};try{for(const n of Object.keys(META||{})){const v=await window.npdGet(n,'np');if(v&&Array.isArray(v.letters)&&v.letters.length)drafts[n]=v}}catch(x){console.error(x)}
   const nd=Object.keys(drafts).length;
   if(!fk.length&&!nd&&!Object.keys(notes).length){toast('⚠ ব্যাকআপ নেওয়ার মতো কোনো খসড়া/চূড়ান্ত নিয়োগপত্র বা নোটশীটের তথ্য নেই');return}
-  const out={app:'duet-np-backup',v:2,ts:Date.now(),finals,drafts,notes,upgs};
+  const out={app:'duet-np-backup',v:2,ts:Date.now(),finals,drafts,notes,upgs,memos:(npBkRead(NPM_K)||{})};
   npBkSave(new Blob([JSON.stringify(out)],{type:'application/json;charset=utf-8'}),'নিয়োগপত্র-ব্যাকআপ-'+new Date().toISOString().slice(0,10)+'.json');
   toast('✔ ব্যাকআপ হয়েছে — '+bn(String(fk.length))+' টি চূড়ান্ত নিয়োগপত্র, '+bn(String(nd))+' টি খসড়া, '+bn(String(Object.keys(notes).length))+' টি নোটশীট',4200)}
 async function npBkRestoreDlg(data,id){
@@ -4257,35 +4287,39 @@ async function npBkRestoreDlg(data,id){
     if(!l){st=['n','নতুন'];on=true}else if((b.ts||0)>(l.ts||0)){st=['u','ব্যাকআপ নতুন — হালনাগাদ হবে'];on=true}else{st=['s','এই কম্পিউটারের তথ্য নতুন/একই — বাদ'];on=false}
     let miss='';try{if(!b.upg&&b.rec&&!(META&&META[b.rec]))miss=' · রেকর্ডটি এই কম্পিউটারে নেই (নোটশীটে ব্যবহার হবে)'}catch(x){}
     rows.push({t:'f',k,on,st,nm:(b.rec||k)+(b.upg?' (আপগ্রেডেশন)':''),sub:(b.post||'—')+' · '+bn(String(b.cands.length))+' জন · সংরক্ষণ: '+fd(b.ts)+miss})});
-  const bd=data.drafts||{};
+  const bd=data.drafts||{},bm=data.memos||{};
   for(const n of Object.keys(bd)){const b=bd[n];if(!b||!Array.isArray(b.letters))continue;let has=false;try{has=!!(META&&META[n])}catch(x){}
     let st,on,dis=false;
     if(!has){st=['s','রেকর্ডটি এই কম্পিউটারে নেই — রিস্টোর সম্ভব নয়'];on=false;dis=true}
     else{const l=await window.npdGet(n,'np');if(!l||!Array.isArray(l.letters)||!l.letters.length){st=['n','নতুন'];on=true}else if((b.ts||0)>(l.ts||0)){st=['u','ব্যাকআপ নতুন — হালনাগাদ হবে'];on=true}else{st=['s','এই কম্পিউটারের খসড়া নতুন/একই — বাদ'];on=false}}
     rows.push({t:'d',k:n,on,dis,st,nm:n,sub:'খসড়া নিয়োগপত্র · '+bn(String(b.letters.length))+' টি প্রার্থীর পত্র · সংরক্ষণ: '+fd(b.ts)})}
+  ['t','o','e'].forEach(c=>{const v=typeof bm[c]=='string'?bm[c].trim():'';if(!v)return;const lo=npBkRead(NPM_K)||{},l=lo[c];let st,on,dis=false;
+    if(!l){st=['n','নতুন'];on=true}else if(l==v){st=['s','একই — বাদ'];on=false;dis=true}else{st=['u','এই কম্পিউটারে আছে — বাছলে প্রতিস্থাপন হবে'];on=false}
+    rows.push({t:'m',k:c,on,dis,st,nm:'ডিফল্ট স্মারক — '+NPM_CN[c],sub:NPM_PFX[c]+v+'…'})});
   Object.keys(bn_).forEach(c=>{if(!NPBK_NOTE[c])return;const l=npBkRead(NPBK_NOTE[c][0]);let st,on,dis=false;
     if(!l){st=['n','নতুন'];on=true}else if(JSON.stringify(l)==JSON.stringify(bn_[c])){st=['s','একই — বাদ'];on=false;dis=true}else{st=['u','এই কম্পিউটারে আছে — বাছলে প্রতিস্থাপন হবে'];on=false}
     rows.push({t:'n',k:c,on,dis,st,nm:'নোটশীট — '+NPBK_NOTE[c][1],sub:'ক্যাটাগরির নোটশীট সেটিং/তথ্য'})});
   const ov=document.createElement('div');ov.className='uxOv npRsOv';
   const sec=(t,ty)=>{const r=rows.map((x,i)=>({x,i})).filter(o=>o.x.t==ty);return r.length?'<div class="npRsH">'+t+' ('+bn(String(r.length))+')</div>'+r.map(o=>'<label class="npRsR"><input type="checkbox" data-i="'+o.i+'"'+(o.x.on?' checked':'')+(o.x.dis?' disabled':'')+'><span class="nm">'+esc(o.x.nm)+'<i>'+esc(o.x.sub)+'</i></span><span class="st '+o.x.st[0]+'">'+esc(o.x.st[1])+'</span></label>').join(''):''};
-  ov.innerHTML='<div class="uxBox npRsBox" role="dialog" aria-modal="true"><div class="uxHd"><b>⬆ রিস্টোর — কী কী ফিরে আসবে</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd" style="padding:6px 16px 16px"><div style="font-size:13px">ব্যাকআপের তারিখ: <b>'+esc(fd(data.ts))+'</b></div><p class="npRsN">এই কম্পিউটারের বর্তমান তথ্য মুছবে না — শুধু টিক দেওয়া আইটেম যোগ বা হালনাগাদ হবে।</p><div class="npRsLs">'+(rows.length?sec('খসড়া নিয়োগপত্র','d')+sec('চূড়ান্ত নিয়োগপত্র','f')+sec('নোটশীট','n'):'<div style="padding:14px">ফাইলে রিস্টোর করার মতো কোনো তথ্য নেই।</div>')+'</div><div class="npRsF"><label style="cursor:pointer"><input type="checkbox" id="npRsAll"> সব বাছাই</label><span style="display:flex;gap:8px"><button type="button" id="npRsNo">বাতিল</button><button type="button" class="p" id="npRsGo"'+(rows.length?'':' disabled')+'>✔ রিস্টোর করুন</button></span></div></div></div>';
+  ov.innerHTML='<div class="uxBox npRsBox" role="dialog" aria-modal="true"><div class="uxHd"><b>⬆ রিস্টোর — কী কী ফিরে আসবে</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd" style="padding:6px 16px 16px"><div style="font-size:13px">ব্যাকআপের তারিখ: <b>'+esc(fd(data.ts))+'</b></div><p class="npRsN">এই কম্পিউটারের বর্তমান তথ্য মুছবে না — শুধু টিক দেওয়া আইটেম যোগ বা হালনাগাদ হবে।</p><div class="npRsLs">'+(rows.length?sec('খসড়া নিয়োগপত্র','d')+sec('চূড়ান্ত নিয়োগপত্র','f')+sec('নোটশীট','n')+sec('ক্যাটাগরির ডিফল্ট স্মারক','m'):'<div style="padding:14px">ফাইলে রিস্টোর করার মতো কোনো তথ্য নেই।</div>')+'</div><div class="npRsF"><label style="cursor:pointer"><input type="checkbox" id="npRsAll"> সব বাছাই</label><span style="display:flex;gap:8px"><button type="button" id="npRsNo">বাতিল</button><button type="button" class="p" id="npRsGo"'+(rows.length?'':' disabled')+'>✔ রিস্টোর করুন</button></span></div></div></div>';
   document.body.appendChild(ov);
   const cbs=()=>[...ov.querySelectorAll('input[data-i]:not(:disabled)')],all=ov.querySelector('#npRsAll'),sy=()=>{const c=cbs(),n=c.filter(x=>x.checked).length;all.checked=!!c.length&&n==c.length;all.indeterminate=n>0&&n<c.length;const g=ov.querySelector('#npRsGo');if(g)g.textContent='✔ রিস্টোর করুন'+(n?' ('+bn(String(n))+')':'')};
   all.onchange=()=>{cbs().forEach(x=>x.checked=all.checked);sy()};ov.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.i!=null)sy()});sy();
   const close=()=>ov.remove();ov.querySelector('.uxX').onclick=close;ov.querySelector('#npRsNo').onclick=close;ov.addEventListener('mousedown',e=>{if(e.target==ov)close()});
   ov.querySelector('#npRsGo').onclick=async()=>{
     const pick=cbs().filter(x=>x.checked).map(x=>rows[+x.dataset.i]);if(!pick.length){toast('⚠ রিস্টোরের জন্য কিছু বাছাই করা হয়নি');return}
-    let nf=0,nn=0,nu=0,nd=0;const m=npBkRead(NPBK_FIN)||{};
+    let nf=0,nn=0,nu=0,nd=0,nm=0;const m=npBkRead(NPBK_FIN)||{};
     try{pick.filter(r=>r.t=='f').forEach(r=>{const b=bf[r.k];m[r.k]=b;nf++;
         if(b.upg&&b.uid&&window.UPGS&&!window.UPGS.some(u=>u.id==b.uid)){const u=bu.find(x=>x&&x.id==b.uid);if(u){window.UPGS.push(Object.assign({letters:[]},u));nu++}}});
       if(nf)localStorage.setItem(NPBK_FIN,JSON.stringify(m));
       if(nu){try{upgPut()}catch(x){}}
       pick.filter(r=>r.t=='n').forEach(r=>{localStorage.setItem(NPBK_NOTE[r.k][0],JSON.stringify(bn_[r.k]));nn++});
+      pick.filter(r=>r.t=='m').forEach(r=>{window.npMemoSet(r.k,bm[r.k].trim());nm++});
       for(const r of pick.filter(r=>r.t=='d')){if(await window.npdPut(r.k,'np',bd[r.k]))nd++;else throw new Error('খসড়া সংরক্ষণ হয়নি: '+r.k)}}
     catch(err){console.error(err);toast('⚠ রিস্টোর সম্পূর্ণ হয়নি: '+(err&&err.message||err));return}
     close();try{npFinMark()}catch(x){}try{render(id)}catch(x){}
-    toast('✔ রিস্টোর সম্পন্ন — '+bn(String(nd))+' টি খসড়া, '+bn(String(nf))+' টি চূড়ান্ত নিয়োগপত্র, '+bn(String(nn))+' টি নোটশীট'+(nu?', '+bn(String(nu))+' টি আপগ্রেডেশন':''),4500)}}
-function npBkBind(box,id){npBkCss();const b=box.querySelector('#npBkBtn'),r=box.querySelector('#npRsBtn');
+    toast('✔ রিস্টোর সম্পন্ন — '+bn(String(nd))+' টি খসড়া, '+bn(String(nf))+' টি চূড়ান্ত নিয়োগপত্র, '+bn(String(nn))+' টি নোটশীট'+(nm?', '+bn(String(nm))+' টি স্মারক':'')+(nu?', '+bn(String(nu))+' টি আপগ্রেডেশন':''),4500)}}
+function npBkBind(box,id){npBkCss();box.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>npMemoDlg(b.getAttribute('data-mk')));const b=box.querySelector('#npBkBtn'),r=box.querySelector('#npRsBtn');
   if(b)b.onclick=()=>{npBkBackup().catch(e=>{console.error(e);toast('⚠ ব্যাকআপ নেওয়া যায়নি: '+(e&&e.message||e))})};
   if(r)r.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
     f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;let d=null;try{d=JSON.parse(await file.text())}catch(e){}
@@ -4298,7 +4332,7 @@ async function render(id){
   const e=esc,hl=t=>e(t).replace(/\(আপগ্রেডেশন\)/g,'<mark class="npUpgHl">(আপগ্রেডেশন)</mark>'),cur=a.find(x=>x.name==rec),cn=cur&&CATS.find(c=>c.k==cur.cat);
   let h='<div class="catCur npBkBar"><span class="npBkL">'+(rec?('বর্তমান রেকর্ড: <b>'+hl(rec)+'</b> → '+(cn?'<b>'+e(cn.t)+'</b>':'<span class="mut">তালিকায় নেই</span>')):'<span class="mut">কোনো রেকর্ড খোলা নেই</span>')+'</span><span class="npBkBt"><button type="button" class="npUpgAdd" id="npBkBtn" title="খসড়া ও চূড়ান্ত নিয়োগপত্র এবং নোটশীটের তথ্য ফাইলে ব্যাকআপ নিন">⬇ ব্যাকআপ</button><button type="button" class="npUpgAdd" id="npRsBtn" title="ব্যাকআপ ফাইল থেকে রিস্টোর করুন (আগে তালিকা দেখাবে)">⬆ রিস্টোর</button></span></div><div class="catG">';
   CATS.forEach(c=>{if(c.k=='u'&&!g.u.length)return;
-    h+='<div class="catC"><h4><b>'+e(c.t)+'</b>'+(c.k=='t'?'<div class="npUpgRow"><button type="button" class="npCatRst" data-rk="t" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="t" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button><button type="button" class="npUpgAdd" id="npUpgAdd" title="শুধু নিয়োগপত্র তৈরির জন্য — অন্য কোথাও সংরক্ষিত হয় না">⬆ আপগ্রেডেশন</button></div>':'<div class="npUpgRow"><button type="button" class="npCatRst" data-rk="'+c.k+'" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="'+c.k+'" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button></div>')+'<span>'+(g[c.k].length+(c.k=='t'?UPG.filter(upgLive).length:0))+'</span></h4><ul>'+
+    h+='<div class="catC"><h4><b>'+e(c.t)+'</b>'+(c.k=='t'?'<div class="npUpgRow"><button type="button" class="npUpgAdd" data-mk="t" title="এই ক্যাটাগরির ডিফল্ট স্মারক নির্ধারণ করুন">✎ স্মারক</button><button type="button" class="npCatRst" data-rk="t" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="t" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button><button type="button" class="npUpgAdd" id="npUpgAdd" title="শুধু নিয়োগপত্র তৈরির জন্য — অন্য কোথাও সংরক্ষিত হয় না">⬆ আপগ্রেডেশন</button></div>':'<div class="npUpgRow"><button type="button" class="npUpgAdd" data-mk="'+c.k+'" title="এই ক্যাটাগরির ডিফল্ট স্মারক নির্ধারণ করুন">✎ স্মারক</button><button type="button" class="npCatRst" data-rk="'+c.k+'" title="এই ক্যাটাগরির সব নিয়োগপত্র রিসেট করুন" aria-label="রিসেট">↺ রিসেট</button><button type="button" class="npUpgAdd" data-note="'+c.k+'" title="চূড়ান্ত নিয়োগপত্রের তথ্য থেকে নোটশীট">📝 নোটশীট</button></div>')+'<span>'+(g[c.k].length+(c.k=='t'?UPG.filter(upgLive).length:0))+'</span></h4><ul>'+
     (g[c.k].length?g[c.k].map(x=>'<li class="npLi '+(x.name==rec?'cur':'')+'"><div class="npT">'+hl(x.name)+'<i>'+e(x.post||'—')+(x.grade?' · গ্রেড-'+e(x.grade):'')+'</i></div>'+((UPG.some(u=>u.recName==x.name)||(META[x.name]&&META[x.name].src=='আপগ্রেডেশন'))?'<button type="button" class="npUpgX" data-x="'+e((UPG.find(u=>u.recName==x.name)||{}).id||'')+'" data-rn="'+e(x.name)+'" title="আপগ্রেডেশন মুছুন" aria-label="আপগ্রেডেশন মুছুন"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>':'')+'<button type="button" class="npBtn" data-np="'+e(x.name)+'">নিয়োগপত্র প্রস্তুত</button></li>').join(''):'<li class="mut">কোনো রেকর্ড নেই</li>')+(c.k=='t'?upgLis():'')+'</ul></div>'});
   box.innerHTML=h+'</div>';npFinMark();try{npBkBind(box,id)}catch(x){console.error(x)}try{window.catSrInit(box,'.npLi','.npT','button.npBtn')}catch(x){}
   box.querySelectorAll('.npBtn[data-np]').forEach(b=>b.onclick=()=>window.npOpen(b.getAttribute('data-np')));
@@ -5332,7 +5366,7 @@ window.npEmpOpen=async function(info){
   ov.innerHTML='<div class="uxBox npMd" role="dialog" aria-modal="true"><div class="uxHd"><b>✉️ নিয়োগপত্র ('+NPX.t+') — '+e(info.name)+(info.upg?' — আপগ্রেডেশন':'')+'</b><button type="button" class="uxX" aria-label="বন্ধ করুন">✕</button></div><div class="uxBd"><div class="npForm">'+
   '<div class="npTop"><div class="npChips" id="npCh"></div><button type="button" class="npFin" id="npFin" title="এই নিয়োগপত্রের বর্তমান তথ্য চূড়ান্ত হিসেবে সংরক্ষণ হবে — পরে নোটশীটে শুধু চূড়ান্ত নিয়োগপত্রের তথ্যই যাবে">✔ চূড়ান্ত নিয়োগপত্র</button><button type="button" class="npRs" id="npRs" title="প্রার্থী নির্বাচন, নাম/ঠিকানা, স্মারক নং, তারিখ ও সিন্ডিকেটের সভা নং মুছে প্রথম অবস্থায় ফিরুন">↺ রিসেট</button></div>'+
   '<h4>১) হাতে লিখুন (টুলে নেই)</h4><div class="g g4 g4c">'+
-  '<label id="npMw">স্মারক নং ('+e(NPX.p)+' এর পরের অংশ)<span id="npMc" style="color:var(--ac,#0a7a3d)"></span><input id="npM" value="'+e(L[MK]||NPX.d)+'" placeholder="'+e(NPX.h)+'"></label>'+
+  '<label id="npMw">স্মারক নং ('+e(NPX.p)+' এর পরের অংশ)<span id="npMc" style="color:var(--ac,#0a7a3d)"></span><input id="npM" value="'+e(window.npMemoBase(NPC))+'" placeholder="'+e(NPX.h)+'"></label>'+
   '<label>তারিখ<input id="npDt" value="'+e(todayBn())+'" placeholder="৩০/০৬/২০২৬"></label>'+
   '<label>সিন্ডিকেটের সভা নং (…তম)<input id="npY" value="'+e(L.synd||'')+'" placeholder="১৩৬"></label>'+
   '<label id="npPrw"'+(KIND?' style="display:none"':'')+'>অবেক্ষাকাল<select id="npPr"><option value="০১ (এক)">০১ (এক)</option><option value="০২ (দুই)" selected>০২ (দুই)</option></select></label>'+
@@ -5454,12 +5488,13 @@ window.npEmpOpen=async function(info){
     let _lg=null;const logoSrc=()=>_lg||(_lg='data:image/png;base64,'+NPT.parts['word/media/image1.png'].b);
 const NPKR=1.575,NPSR=1.15,NPTR=1.149;
 const letterH=v=>{
-  const lv=npFitLvl(v);
-  const P=[[640,212,22,48],[560,204,21,44],[500,198,20,40],[440,192,19,36]][lv];
+  const KU=!!v.KIND,lv=KU?npFitLvlU(v):npFitLvl(v);
+  const P=KU?[560,204,[23,22,21,20][lv],44]:[[640,212,22,48],[560,204,21,44],[500,198,20,40],[440,192,19,36]][lv];
+  const LF=KU?[240,228,216,204][lv]/240:P[1]/240;
   const ls=P[1]/240,B=P[2],TM=P[0],px=t=>(t/15).toFixed(2)+'px';
   const V=k=>'<span class="v">'+e(v[k])+'</span>';
   /* এক-একটি অনুচ্ছেদ: sz = লেখার মাপ, mk = অনুচ্ছেদ-চিহ্নের মাপ (Word-এ লাইনের উচ্চতা দুটির বড়টি অনুযায়ী) */
-  const para=(inner,o)=>{o=o||{};const sz=o.sz||B,mk=o.mk||sz,m=Math.max(sz,mk),lh=(o.sp==2?NPTR*m/2:o.sp==1?NPSR*m/2:o.mf?Math.max(NPKR*sz/2,NPSR*mk/2):NPKR*m/2)*ls;
+  const para=(inner,o)=>{o=o||{};const sz=o.sz||B,mk=o.mk||sz,m=Math.max(sz,mk),lh=(o.sp==2?NPTR*m/2:o.sp==1?NPSR*m/2:o.mf?Math.max(NPKR*sz/2,NPSR*mk/2):NPKR*m/2)*(o.lf!=null?o.lf:ls);
     let st='font-size:'+sz/2+'pt;line-height:'+lh.toFixed(3)+'pt;';
     if(o.jc)st+='text-align:'+o.jc+';';
     if(o.l)st+='padding-left:'+px(o.l)+';';
@@ -5467,23 +5502,23 @@ const letterH=v=>{
     if(o.f)st+='text-indent:'+px(o.f)+';';
     if(o.b)st+='font-weight:700;';if(o.ws)st+='word-spacing:'+o.ws+';';
     return '<div class="np'+(o.cls?' '+o.cls:'')+'" style="'+st+'">'+(inner||'&#8203;')+'</div>'};
-  const gap=sz=>para('',{sz,mk:sz,sp:1}),gapT=sz=>para('',{sz,mk:sz,sp:2});
+  const gap=(sz,lf)=>para('',{sz,mk:sz,sp:1,lf}),gapT=(sz,lf)=>para('',{sz,mk:sz,sp:2,lf});
   const num=(t,w)=>'<span class="nn" style="width:'+px(w)+'">'+t+'</span>';
   const b=t=>'<b>'+t+'</b>';
   const memo='স্মারক নং-'+NPX.p+V('MEMO')+(v.NOSEMI?'':';');
   const memoDate=(sz)=>[para(memo,{sz}),para('তারিখ : '+V('DATE')+' খ্রি.',{sz,jc:'right'})];
   const tbl=(w1,w2,rows,topRule)=>'<table class="npT" style="width:'+px(w1+w2)+'"><colgroup><col style="width:'+px(w1)+'"><col style="width:'+px(w2)+'"></colgroup>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(topRule?' style="border-top:1.5pt solid #000"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
-  const tmPv=()=>{let o=gapT(6),n=0;tm.forEach((t,i)=>{const tx0=sp(t);if(!tx0)return;
+  const tmPv=()=>{const GT=()=>gapT(KU?8:6,KU?LF:undefined);let o=KU?gapT(8):gapT(6),n=0;tm.forEach((t,i)=>{const tx0=sp(t);if(!tx0)return;
       const tx=tx0.split(/(\{PROB\}|\{SDATE\}|\{EDATE\})/).map(pp=>/^\{(PROB|SDATE|EDATE)\}$/.test(pp)?V(pp.slice(1,-1)):e(pp)).join('').replace('(Probation Period)','<span class="lat" style="font-size:'+Math.min(B,20)/2+'pt">(Probation Period)</span>');
-      o+=para(num(bnD(i+1)+'।',720)+tx,{jc:'justify',l:720,h:720})+gapT(6);n++});
-    return n?o.slice(0,o.length-gapT(6).length)+para('',{sz:B,sp:2}):o};
-  const ccPv=()=>{let o='';cc.forEach((it,i)=>{const no=num(bnD(i+1)+'।',486),H={l:486,h:486},C={l:486};
+      o+=para(num(bnD(i+1)+'।',720)+tx,{jc:'justify',l:720,h:720,lf:KU?LF:undefined,mk:KU?B+3:undefined})+GT();n++});
+    return n?o.slice(0,o.length-GT().length)+para('',{sz:KU?21:B,sp:2}):o};
+  const ccPv=()=>{let o='';cc.forEach((it,i)=>{const no=num(bnD(i+1)+'।',486),H={l:486,h:486,mk:KU?B+3:undefined},C={l:486,mk:KU?B+3:undefined};
       if(it.k=='c'&&v.KIND){o+=para(no+V('NAME')+', '+V('CURPOST')+', '+V('DEPTS')+', ডুয়েট, গাজীপুর।',H)+para(b('স্থায়ী ঠিকানা: ')+V('PERM')+'।',C)}
       else if(it.k=='c'&&v.OV){const OS=x=>'<span class="v">'+e(x)+'</span>';o+=para(no+b(OS(v.OV.h)),H)+para(b('বর্তমান ঠিকানা : ')+b(OS(v.OV.p)+'।'),C)+para(b('স্থায়ী ঠিকানা : ')+OS(v.OV.q)+'।',C)}
   else if(it.k=='c'){o+=para(no+b(V('NAME')+', পিতা-'+V('FATHER')),H)+para(b('বর্তমান ঠিকানা : ')+b(V('PRESENT')+'।'),C)+para(b('স্থায়ী ঠিকানা : ')+V('PERM')+'।',C)}
       else if(it.k=='o')o+=para(no+V('OFFHEAD'),H);
       else{const ls_=String(it.t||'').split(/\n/).map(sp).filter(Boolean);if(!ls_.length)ls_.push(DOT);
-        ls_.forEach((l,j)=>{const t='<span class="v">'+e(j==ls_.length-1?npEnd(l):l)+'</span>';o+=j?para(t,Object.assign({},C,/^\(/.test(l)?{sz:Math.min(B,18)}:{})):para(no+t,H)})}});return o};
+        ls_.forEach((l,j)=>{const t='<span class="v">'+e(j==ls_.length-1?npEnd(l):l)+'</span>';o+=j?para(t,Object.assign({},C,/^\(/.test(l)?{sz:KU?B-3:Math.min(B,18)}:{})):para(no+t,H)})}});return o};
   const regN=v.REGN?'('+'<span class="v">'+e(v.REGN)+'</span>'+')':'(অধ্যাপক ড. মো: মোস্তাকুর রহমান)';
   const aregN=v.AREGN?'('+'<span class="v">'+e(v.AREGN)+'</span>'+')':'(মো: মফিজুর রহমান)';
   const logo='<img class="npLogo" src="'+logoSrc()+'" alt="">';
@@ -5494,21 +5529,21 @@ const letterH=v=>{
     para('ফোন (অফিস): ৪৯২৭৪০০৩, ফোন (পিএবিএক্স): ৪৯২৭৪০৩৪-৫৩ এক্স: ১১০১, ফ্যাক্স: ০২-৪৯২৭৪০০১-০২, <span class="lat" style="font-size:7.5pt">Email: reg_duet@duet.ac.bd, web: www.duet.ac.bd</span>',{sz:16,jc:'center',ws:'-0.055em'}),
     gap(2),
     tbl(5778,3798,[[para(memo,{sz:24}),para('তারিখ : '+V('DATE')+' খ্রি.',{sz:24,jc:'right'})]],true),
-    gap(8),
+    gap(8),(KU?gap(18):''),
     para(b('অফিস আদেশ'),{sz:36,mk:50,jc:'center',mf:1}),
-    gap(6),
-    v.KIND?para(npIntroParts(v).map(p=>{const x=p[2]=='NAME'?V('NAME')+', পিতা-'+V('FATHER'):(p[2]?V(p[2]):e(p[0]));return p[1]?b(x):x}).join(''),{jc:'justify',f:720}):para('সিলেকশন কমিটির সুপারিশ ও সিন্ডিকেটের '+V('SYND')+' তম সভার অনুমোদনক্রমে '+b(V('NAME')+', পিতা-'+V('FATHER'))+'-কে শারীরিক উপযুক্ততার প্রমাণ স্বরূপ ডাক্তারী পরীক্ষার সনদপত্র দাখিল ও চরিত্র পূর্ব পরিচয় পুলিশের তদন্ত রিপোর্ট এবং জাতীয় নিরাপত্তা গোয়েন্দা সংস্থা (এনএসআই)-এর রিপোর্টে নির্দোষ প্রমাণ সাপেক্ষে অত্র বিশ্ববিদ্যালয়ের '+V('DEPT')+b(V('POST')+' ')+'পদে '+b(V('SCALE'))+V('GRADE')+' টাকা বেতনস্কেলে ও বিশ্ববিদ্যালয়ের নিয়মানুযায়ী দেয় অন্যান্য ভাতায় যোগদানের তারিখ হইতে নিম্নবর্ণিত শর্তে এতদ্বারা সম্পূর্ণ অস্থায়ী ভিত্তিতে নিয়োগদান করা হইল।',{jc:'justify',f:720}),
-    gap(2),
+    gap(6),(KU?gap(6):''),
+    v.KIND?para(npIntroParts(v).map(p=>{const x=p[2]=='NAME'?V('NAME')+', পিতা-'+V('FATHER'):(p[2]?V(p[2]):e(p[0]));return p[1]?b(x):x}).join(''),{jc:'justify',f:720,lf:KU?LF:undefined}):para('সিলেকশন কমিটির সুপারিশ ও সিন্ডিকেটের '+V('SYND')+' তম সভার অনুমোদনক্রমে '+b(V('NAME')+', পিতা-'+V('FATHER'))+'-কে শারীরিক উপযুক্ততার প্রমাণ স্বরূপ ডাক্তারী পরীক্ষার সনদপত্র দাখিল ও চরিত্র পূর্ব পরিচয় পুলিশের তদন্ত রিপোর্ট এবং জাতীয় নিরাপত্তা গোয়েন্দা সংস্থা (এনএসআই)-এর রিপোর্টে নির্দোষ প্রমাণ সাপেক্ষে অত্র বিশ্ববিদ্যালয়ের '+V('DEPT')+b(V('POST')+' ')+'পদে '+b(V('SCALE'))+V('GRADE')+' টাকা বেতনস্কেলে ও বিশ্ববিদ্যালয়ের নিয়মানুযায়ী দেয় অন্যান্য ভাতায় যোগদানের তারিখ হইতে নিম্নবর্ণিত শর্তে এতদ্বারা সম্পূর্ণ অস্থায়ী ভিত্তিতে নিয়োগদান করা হইল।',{jc:'justify',f:720}),
+    (KU?gap(4)+gap(26):gap(2)),
     para('<u>'+b(v.KIND=='u'?'শর্তাবলী':'নিয়োগের শর্তাবলী')+'</u>'+b(v.KIND=='q'?' :':' :-'),{f:720}),
     tmPv(),
     (v.KIND=='u'?'':para(v.KIND=='q'?'এই আদেশ বিশ্ববিদ্যালয়ের স্বার্থে জারী করা হইল।':'এই আদেশ বিশ্ববিদ্যালয়ের স্বার্থে জারী করা হইল এবং উক্ত পদে যোগদানের তারিখ হইতে এই নিয়োগ কার্যকর হইবে।',{jc:'justify',f:720})),
-    gap(P[3]),gap(8),
-    tbl(5418,4050,[['',para(regN,{jc:'center'})+para(v.RDES?'<span class="v">'+e(v.RDES)+'</span>':NPSIG_D.rd,{jc:'center'})+para(v.RPH?'<span class="v">'+e(v.RPH)+'</span>':NPSIG_D.rp,{jc:'center'})],[para(memo),para('তারিখ : '+V('DATE')+' খ্রি.',{jc:'right'})]]),
+    gap(P[3]),gap(KU?10:8),
+    tbl(5418,4050,[['',para(regN,{jc:'center'})+para(v.RDES?'<span class="v">'+e(v.RDES)+'</span>':NPSIG_D.rd,{jc:'center'})+para(v.RPH?'<span class="v">'+e(v.RPH)+'</span>':NPSIG_D.rp,{jc:'center'})+(KU?gap(7):'')],[para(memo),para('তারিখ : '+V('DATE')+' খ্রি.',{jc:'right'})]]),
     para(b('অনুলিপি : সদয় জ্ঞাতার্থে ও কার্যার্থে (প্রযোজ্য ক্ষেত্রে)-')),
     ccPv(),
-    gap(8),gap(6),gap(6),gap(P[3]),
+    (KU?gap(10)+gap(8)+gap(8)+gap(20):gap(8)+gap(6)+gap(6)+gap(P[3])),
     tbl(5688,3780,[['',para(aregN,{jc:'center'})+para(v.ADES?'<span class="v">'+e(v.ADES)+'</span>':NPSIG_D.ad,{jc:'center'})]]),
-    gap(2)].join('');
+    gap(KU?4:2)].join('');
   return '<div class="npPg" data-tm="'+TM+'" style="padding:'+px(TM)+' '+px(1296)+' '+px(TM)+' '+px(1584)+'">'+h+'</div>'};
     /* Word-এ যেখানে পাতা ভাঙবে (নিচের মার্জিনের রেখা) — লেখা তার নিচে নামলে লাল রেখা দেখায় */
     const markEnd=()=>{$$('npPv').querySelectorAll('.npPg').forEach(pg=>{const lim=1344-(+pg.dataset.tm)/15;let bot=0;[...pg.children].forEach(k=>{bot=Math.max(bot,k.offsetTop+k.offsetHeight)});
@@ -5524,7 +5559,7 @@ const letterH=v=>{
   /* ---- একাধিক প্রার্থী (পদসংখ্যা > ১): প্রার্থী-১, ২, … ---- */
   const UU=(info.upg&&info.uid&&window.UPGS)?UPGS.find(x=>x.id==info.uid):null;const NC=UU?Math.max(1,Math.min(20,Math.max(UU.count||1,(UU.letters||[]).length))):Math.max(1,Math.min(20,D0.count||1));
   const blankC=()=>({sm:false,c:'',f:'',t:'জনাব',n:'',ft:'জনাব',a:'',p:'',q:'',ne:'',fe:'',pe:'',qe:'',m:null,min:false,ov:null});
-  const cands=Array.from({length:NC},blankC);cands[0].m=L[MK]||NPX.d;let act=0;
+  const cands=Array.from({length:NC},blankC);cands[0].m=window.npMemoBase(NPC);let act=0;
   if(UU&&UU.letters&&UU.letters.length){UU.letters.forEach((l,i)=>{if(cands[i])Object.assign(cands[i],blankC(),l,{min:false})});const cm=UU.common||{};if(cm.dt)$$('npDt').value=cm.dt;if(cm.synd!=null)$$('npY').value=cm.synd;if(cm.prob)$$('npPr').value=cm.prob;if(KIND){if(cm.sd!=null)$$('npSd').value=cm.sd;if(cm.ed!=null&&$$('npEd'))$$('npEd').value=cm.ed;if(cm.cp!=null)$$('npCp').value=cm.cp;if(cm.ds!=null)$$('npDs').value=cm.ds}}
   if(SV&&!UU&&Array.isArray(SV.letters)&&SV.letters.length){SV.letters.forEach((l,i)=>{if(cands[i])Object.assign(cands[i],blankC(),l,{min:false})});const cm=SV.common||{};if(cm.dt)$$('npDt').value=cm.dt;if(cm.synd!=null)$$('npY').value=cm.synd;if(cm.prob)$$('npPr').value=cm.prob}
   const incM=m=>/[০-৯]+$/.test(m)?m.replace(/[০-৯]+$/,x=>bnD(parseInt(bn(x),10)+1)):m;
@@ -5569,7 +5604,10 @@ const letterH=v=>{
   finUi();
   $$('npRs').onclick=()=>{
     if(cands.filter((c,i)=>sp(stOf(i).n)).length>1&&!confirm('সব প্রার্থীর তথ্য রিসেট হবে। চালিয়ে যাবেন?'))return;
-    cands.forEach((c,i)=>Object.assign(c,blankC(),{m:i==0?NPX.d:null}));act=0;wr(cands[0]);
+    try{sync()}catch(x){}
+    /* স্মারকের কাঠামো (অংশ-নং/…/…/) রেখে শুধু শেষের ক্রমিক নম্বর মুছবে */
+    const mBase=((x)=>{x=String(x||'').trim();return x?x.replace(/(\/)\s*[০-৯0-9]+\s*$/,'$1'):''})(cands[0].m||$$('npM').value)||window.npMemoBase(NPC);
+    cands.forEach((c,i)=>Object.assign(c,blankC(),{m:i==0?mBase:null}));act=0;wr(cands[0]);
     $$('npDt').value=todayBn();$$('npY').value='';renderCh();try{renderCc()}catch(x){}renderPv()};
   ov.addEventListener('input',()=>renderCh());
   let cur=null;
@@ -5623,7 +5661,7 @@ const letterH=v=>{
    const mi=$$('npM');let before=null;
    mi.addEventListener('focus',()=>{before=pn(mi.value)});
    mi.addEventListener('change',async()=>{const a=pn(mi.value),b=before;before=a;if(a==null||b==null||a==b)return;const d=a-b,rep=[];
-     try{const Lx=lastGet();['e','o','t'].filter(c=>c!=NPC).forEach(c=>{const k=mkOf(c),old=Lx[k]||PDF[c],nv=shift(old,d);if(nv!=old){Lx[k]=nv;rep.push(CN[c]+' '+bnD(pn(old))+'→'+bnD(pn(nv)))}});lastSet(Lx)}catch(x){console.error(x)}
+     try{['e','o','t'].forEach(c=>{const old=window.npMemoBase(c),nv=shift(old,d);if(nv!=old){window.npMemoSet(c,nv);if(c!=NPC)rep.push(CN[c]+' '+bnD(pn(old))+'→'+bnD(pn(nv)))}})}catch(x){console.error(x)}
      let nd=0;
      try{const all=await window.recCatAll();for(const r of all){if(r.name==info.name)continue;const v=await window.npdGet(r.name,'np');if(!v||!Array.isArray(v.letters))continue;let ch=0;v.letters.forEach(l=>{if(l&&l.m&&PT.test(l.m)){const n=shift(l.m,d);if(n!=l.m){l.m=n;ch=1}}});if(ch&&await window.npdPut(r.name,'np',v))nd++}}catch(x){console.error(x)}
      toast('🔁 অংশ নম্বর '+bnD(b)+'→'+bnD(a)+' — বাকি ক্যাটাগরিতে স্বয়ংক্রিয় সংরক্ষিত'+(rep.length?': '+rep.join(', '):'')+(nd?' · '+bnD(nd)+' টি খসড়া হালনাগাদ':''),5200)})}
@@ -5765,7 +5803,7 @@ function npFitLvl(val){
   if(typeof window!='undefined'&&window.__npForceLvl!=null)return window.__npForceLvl;
   const n=npFitLines(val);return n<=NP_L0?0:n<=NP_L1?1:n<=NP_L2?2:3}
 function npFit(t,val){
-  const lv=npFitLvl(val);
+  const lv=val.KIND?1:npFitLvl(val);
   if(val.PFX)t=t.split('ঢাপ্রপ্রবি/প্রশা/ক:নি:/৪৬৭/১১/').join(val.PFX); /* শ্রেণি অনুযায়ী স্মারক নং-এর প্রথম অংশ */
   t=t.replace(/(<w:t xml:space="preserve">)\s+(পিতা-<\/w:t>)/,'$1, $2'); /* প্রার্থীর নামের পরে কমা */
   const P=[[640,212,22,48],[560,204,21,44],[500,198,20,40],[440,192,19,36]][lv]; /* P[3] = স্বাক্ষরের জন্য ফাঁকা জায়গা */
@@ -5782,7 +5820,43 @@ function npFit(t,val){
   /* ফুটার রেফারেন্স বাদ + মার্জিন (ফুটার না থাকায় নিচের জায়গা ফাঁকা) */
   t=t.replace(/<w:footerReference [^>]*\/>/,'');
   t=t.replace(/<w:pgMar [^>]*\/>/,'<w:pgMar w:top=\"'+P[0]+'\" w:right=\"1296\" w:bottom=\"'+P[0]+'\" w:left=\"1584\" w:header=\"0\" w:footer=\"0\" w:gutter=\"0\"/>');
-  return t}
+  return val.KIND?npFitU(t,val,npFitLvlU(val)):t}
+/* আপগ্রেডেশন নিয়োগপত্র: "সংশোধিত.docx"-এর বিন্যাস (বড় ফন্ট, স্বাভাবিক লাইন-স্পেসিং, নতুন ফাঁকা লাইন)। npFit-এর লেভেল-১ ফলাফলের উপর প্রয়োগ হয় */
+function npFitLvlU(val){if(typeof window!='undefined'&&window.__npForceLvl!=null)return Math.max(0,Math.min(3,window.__npForceLvl));const n=npFitLines(val);return n<=27?0:n<=32?1:n<=38?2:3}
+function npFitU(t,val,lv){
+  const b=[23,22,21,20][lv],mk=b+3,LN=[240,228,216,204][lv];
+  const txt=p=>(p.match(/<w:t(?: [^>]*)?>[^<]*<\/w:t>/g)||[]).map(x=>x.replace(/<[^>]+>/g,'')).join('');
+  const lineOf=(p,ln)=>ln==240?p.replace(/<w:spacing [^>]*\/>/,''):p.replace(/(<w:spacing [^>]*w:line=")\d+(")/,'$1'+ln+'$2');
+  const chg=(x,a,c)=>x.replace(new RegExp('(<w:sz(?:Cs)? w:val=")'+a+'(")','g'),'$1'+c+'$2');
+  const RP='<w:rPr><w:sz w:val="'+mk+'"/><w:szCs w:val="'+mk+'"/></w:rPr>';
+  const noId=x=>x.replace(/ w14:(?:paraId|textId)="[^"]*"/g,'');
+  let zone=0,afterTitle=0,intro=0,prevTerm=0;
+  return t.replace(/<w:p[ >][\s\S]*?<\/w:p>/g,p=>{
+    const tx=txt(p),emp=!tx.trim();
+    if(!zone){
+      if(!afterTitle&&tx.indexOf('অফিস আদেশ')>=0){afterTitle=1;return '<w:p><w:pPr><w:spacing w:line="204" w:lineRule="auto"/><w:jc w:val="center"/><w:rPr><w:rFonts w:ascii="Kalpurush" w:eastAsia="Kalpurush" w:hAnsi="Kalpurush" w:cs="Kalpurush"/><w:b/><w:bCs/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr></w:p>'+p}
+      if(afterTitle&&emp){zone=1;return p+noId(p)}
+      return p}
+    let q=p;const term=/<w:ind w:left="720" w:hanging="720"\/>/.test(q),cc=/<w:ind w:left="486"/.test(q);
+    if(emp){
+      const m=q.match(/<w:sz w:val="(\d+)"/),s0=m?+m[1]:0;let ns=s0;
+      if(s0==44)ns=/w:pos="486"/.test(q)?20:44;
+      else if(s0==21)ns=/<w:pStyle w:val="BodyText"\/>/.test(q)?b:21;
+      else ns={2:4,6:8,8:10,24:26}[s0]||s0;
+      if(ns!=s0)q=chg(q,s0,ns);
+      if(s0==6&&prevTerm)q=lineOf(q,LN);
+    }else{
+      q=chg(chg(q,21,b),18,b-3);
+      if(!intro){intro=1;q=lineOf(q,LN)}
+      if(term)q=lineOf(q,LN);
+      if(term||cc){
+        q=q.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/,pp=>/<w:rPr>/.test(pp)?pp.replace(/(<w:rPr>[\s\S]*?)(<\/w:rPr>)/,(m0,x,y)=>(/<w:sz /.test(x)?x.replace(/(<w:sz(?:Cs)? w:val=")\d+(")/g,'$1'+mk+'$2'):x+'<w:sz w:val="'+mk+'"/><w:szCs w:val="'+mk+'"/>')+y):pp.replace('</w:pPr>',RP+'</w:pPr>')).replace(/<w:r><w:tab\/><\/w:r>/g,'<w:r>'+RP+'<w:tab/></w:r>');
+      }
+      if(/^ফোন/.test(tx.trim()))q+='<w:p><w:pPr><w:pStyle w:val="BodyText"/><w:spacing w:line="204" w:lineRule="auto"/><w:jc w:val="center"/><w:rPr><w:sz w:val="7"/><w:szCs w:val="7"/></w:rPr></w:pPr></w:p>';
+    }
+    prevTerm=term?1:0;
+    return q});
+}
 /* একটি প্রার্থীর নিয়োগপত্রের document.xml */
 function npBuildDoc(t,val){t=npKindXml(t,val);t=npCcXml(t,val);t=npTmXml(t,val);t=t.replace(/>\s{2,}পিতা-/,'> পিতা-');if(val.REGN)t=t.replace('(অধ্যাপক ড. মো: মোস্তাকুর রহমান)','('+XE(val.REGN)+')');if(val.AREGN)t=t.replace('(মো: মফিজুর রহমান)','('+XE(val.AREGN)+')');if(val.RDES)t=t.replace('>রেজিস্ট্রার (অতিরিক্ত দায়িত্ব)<','>'+XE(val.RDES)+'<');if(val.RPH)t=t.replace('>ফোন : ৪৯২৭৪০০৩ (অফিস)<','>'+XE(val.RPH)+'<');if(val.ADES)t=t.replace('>অতিরিক্ত রেজিস্ট্রার<','>'+XE(val.ADES)+'<');if(val.NOSEMI)t=t.replace(/(\{\{MEMO\}\}<\/w:t><\/w:r><w:r>(?:<w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr>)?)<w:t>;<\/w:t>/g,'$1<w:t></w:t>');t=t.replace(/\{\{([A-Z]+)\}\}/g,(m,k)=>XE(val[k]==null?'':val[k]));return npFit(t,val)}
 /* পরের প্রার্থীর পত্র নতুন পাতায় (একই ডকুমেন্টে) জোড়া */
@@ -5815,7 +5889,7 @@ async function npDocx(val){
     files.push({n:'word/_rels/fontTable.xml.rels',d:enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font1.odttf"/></Relationships>')});
     files.push({n:'word/fonts/font1.odttf',d:font})}
   return zipMake(files)}
-window.__npTest={npDocx,scaleOf,npFitLines,npFitLvl,NP_TM_DEF};
+window.__npTest={npDocx,scaleOf,npFitLines,npFitLvl,npFitLvlU,NP_TM_DEF};
 })();
 
 </script>
