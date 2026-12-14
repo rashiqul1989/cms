@@ -7166,7 +7166,7 @@ function allCmp(o){
   return r?r*(aSortAsc?1:-1):ts(a,b)}}
 /* v322: চেক মার্ক করা কমিটি — সর্ট/ফিল্টার বদলালেও টিক থাকে */
 const aSel=new Set();
-const syncDel=()=>{const b=g('wrDelAll'),n=aSel.size;b.textContent=n?'🗑 Delete ('+toBn(n)+')':'🗑 Delete All';b.title=n?'শুধু চেক মার্ক করা '+toBn(n)+'টি কমিটি মুছে ফেলুন':'All Written Committee-র সব সংরক্ষিত কমিটি মুছে ফেলুন (নিশ্চিতকরণ লাগবে)'};
+const syncDel=()=>{const b=g('wrDelAll'),n=aSel.size;b.textContent=n?'🗑 Delete ('+toBn(n)+')':'🗑 Delete All';b.title=n?'শুধু চেক মার্ক করা '+toBn(n)+'টি কমিটি মুছে ফেলুন':'All Written Committee-র সব সংরক্ষিত কমিটি মুছে ফেলুন (নিশ্চিতকরণ লাগবে)';try{window.__wrSyncDocx&&window.__wrSyncDocx()}catch(x){}};
 function renderAll(){
  try{renderRecs()}catch(e){}/* সংরক্ষণ/মুছলে রেকর্ড-তালিকার রঙও বদলায় */
  const o=allLoad(),q=nz(g('wrAq').value),keys=Object.keys(o).sort(allCmp(o));
@@ -7333,12 +7333,22 @@ sgSync();
 /* সংরক্ষিত সকল কমিটি একসাথে PDF / Word */
 const allList=()=>{const o=allLoad();const vis=Array.isArray(window.__wrAVis)?window.__wrAVis.filter(k=>o[k]):Object.keys(o).sort(allCmp(o));return vis.map(k=>({k,w:norm(JSON.parse(JSON.stringify(o[k].w||{})))}))};
 const allName=n=>{const f=window.__wrAF||{},CN={t:'শিক্ষক',o:'কর্মকর্তা',e:'কর্মচারী',u:'অনির্ধারিত'};let s='All Written Committee';if(f.m)s+=' - স্মারক '+(f.m=='-'?'নেই':f.m);if(f.c)s+=' - '+(CN[f.c]||f.c);return safe(s+' ('+toBn(n)+'টি)')};
+/* চেক মার্ক করা কমিটি থাকলে শুধু সেগুলোর Word; না থাকলে আগের মতো (বর্তমান ফিল্টারের সব) */
+const selList=()=>{const o=allLoad(),vis=Array.isArray(window.__wrAVis)?window.__wrAVis:[],rest=Object.keys(o).sort(allCmp(o));
+ const ord=[...new Set([...vis,...rest])].filter(k=>aSel.has(k)&&o[k]);
+ return ord.map(k=>({k,w:norm(JSON.parse(JSON.stringify(o[k].w||{})))}))};
+const syncDocx=()=>{const b=g('wrAllDocx');if(!b||b.disabled)return;const n=aSel.size;
+ b.textContent=n?'📄 নির্বাচিত Word (.docx) ('+toBn(n)+')':'📄 সব কমিটি Word (.docx)';
+ b.title=n?'শুধু চেক মার্ক করা '+toBn(n)+'টি কমিটির Word ফাইল ডাউনলোড হবে':'নিচে স্মারক নং / ক্যাটাগরি / সার্চ / সর্টে যে তালিকা দেখা যাচ্ছে, শুধু সেটিই সেই ক্রমে ডাউনলোড হবে'};
+window.__wrSyncDocx=syncDocx;
 g('wrAllDocx').addEventListener('click',async e=>{
- const b=e.currentTarget,L=allList();if(!L.length){toast('⚠ বর্তমান ফিল্টারে কোনো কমিটি নেই');return}
+ const b=e.currentTarget,SL=selList(),isSel=aSel.size>0,L=isSel?SL:allList();
+ if(!L.length){toast(isSel?'⚠ নির্বাচিত কমিটি পাওয়া যায়নি':'⚠ বর্তমান ফিল্টারে কোনো কমিটি নেই');return}
  const old=b.textContent;b.disabled=true;b.textContent='⏳ তৈরি হচ্ছে...';
- try{const blob=await makeDocx(L);await dl(blob,allName(L.length)+'.docx','');toast('📄 সব কমিটির Word ফাইল তৈরি হয়েছে ('+toBn(L.length)+'টি)')}
+ try{const blob=await makeDocx(L);await dl(blob,(isSel?safe('All Written Committee - নির্বাচিত ('+toBn(L.length)+'টি)'):allName(L.length))+'.docx','');toast('📄 '+(isSel?'নির্বাচিত কমিটির':'সব কমিটির')+' Word ফাইল তৈরি হয়েছে ('+toBn(L.length)+'টি)')}
  catch(err){console.error(err);alert('⚠ Word ফাইল তৈরি করা যায়নি: '+(err&&err.message||err))}
- finally{b.disabled=false;b.textContent=old}});
+ finally{b.disabled=false;b.textContent=old;syncDocx()}});
+syncDocx();
 g('wrAllPdf').addEventListener('click',async()=>{
  const L=allList();if(!L.length){toast('⚠ বর্তমান ফিল্টারে কোনো কমিটি নেই');return}
  const oc=cur,ow=W;
