@@ -5548,7 +5548,7 @@ const letterH=v=>{
   return '<div class="npPg" data-tm="'+TM+'" style="padding:'+px(TM)+' '+px(1296)+' '+px(TM)+' '+px(1584)+'">'+h+'</div>'};
     /* Word-এ যেখানে পাতা ভাঙবে (নিচের মার্জিনের রেখা) — লেখা তার নিচে নামলে লাল রেখা দেখায় */
     const markEnd=()=>{$$('npPv').querySelectorAll('.npPg').forEach(pg=>{const lim=1344-(+pg.dataset.tm)/15;let bot=0;[...pg.children].forEach(k=>{bot=Math.max(bot,k.offsetTop+k.offsetHeight)});
-      if(bot>lim+1){const m=document.createElement('div');m.className='npEnd';m.style.top=lim+'px';pg.appendChild(m)}})};
+      })};
     const renderPv=()=>{const idx=cands.map((c,i)=>i).filter(i=>i==act||sp(stOf(i).n));
       $$('npPv').innerHTML=idx.map(i=>letterH(getVal(stOf(i)))).join('');markEnd();if(fitMode)applyZoom()};
     ov.addEventListener('input',renderPv);ov.addEventListener('change',renderPv);
