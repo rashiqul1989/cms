@@ -551,11 +551,29 @@ nav.tabs button[data-t=dup]::before{content:"👥 "}nav.tabs button[data-t=arc]:
 }
 }
 .side .bkc .bkb kbd{margin-left:auto}
+
+/* ===== Themes ===== */
+.hd .thm{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:3px 6px}
+.hd .thm label{font-size:13px;font-weight:700;white-space:nowrap}
+.hd .thm select{background:#fff;color:#14261b;border:1px solid rgba(0,0,0,.2);border-radius:6px;padding:4px 6px;font:600 13px/1.2 inherit;font-family:inherit;max-width:190px;cursor:pointer}
+.hd .thm button{background:#fff;color:#8a8a8a;border:1px solid rgba(0,0,0,.2);border-radius:6px;width:30px;height:28px;padding:0;font-size:17px;line-height:1;cursor:pointer}
+.hd .thm button:hover{filter:brightness(.93)}
+.hd .thm button.on{color:#f2a900;background:#fff8dc;border-color:#f2b705}
+html[data-thm]{color-scheme:light}
+html[data-thm="ocean"]{--bg:#eaf2fa;--card:#fff;--tx:#10243a;--mut:#566f8a;--bd:#c9dbee;--pr:#1565c0;--prt:#fff;--dg:#d62b2b;--hl:#e1edfa;--thc:#0d3c75;--ac:#f39c12;--h1:#0d3c75;--h2:#1565c0;--h3:#1e88e5}
+html[data-thm="purple"]{--bg:#f3eefa;--card:#fff;--tx:#24123b;--mut:#6d5a86;--bd:#dccdf0;--pr:#7b1fa2;--prt:#fff;--dg:#d62b2b;--hl:#ece1f7;--thc:#4a148c;--ac:#ffb300;--h1:#4a148c;--h2:#6a1b9a;--h3:#8e24aa}
+html[data-thm="sunset"]{--bg:#fdf3e7;--card:#fff;--tx:#3a2108;--mut:#8a6a48;--bd:#f0d9bd;--pr:#e65100;--prt:#fff;--dg:#c62828;--hl:#fde7d0;--thc:#8a3200;--ac:#b71c1c;--h1:#bf360c;--h2:#e65100;--h3:#fb8c00}
+html[data-thm="teal"]{--bg:#e8f5f5;--card:#fff;--tx:#0d2b2b;--mut:#4f7373;--bd:#c3dede;--pr:#00796b;--prt:#fff;--dg:#d62b2b;--hl:#dcf0ee;--thc:#00443d;--ac:#ff7043;--h1:#004d40;--h2:#00796b;--h3:#26a69a}
+html[data-thm="midnight"]{color-scheme:dark;--bg:#0f1420;--card:#182032;--tx:#e8ecf5;--mut:#9aa6bf;--bd:#2c3750;--pr:#4f8cff;--prt:#06122b;--dg:#ff7b6b;--hl:#1e2a44;--thc:#bcd3ff;--ac:#4f8cff;--h1:#0b1020;--h2:#16213a;--h3:#223052}
+html[data-thm] .hd{background:linear-gradient(90deg,var(--h1),var(--h2) 55%,var(--h3))}
+html[data-thm] .hd .up button.p,html[data-thm] .hd .st .uxB,html[data-thm] .hd .st .uxB.uxOn::after,html[data-thm] .hd .st .uxR{color:var(--h1)}
+html[data-thm] .credit{background:linear-gradient(160deg,var(--h1),var(--h3))}
 </style>
+<script>try{var __t=localStorage.getItem("duet_theme_default_v1");if(__t&&__t!=="green")document.documentElement.setAttribute("data-thm",__t)}catch(e){}</script>
 </head><body><div class="app">
 <header class="hd noprint">
 <div class="brand"><img id="hdLogo" alt="CMS"><div><h1>Candidate Management System (CMS)</h1><div class="sub">ঢাকা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়, গাজীপুর</div><div class="sub" id="lastUpd" style="display:inline-block;width:fit-content;font-size:12.5px;font-weight:600;line-height:1.3;color:#0b4a2a;background:#fff4c2;border:1.5px solid #f2b705;border-radius:6px;padding:2px 9px;margin-top:4px;opacity:1"></div></div></div>
-<div class="up"><button class="p" id="upBtn" title="ফাইল ও ফোল্ডার একসাথে বা আলাদা — যেকোনোভাবে যোগ করে আপলোড করুন">📂 ফাইল আপলোড (HTML)</button><input type="file" id="file" multiple accept=".html,.htm,.txt,.pdf,.xlsx,.xls,.csv" hidden><input type="file" id="upDir" webkitdirectory multiple hidden><label>ছবির ফোল্ডার: <input type="file" id="dir" webkitdirectory multiple></label></div>
+<div class="up"><button class="p" id="upBtn" title="ফাইল ও ফোল্ডার একসাথে বা আলাদা — যেকোনোভাবে যোগ করে আপলোড করুন">📂 ফাইল আপলোড (HTML)</button><input type="file" id="file" multiple accept=".html,.htm,.txt,.pdf,.xlsx,.xls,.csv" hidden><input type="file" id="upDir" webkitdirectory multiple hidden><div class="thm"><label for="thmSel">🎨 Themes:</label><select id="thmSel" aria-label="Themes"></select><button type="button" id="thmDef" aria-label="ডিফল্ট থিম"></button></div></div>
 <div class="st"><span class="mut" id="jobId" style="font-weight:600;display:none"></span><span class="mut" id="stat" style="display:none"></span><div class="uxBtns"><span class="uxUp"><button type="button" id="kpDirBtn" class="uxB" title="ভাইস-চ্যান্সেলর, ডীন, বিভাগীয় প্রধান, প্রভোস্ট, পরিচালক ও অফিস প্রধানের নামের তালিকা (DOCX) আপলোড/সম্পাদনা — কার্যবিবরণীর সিলেকশন কমিটিতে বসবে">👥 Responsibility List<small>DOCX</small></button><button type="button" id="kpDirView" class="uxR" hidden title="সংরক্ষিত Responsibility List দেখুন" aria-label="Responsibility List দেখুন">👁</button></span><span class="uxUp"><button type="button" id="uxScBtn" class="uxB" title="নির্বাচনী কমিটির তালিকা (DOCX / PDF) আপলোড করুন — শুধু নতুন নাম যুক্ত হবে, বাকি সব অপরিবর্তিত থাকবে">📋 নির্বাচনী কমিটি আপডেট<small>DOCX / PDF</small></button><button type="button" id="uxScView" class="uxR" title="নির্বাচনী কমিটির বর্তমান তালিকা দেখুন" aria-label="নির্বাচনী কমিটির তালিকা দেখুন">👁</button><button type="button" id="uxScRst" class="uxR" hidden title="মূল (ডিফল্ট) তালিকায় ফিরুন" aria-label="কমিটি ডিফল্টে ফিরুন">↺</button><input type="file" id="uxScFile" accept=".docx,.pdf" hidden></span></div><span class="uxUp"><button type="button" id="hdAdBtn" title="নিয়োগ বিজ্ঞপ্তি (PDF / DOCX) আপলোড করলে স্মারক নং ও তারিখ মেলা সব রেকর্ডে পদ, বিভাগ, গ্রেড, বেতন ও যোগ্যতা বসবে" style="background:#fff;color:#005f30;border:1px solid #fff;font-weight:700;border-radius:7px;padding:4px 12px;cursor:pointer">📢 নিয়োগ বিজ্ঞপ্তি আপলোড (PDF / DOCX)</button><button type="button" id="hdAdView" class="uxR" title="নিয়োগ বিজ্ঞপ্তি দেখুন" aria-label="নিয়োগ বিজ্ঞপ্তি দেখুন">👁</button></span></div>
 </header><script>/* সর্বশেষ আপডেট: এই ফাইলটি সর্বশেষ যখন সেভ/পরিবর্তন হয়েছে (DD-MM-YYYY, Time : hh:mm AM/PM) */
 (function(){try{var el=document.getElementById('lastUpd');if(!el)return;var d=new Date(document.lastModified);if(isNaN(d.getTime()))return;
@@ -8767,5 +8785,20 @@ window.resetAsk=function(head,warn){
     tx.focus();
   });
 };
+
+/* ===== Themes: ৫টি থিম + ডিফল্ট সেট ===== */
+(function(){
+  const TH=[['green','🌿 এমারেল্ড গ্রিন (মূল)'],['ocean','🌊 ওশান ব্লু'],['purple','👑 রয়্যাল পার্পল'],['sunset','🌅 সানসেট অরেঞ্জ'],['teal','🦚 পিকক টিল'],['midnight','🌙 মিডনাইট ডার্ক']];
+  /* ৫টি নতুন থিম + মূল সবুজ */
+  const KEY='duet_theme_default_v1',sel=document.getElementById('thmSel'),btn=document.getElementById('thmDef');
+  if(!sel||!btn)return;
+  const getDef=()=>{try{return localStorage.getItem(KEY)||'green'}catch(e){return'green'}};
+  const apply=k=>{const r=document.documentElement;if(k==='green')r.removeAttribute('data-thm');else r.setAttribute('data-thm',k)};
+  const paint=()=>{const d=getDef();[...sel.options].forEach((o,i)=>{o.textContent=TH[i][1]+(TH[i][0]===d?'  ★ ডিফল্ট':'')});const on=sel.value===d;btn.className=on?'on':'';btn.textContent=on?'★':'☆';btn.title=on?'এটি বর্তমান ডিফল্ট থিম':'এই থিমকে ডিফল্ট করুন'};
+  TH.forEach(t=>{const o=document.createElement('option');o.value=t[0];sel.appendChild(o)});
+  sel.value=getDef();apply(sel.value);paint();
+  sel.onchange=()=>{apply(sel.value);paint()};
+  btn.onclick=()=>{try{localStorage.setItem(KEY,sel.value)}catch(e){}paint();try{toast('★ ডিফল্ট থিম: '+TH.find(t=>t[0]===sel.value)[1])}catch(e){}};
+})();
 </script>
 </body></html>
