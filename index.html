@@ -5445,7 +5445,7 @@ window.npEmpOpen=async function(info){
         DEPT:(sp($$('npD').value)||DOT)+' এর ',POST:'“'+(sp($$('npPo').value)||DOT)+'”',
         SCALE:sp($$('npS').value)||DOT,GRADE:' (গ্রেড-'+(sp($$('npG').value)||'……')+')',PROB:V.prob||'০২ (দুই)',KIND:KIND,CURPOST:gv('npCp')||DOT,SDATE:gv('npSd')||DOT,EDATE:gv('npEd')||DOT,DEPTS:gv('npDs')||sp($$('npD').value)||DOT,DEPTG:npDeptForms(sp($$('npD').value)||DOT).deptG,DEPTL:npDeptForms(sp($$('npD').value)||DOT).deptL,UNITG:npDeptForms(sp($$('npD').value)).unitG,
         OFFHEAD:(V.off||DOT).replace(/[।.\s]+$/,'')+'।',
-        PRESENT:(sp(st.p)||DOT).replace(/[।\s]+$/,''),PERM:(sp(st.q)||DOT).replace(/[।\s]+$/,''),REGN:npSigUn(npSigGet().rn)||dirNames().reg,AREGN:npSigUn(npSigGet().an)||dirNames().areg,RDES:sp(npSigGet().rd||''),RPH:sp(npSigGet().rp||''),ADES:sp(npSigGet().ad||''),OV:(!KIND&&st.ov)?{h:sp(st.ov.h)||DOT,p:(sp(st.ov.p)||DOT).replace(/[।\s]+$/,''),q:(sp(st.ov.q)||DOT).replace(/[।\s]+$/,'')}:null,PFX:NPX.p,NOSEMI:(!V.memo||V.memo.replace(/\s/g,'')==NPX.d),CC:cc.map(x=>({k:x.k,t:x.t})),TERMS:tm.slice()}};
+        PRESENT:(sp(st.p)||DOT).replace(/[।\s]+$/,''),PERM:(sp(st.q)||DOT).replace(/[।\s]+$/,''),REGN:npSigUn(npSigGet().rn)||dirNames().reg,AREGN:npSigUn(npSigGet().an)||dirNames().areg,RDES:sp(npSigGet().rd||''),RPH:sp(npSigGet().rp||''),ADES:sp(npSigGet().ad||''),OV:(!KIND&&st.ov)?{h:sp(st.ov.h)||DOT,p:(sp(st.ov.p)||DOT).replace(/[।\s]+$/,''),q:(sp(st.ov.q)||DOT).replace(/[।\s]+$/,'')}:null,PFX:NPX.p,NOSEMI:(!V.memo||!/[০-৯0-9]\s*$/.test(V.memo)),CC:cc.map(x=>({k:x.k,t:x.t})),TERMS:tm.slice()}};
     /* ---- লাইভ প্রিভিউ (Word টেমপ্লেটের লেখা অনুযায়ী) ---- */
     let zoom=1,fitMode=true;
     const applyZoom=()=>{const p=$$('npPv'),sc=$$('npPvSc');
@@ -5597,7 +5597,7 @@ const letterH=v=>{
     const idx=cands.map((c,i)=>i).filter(i=>sp(cands[i].n));
     if(!idx.length){toast('⚠ আগে প্রার্থী বাছুন বা নাম লিখুন');$$('npC').focus();return}
     const V=getV(cands[idx[idx.length-1]]);
-    if(KIND)lastSet(Object.assign(lastGet(),{[MK]:V.memo,synd:V.synd}));else lastSet({[MK]:V.memo,synd:V.synd,prob:V.prob,off:offT(),tm:tm.slice(),cc:cc.map(x=>[x.k,x.k=='c'?'':x.t])});
+    if(KIND)lastSet(Object.assign(lastGet(),{[MK]:V.memo,synd:V.synd}));else lastSet(Object.assign(lastGet(),{[MK]:V.memo,synd:V.synd,prob:V.prob,off:offT(),tm:tm.slice(),cc:cc.map(x=>[x.k,x.k=='c'?'':x.t])}));
     const b=$$('npDx'),old=b.textContent;b.disabled=true;b.textContent='⏳ তৈরি হচ্ছে...';
     try{
       const vals=idx.map(i=>getVal(cands[i])),val=vals[0],nm=sp(cands[idx[0]].n);
@@ -5616,6 +5616,17 @@ const letterH=v=>{
     return window.npdPut(info.name,'np',ls.length?{letters:ls,common:{dt:$$('npDt').value,synd:$$('npY').value,prob:$$('npPr').value},ts:Date.now()}:null)};
   let npdT=0;const npdAuto=()=>{if(UU||info.upg)return;clearTimeout(npdT);npdT=setTimeout(npdSave,250)};
   if(!UU&&!info.upg){['input','change','click','keyup'].forEach(ev=>ov.addEventListener(ev,npdAuto));window.npdFlush=npdSave}
+  /* স্মারকের (অংশ-নং) বদলালে বাকি ক্যাটাগরিতে একই পরিমাণ পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষণ */
+  {const PT=/(অংশ\s*[-–]\s*)([০-৯0-9]+)/,mkOf=c=>c=='e'?'memo':'memo_'+c,PDF={e:'(অংশ-১০)/',o:'(অংশ-০৬)/',t:'(অংশ-১৫)/'},CN={e:'কর্মচারী',o:'কর্মকর্তা',t:'শিক্ষক'};
+   const pn=v=>{const m=PT.exec(v||'');return m?parseInt(bn(m[2]),10):null};
+   const shift=(v,d)=>String(v==null?'':v).replace(PT,(w,p,x)=>{const n=parseInt(bn(x),10)+d;if(n<0)return w;let t=bnD(n);while(bn(t).length<x.length)t='০'+t;return p+t});
+   const mi=$$('npM');let before=null;
+   mi.addEventListener('focus',()=>{before=pn(mi.value)});
+   mi.addEventListener('change',async()=>{const a=pn(mi.value),b=before;before=a;if(a==null||b==null||a==b)return;const d=a-b,rep=[];
+     try{const Lx=lastGet();['e','o','t'].filter(c=>c!=NPC).forEach(c=>{const k=mkOf(c),old=Lx[k]||PDF[c],nv=shift(old,d);if(nv!=old){Lx[k]=nv;rep.push(CN[c]+' '+bnD(pn(old))+'→'+bnD(pn(nv)))}});lastSet(Lx)}catch(x){console.error(x)}
+     let nd=0;
+     try{const all=await window.recCatAll();for(const r of all){if(r.name==info.name)continue;const v=await window.npdGet(r.name,'np');if(!v||!Array.isArray(v.letters))continue;let ch=0;v.letters.forEach(l=>{if(l&&l.m&&PT.test(l.m)){const n=shift(l.m,d);if(n!=l.m){l.m=n;ch=1}}});if(ch&&await window.npdPut(r.name,'np',v))nd++}}catch(x){console.error(x)}
+     toast('🔁 অংশ নম্বর '+bnD(b)+'→'+bnD(a)+' — বাকি ক্যাটাগরিতে স্বয়ংক্রিয় সংরক্ষিত'+(rep.length?': '+rep.join(', '):'')+(nd?' · '+bnD(nd)+' টি খসড়া হালনাগাদ':''),5200)})}
   /* আপগ্রেডেশন: নাম ঘরে Teacher List থেকে সংশ্লিষ্ট বিভাগ/ইনস্টিটিউট/সেন্টারের শিক্ষকদের নাম সাজেস্ট */
   if(info.upg){(()=>{
     const norm=t=>String(t||'').replace(/\([^)]*\)/g,'').replace(/[\s\u200c\u200d]+/g,'').toLowerCase();
