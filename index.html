@@ -4337,13 +4337,14 @@ async function render(id){
   box.innerHTML=h+'</div>';npFinMark();try{npBkBind(box,id)}catch(x){console.error(x)}try{window.catSrInit(box,'.npLi','.npT','button.npBtn')}catch(x){}
   box.querySelectorAll('.npBtn[data-np]').forEach(b=>b.onclick=()=>window.npOpen(b.getAttribute('data-np')));
   /* ক্যাটাগরি অনুযায়ী সব নিয়োগপত্র (চূড়ান্ত) রিসেট */
-  box.querySelectorAll('.npCatRst').forEach(b=>b.onclick=()=>{
+  box.querySelectorAll('.npCatRst').forEach(b=>b.onclick=async()=>{
     const k=b.getAttribute('data-rk'),ct=CATS.find(x=>x.k==k)||{},names=new Set((g[k]||[]).map(x=>x.name)),bd=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
     let m={};try{m=JSON.parse(localStorage.getItem('duet_final_np_v1')||'{}')||{}}catch(x){}
     const keys=Object.keys(m).filter(key=>{const f=m[key]||{};return f.cat==k||(names.has(f.rec)&&!f.upg)||(k=='t'&&f.upg)});
     if(!keys.length){toast('এই ক্যাটাগরিতে রিসেট করার মতো নিয়োগপত্র নেই');return}
-    const ans=prompt('⚠ “'+(ct.t||'')+'” ক্যাটাগরির সব নিয়োগপত্র ('+bd(keys.length)+'টি পদের চূড়ান্ত নিয়োগপত্র) রিসেট করবেন?\n\nচূড়ান্ত করা সব তথ্য মুছে যাবে, নিয়োগপত্র বাটনের নীল রংও উঠে যাবে এবং নোটশীটে এই তথ্য আর আসবে না।\n\nএই কাজ ফেরানো যাবে না।\n\nনিশ্চিত হলে নিচের ঘরে RESET (বা রিসেট) লিখে OK দিন:');
-    if(ans===null)return;if(!['reset','রিসেট'].includes(ans.trim().toLowerCase())){toast('⚠ সঠিক শব্দ লেখা হয়নি — রিসেট করা হয়নি');return}
+    const rs=await window.resetAsk('“'+(ct.t||'')+'” ক্যাটাগরির সব নিয়োগপত্র ('+bd(keys.length)+'টি পদের চূড়ান্ত নিয়োগপত্র) রিসেট করা হবে।','চূড়ান্ত করা সব তথ্য মুছে যাবে, নিয়োগপত্র বাটনের নীল রংও উঠে যাবে এবং নোটশীটে এই তথ্য আর আসবে না। এই কাজ ফেরানো যাবে না।');
+    if(rs===null){toast('রিসেট বাতিল করা হয়েছে');return}
+    try{const lg=JSON.parse(localStorage.getItem('duet_reset_log_v1')||'[]');lg.push({t:Date.now(),cat:ct.t||k,count:keys.length,reason:'Reset'});localStorage.setItem('duet_reset_log_v1',JSON.stringify(lg.slice(-100)))}catch(x){}
     keys.forEach(key=>delete m[key]);
     try{localStorage.setItem('duet_final_np_v1',JSON.stringify(m))}catch(x){toast('⚠ রিসেট করা যায়নি');return}
     npFinMark();toast('↺ '+(ct.t||'')+' — '+bd(keys.length)+'টি নিয়োগপত্র রিসেট হয়েছে')});
@@ -5547,7 +5548,7 @@ const letterH=v=>{
   return '<div class="npPg" data-tm="'+TM+'" style="padding:'+px(TM)+' '+px(1296)+' '+px(TM)+' '+px(1584)+'">'+h+'</div>'};
     /* Word-এ যেখানে পাতা ভাঙবে (নিচের মার্জিনের রেখা) — লেখা তার নিচে নামলে লাল রেখা দেখায় */
     const markEnd=()=>{$$('npPv').querySelectorAll('.npPg').forEach(pg=>{const lim=1344-(+pg.dataset.tm)/15;let bot=0;[...pg.children].forEach(k=>{bot=Math.max(bot,k.offsetTop+k.offsetHeight)});
-      if(bot>lim+1){const m=document.createElement('div');m.className='npEnd';m.style.top=lim+'px';m.innerHTML='<span>⚠ এই রেখার নিচের অংশ Word-এ ২য় পাতায় যাবে</span>';pg.appendChild(m)}})};
+      if(bot>lim+1){const m=document.createElement('div');m.className='npEnd';m.style.top=lim+'px';pg.appendChild(m)}})};
     const renderPv=()=>{const idx=cands.map((c,i)=>i).filter(i=>i==act||sp(stOf(i).n));
       $$('npPv').innerHTML=idx.map(i=>letterH(getVal(stOf(i)))).join('');markEnd();if(fitMode)applyZoom()};
     ov.addEventListener('input',renderPv);ov.addEventListener('change',renderPv);
@@ -8727,5 +8728,44 @@ try{css()}catch(_){}
 const tb=q('.tabs button[data-t=sc]');if(tb)tb.addEventListener('click',()=>setTimeout(open,0));
 })();
 
+</script>
+<script>
+/* ===== রিসেট নিশ্চিতকরণ ডায়ালগ: ধাপ ১ = কারণ/মন্তব্য লিখুন, ধাপ ২ = চূড়ান্ত অনুমতি ===== */
+window.resetAsk=function(head,warn){
+  return new Promise(res=>{
+    const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML='<div role="dialog" aria-modal="true" style="background:#fff;color:#222;max-width:480px;width:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.4);overflow:hidden;font-family:inherit">'
+      +'<div style="background:#c62828;color:#fff;padding:12px 16px;font-weight:700;font-size:16px">⚠ রিসেট নিশ্চিতকরণ</div>'
+      +'<div style="padding:16px">'
+      +'<div style="font-weight:700;margin-bottom:6px">'+esc(head)+'</div>'
+      +'<div style="font-size:13px;color:#b71c1c;margin-bottom:12px">'+esc(warn)+'</div>'
+      +'<div id="rsS1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">রিসেট করতে <b style="color:#c62828">Reset</b> লিখুন <span style="color:#c62828">*</span></label>'
+      +'<input id="rsTx" type="text" autocomplete="off" spellcheck="false" placeholder="Reset" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #999;border-radius:6px;font:inherit">'
+      +'<div id="rsEr" style="color:#c62828;font-size:12px;min-height:16px;margin-top:2px"></div></div>'
+      +'<div id="rsS2" style="display:none">'
+      +'<div style="font-weight:700;color:#c62828">চূড়ান্ত অনুমতি: সত্যিই রিসেট করতে চান?</div></div>'
+      +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">'
+      +'<button type="button" id="rsNo" style="padding:8px 16px;border:1px solid #999;background:#eee;border-radius:6px;cursor:pointer">বাতিল</button>'
+      +'<button type="button" id="rsBack" style="display:none;padding:8px 16px;border:1px solid #999;background:#eee;border-radius:6px;cursor:pointer">← পেছনে</button>'
+      +'<button type="button" id="rsOk" style="padding:8px 16px;border:0;background:#c62828;color:#fff;border-radius:6px;cursor:pointer;font-weight:700">পরবর্তী →</button>'
+      +'</div></div></div>';
+    document.body.appendChild(ov);
+    const q=id=>ov.querySelector(id),tx=q('#rsTx');let step=1;
+    const done=v=>{document.removeEventListener('keydown',kd,true);ov.remove();res(v)};
+    const go=n=>{step=n;q('#rsS1').style.display=n==1?'':'none';q('#rsS2').style.display=n==2?'':'none';q('#rsBack').style.display=n==2?'':'none';q('#rsOk').textContent=n==1?'পরবর্তী →':'হ্যাঁ, রিসেট করুন';if(n==1)tx.focus()};
+    const next=()=>{
+      if(step==1){const v=tx.value.trim();if(v.toLowerCase()!=='reset'){q('#rsEr').textContent=v?'ভুল লেখা হয়েছে — ঠিক Reset লিখুন।':'রিসেট করতে Reset লিখতে হবে।';tx.focus();return}q('#rsEr').textContent='';go(2)}
+      else done(tx.value.trim())
+    };
+    const kd=e=>{if(e.key=='Escape'){e.stopPropagation();done(null)}};
+    document.addEventListener('keydown',kd,true);
+    q('#rsOk').onclick=next;q('#rsNo').onclick=()=>done(null);q('#rsBack').onclick=()=>go(1);
+    ov.addEventListener('mousedown',e=>{if(e.target===ov)done(null)});
+    tx.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();next()}});
+    tx.focus();
+  });
+};
 </script>
 </body></html>
