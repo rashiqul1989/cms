@@ -8338,7 +8338,62 @@ const BRK='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRul
 const tbl=(grid,rows,o)=>{o=o||{};return'<w:tbl><w:tblPr><w:tblW w:w="'+(o.w||grid.reduce((a,b)=>a+b,0))+'" w:type="dxa"/>'+(o.ind?'<w:tblInd w:w="'+o.ind+'" w:type="dxa"/>':'')+(o.bd?'<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="000000"/>').join('')+'</w:tblBorders>':'')+'<w:tblLayout w:type="fixed"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>'+grid.map(g=>'<w:gridCol w:w="'+g+'"/>').join('')+'</w:tblGrid>'+rows+'</w:tbl>'};
 const memoTbl=m=>tbl([6048,3690],'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+Tc(6048,Pn(Rn('স্মারক নং-'+m.memo)))+Tc(3690,Pn(Rn(dateTx(m)),{jc:'right'}))+'</w:tr>');
 const sigTbl=(grid,lines)=>tbl(grid,'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+grid.slice(0,-1).map(g=>Tc(g,Pn('',{}))).join('')+Tc(grid[grid.length-1],lines.map(t=>Pn(Rn(t),{jc:'center'})).join('')||Pn(''))+'</w:tr>');
+/* ---------- নোট (শিক্ষক / কর্মকর্তা / কর্মচারী) ---------- */
+let RNT=false;
+const curOrd=()=>orders().find(z=>z.id==RSEL);
+const catOf=o=>(CATS.find(c=>c.t==o.m.who)||CATS[2]).k;
+const NSEL=new Set();
+let NTAR=false; /* false = ডেপুটি রেজিস্ট্রার (ডিফল্ট), true = অতিরিক্ত রেজিস্ট্রার */
+const ntSigs=m=>m.ar?['অতিরিক্ত রেজিস্ট্রার','','']:NT_SIG;
+/* টিক দেওয়া অফিস আদেশ (রেকর্ডের ক্রমে) */
+const nPicked=()=>{const w=o=>CATS.findIndex(c=>c.k==catOf(o));return orders().filter(o=>NSEL.has(o.id)).sort((a,b)=>w(a)-w(b))};
+const nList=()=>{const o=curOrd();return o&&!NSEL.has(o.id)?[o]:nPicked()};
+/* একাধিক অফিস আদেশ একীভূত করে একটি নোট */
+const noteM=L=>{const c=ntCfg(catOf(L[0])),ads=[],seen=new Set();L.forEach(o=>(o.m.ads||[]).forEach(z=>{const k=z.m+'|'+z.d;if(!seen.has(k)){seen.add(k);ads.push(z)}}));
+  return Object.assign({},L[0].m,{note:true,ar:NTAR,pg:bnD(sp(c.pg)),pn:bnD(sp(c.pn)),ads,who:jn([...new Set(L.map(o=>o.m.who))]),rows:L.flatMap(o=>o.m.rows||[]).map((r,i)=>Object.assign({},r,{no:z2(i+1)}))})};
+const viewM=o=>RNT?noteM(nList()):o.m;
+const nBtnT=()=>'📝 Note Download'+(nPicked().length?' ('+bnD(nPicked().length)+')':'');
+const ntCfg=k=>{const a=S.cfg.note||(S.cfg.note={});return a[k]||(a[k]={pg:'02',pn:'04'})};
+const ntNext=n=>{const v=parseInt(bn(n),10);return v?z2(v+1):''};
+const NT_SIG=['ডেপুটি রেজিস্ট্রার','রেজিস্ট্রার','ভাইস-চ্যান্সেলর'];
+const ntP1=m=>'অত্র বিশ্ববিদ্যালয়ের নিয়োগ বিজ্ঞপ্তির '+adTx(m)+' অনুযায়ী দাখিলকৃত বিভিন্ন বিভাগ/দপ্তরে '+m.who+' নিয়োগের আবেদনপত্রসমূহ যাচাই-বাছাইয়ের জন্য নিম্নরূপ স্ক্রুটিনি কমিটি গঠনের নির্দেশনা প্রদান করা হইয়াছে :-';
+const ntP2=m=>ntNext(m.pn)+'। বর্ণিতাবস্থায়, উল্লিখিত বিষয়ে কমিটি গঠন সংক্রান্ত একটি অফিস আদেশ প্রস্তুত করা হয়েছে। সদয় অনুমোদনের জন্য পেশ করা হইল। সদয় অনুমোদিত হইলে অফিস আদেশটি স্বাক্ষরের পর জারী করা যাইতে পারে।';
+const ntName=t=>sp(t)||'.......................................';
+const ntCell=r=>[r.post,r.dept,r.scale].filter(sp).concat(r.cnt&&r.total?['আবেদনকারী : '+bnD(r.total)+' জন']:[]);
+function ntXml(m){
+  /* সংযুক্ত নমুনা (নোট_কর্মচারী.docx) অনুযায়ী হুবহু গঠন; সব লেখা কালো */
+  const G=[569,3067,5571];
+  const SZ=z=>'<w:sz w:val="'+z+'"/><w:szCs w:val="'+z+'"/>';
+  const LN='<w:spacing w:line="235" w:lineRule="auto"/>';
+  const E='<w:p><w:pPr><w:rPr>'+SZ(20)+'</w:rPr></w:pPr></w:p>';
+  const P=(runs,o)=>{o=o||{};return'<w:p><w:pPr>'+(o.tab?'<w:tabs><w:tab w:val="left" w:pos="'+o.tab+'"/></w:tabs>':'')+LN+(o.first?'<w:ind w:firstLine="720"/>':'')+(o.jc?'<w:jc w:val="'+o.jc+'"/>':'')+'<w:rPr>'+SZ(o.mz||20)+'</w:rPr></w:pPr>'+(runs||'')+'</w:p>'};
+  const cell=(w,inner)=>Tc(w,inner,'center');
+  const hc=(w,l)=>cell(w,l.map(t=>P(Rn(t,{b:1}),{jc:'center'})).join(''));
+  let rows='<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>'+hc(G[0],['ক্র. নং'])+hc(G[1],colHd(m))+hc(G[2],['কমিটির সভাপতি ও সদস্য'])+'</w:tr>';
+  m.rows.forEach(r=>{
+    const c3=r.m.map((k,i)=>P(Rn(bnD(i+1)+'। '+ntName(k.t)+' ',{z:18})+TABR(18)+Rn(k.r,{z:18}),{tab:4601,mz:18})).join('')||P('');
+    rows+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+cell(G[0],P(Rn(r.no+'.'),{jc:'center'}))+cell(G[1],ntCell(r).map(t=>P(Rn(t))).join('')||P(''))+cell(G[2],c3)+'</w:tr>'});
+  const under=n=>'<w:r><w:rPr><w:rFonts w:ascii="Cambria" w:eastAsia="Kalpurush" w:hAnsi="Cambria" w:cs="Kalpurush"/>'+SZ(22)+'</w:rPr><w:t>'+'_'.repeat(n)+'</w:t></w:r>';
+  const sig=ntSigs(m).map((t,i)=>Tc(3069,!t?P('',{jc:'center'}):P('',{jc:'center'})+P(under(i==1?22:24),{jc:'center',mz:22})+P(Rn(t,{z:22}),{jc:'center'}))).join('');
+  return P(Rn('- '+m.pg+' -',{z:22}),{jc:'center'})+E+
+    P(Rn(m.pn+'। '+ntP1(m),{z:22}),{jc:'both',first:1})+E+
+    tbl(G,rows,{bd:1})+E+
+    P(Rn(ntP2(m),{z:22}),{jc:'both',first:1})+E+E+E+E+
+    tbl([3069,3069,3069],'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+sig+'</w:tr>')+P('',{mz:2})}
+function ntHtml(m){
+  const ff="font-family:KalpurushEmb,Kalpurush,'Noto Sans Bengali','Nirmala UI',sans-serif;";
+  const bd='border:1px solid #000;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;padding:0 7px;background:#fff;color:#000;line-height:1.45;';
+  const td=bd+'font-size:13.3px;text-align:left;',th=bd+'font-size:13.3px;font-weight:700;text-align:center;';
+  const gap='<div style="height:19px"></div>';
+  const rows=m.rows.map(r=>'<tr><td style="'+td+'text-align:center">'+r.no+'.</td><td style="'+td+'">'+ntCell(r).map(t=>'<div>'+e(t)+'</div>').join('')+'</td><td style="'+bd+'font-size:12px;text-align:left">'+r.m.map((k,i)=>'<div style="display:flex"><span style="flex:0 0 307px;max-width:86%">'+bnD(i+1)+'। '+e(ntName(k.t))+'</span><span>'+e(k.r)+'</span></div>').join('')+'</td></tr>').join('');
+  const p=t=>'<p style="margin:0;text-align:justify;text-indent:48px;font-size:14.7px">'+e(t)+'</p>';
+  return '<div style="'+ff+'background:#fff;color:#000;width:816px;max-width:100%;min-height:1344px;box-sizing:border-box;padding:77px 68px 40px 134px;margin:0 auto 18px;box-shadow:0 3px 14px rgba(0,0,0,.35);line-height:1.45;font-size:13.3px">'+
+    '<div style="text-align:center;font-size:14.7px">- '+e(m.pg)+' -</div>'+gap+p(m.pn+'। '+ntP1(m))+gap+
+    '<table style="width:614px;margin-left:-7px;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:38px"><col style="width:204px"><col style="width:372px"></colgroup><thead><tr><th style="'+th+'">ক্র. নং</th><th style="'+th+'">'+colHd(m).map(e).join('<br>')+'</th><th style="'+th+'">কমিটির সভাপতি ও সদস্য</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    gap+p(ntP2(m))+gap+gap+gap+gap+
+    '<div style="display:flex;text-align:center;font-size:14.7px;break-inside:avoid">'+ntSigs(m).map((t,i)=>'<div style="flex:1'+(t?'':';visibility:hidden')+'">'+gap+'<div style="font-family:Cambria,serif">'+'_'.repeat(i==1?22:24)+'</div><div>'+t+'</div></div>').join('')+'</div></div>'}
 function orderXml(m){
+  if(m.note)return ntXml(m);
   const H=[[569,'ক্র. নং'],[2680,'পদের নাম ও দপ্তর'],[6435,'কমিটির সভাপতি ও সদস্য']];
   const hc=(w,lines)=>Tc(w,lines.map(t=>Pn(Rn(t,{b:1}),{jc:'center'})).join(''),'center');
   let rows='<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>'+hc(569,['ক্র. নং'])+hc(2680,colHd(m))+hc(6435,['কমিটির সভাপতি ও সদস্য'])+'</w:tr>';
@@ -8371,7 +8426,7 @@ async function pkg(cats){
   const CT='application/vnd.openxmlformats-officedocument.wordprocessingml.';
   files.push({n:'[Content_Types].xml',d:enc(H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+(font?'<Default Extension="odttf" ContentType="application/vnd.openxmlformats-officedocument.obfuscatedFont"/>':'')+'<Override PartName="/word/document.xml" ContentType="'+CT+'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="'+CT+'styles+xml"/><Override PartName="/word/numbering.xml" ContentType="'+CT+'numbering+xml"/><Override PartName="/word/settings.xml" ContentType="'+CT+'settings+xml"/><Override PartName="/word/fontTable.xml" ContentType="'+CT+'fontTable+xml"/><Override PartName="/word/header1.xml" ContentType="'+CT+'header+xml"/></Types>')});
   files.push({n:'_rels/.rels',d:enc(H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+REL+'officeDocument" Target="word/document.xml"/></Relationships>')});
-  files.push({n:'word/document.xml',d:enc(doc)});
+  files.push({n:'word/document.xml',d:enc(cats[0]&&cats[0].note?doc.replace(/<w:sectPr>[\s\S]*<\/w:sectPr>/,'<w:sectPr><w:pgSz w:w="12240" w:h="20160" w:code="5"/><w:pgMar w:top="1152" w:right="1152" w:bottom="576" w:left="2016" w:header="0" w:footer="288" w:gutter="0"/></w:sectPr>'):doc)});
   files.push({n:'word/_rels/document.xml.rels',d:enc(H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="'+REL+'numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="'+REL+'styles" Target="styles.xml"/><Relationship Id="rId4" Type="'+REL+'settings" Target="settings.xml"/><Relationship Id="rId8" Type="'+REL+'header" Target="header1.xml"/><Relationship Id="rId10" Type="'+REL+'fontTable" Target="fontTable.xml"/></Relationships>')});
   files.push({n:'word/styles.xml',d:enc(SCT.styles)});
   files.push({n:'word/numbering.xml',d:enc(SCT.numbering)});
@@ -8389,6 +8444,7 @@ window.__scTest={model,orderXml,pkg,setList:l=>{LIST=l},cfg:()=>S.cfg};
 
 /* ---------- প্রিভিউ (HTML) ---------- */
 function pvHtml(m){
+  if(m.note)return ntHtml(m);
   const ff="font-family:KalpurushEmb,Kalpurush,'Noto Sans Bengali','Nirmala UI',sans-serif;";
   const bd='border:1px solid #000;white-space:normal;overflow-wrap:anywhere;word-break:normal;';
   const logo='<img src="data:image/jpeg;base64,'+SCT.img+'" alt="" style="position:absolute;left:6px;top:-8px;width:56px;height:54px;object-fit:contain">';
@@ -8470,8 +8526,8 @@ const delOk=o=>{const msg='⚠ আপনি “'+o.m.who+'” ধরনের �
 const DSH=d=>{try{return(window.__deptShort?window.__deptShort(d):d)||d}catch(_){return d}};
 function recHtml(){
   const WO={'শিক্ষক':0,'কর্মকর্তা':1,'কর্মচারী':2},L0=orders().map((o,i)=>[o,i]).sort((x,y)=>((WO[x[0].m.who]!=null?WO[x[0].m.who]:9)-(WO[y[0].m.who]!=null?WO[y[0].m.who]:9))||x[1]-y[1]).map(x=>x[0]),L=RTY?L0.filter(o=>o.m.who==RTY):L0;if(!RSEL||!L.some(o=>o.id==RSEL))RSEL=L[0]?L[0].id:null;
-  const rows=L.length?L.map((o,i)=>'<tr data-id="'+e(o.id)+'"'+(o.id==RSEL?' class="sel"':'')+'><td>'+bnD(i+1)+'</td><td>'+e(o.m.who)+'</td><td>'+((o.m.ads||[]).length?o.m.ads.map(z=>'<div>স্মারক নং-'+e(z.m||'………')+'<br>তারিখ : '+e(z.d?z.d:'………')+'</div>').join('<hr style="margin:4px 0;border:0;border-top:1px dashed #bbb">'):'<span class="mut">—</span>')+'</td><td class="l">'+o.m.rows.map(r=>{const dd=sp(r.dept)?DSH(r.dept):'',ln=r.no+'। '+r.post+(dd?' — '+dd:'');return'<div class="ln" title="'+e(r.no+'। '+r.post+(sp(r.dept)?' — '+r.dept:''))+'">'+e(ln)+'</div>'}).join('')+'</td><td class="ac"><button type="button" class="p" data-ra="edit">✏ Edit</button><button type="button" class="d" data-ra="del">🗑 Delete</button></td></tr>').join(''):'<tr><td colspan="5" class="mut" style="text-align:center;padding:18px">'+(L0.length?'এই ধরনের কোনো অফিস আদেশ সংরক্ষিত নেই।':'এখনও কোনো অফিস আদেশ সংরক্ষিত নেই — কোনো ট্যাবে পদ বাছাই করে “💾 সংরক্ষণ” চাপুন।')+'</td></tr>';
-  return'<div class="scRec"><h4 style="margin:0 0 8px"><label style="display:inline-flex;align-items:center;gap:4px;margin-right:12px!important;vertical-align:middle;font-size:12px;font-weight:600;margin:0">ধরন : <select data-a="rty" style="width:auto;padding:2px 6px;font-size:12px"><option value="">সব ধরন</option>'+CATS.map(c=>'<option value="'+c.t+'"'+(RTY==c.t?' selected':'')+'>'+c.t+' ('+bnD(L0.filter(o=>o.m.who==c.t).length)+')</option>').join('')+'</select></label>📁 সংরক্ষিত অফিস আদেশ ('+bnD(L.length)+')<button type="button" class="p" data-ra="dlall" title="শিক্ষক, কর্মকর্তা ও কর্মচারী — ধরন অনুযায়ী তিনটি Word ফাইল একসঙ্গে ডাউনলোড" style="float:right;padding:3px 12px;font-size:12.5px;margin:-2px 0 0 8px">⬇ Download All</button></h4><table id="scRecT"><colgroup><col style="width:4%"><col style="width:7%"><col style="width:17%"><col style="width:58%"><col style="width:14%"></colgroup><thead><tr><th>ক্র.</th><th>ধরন</th><th>নিয়োগ বিজ্ঞপ্তির স্মারক নং ও তারিখ</th><th>পদসমূহ</th><th>অ্যাকশন</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+  const rows=L.length?L.map((o,i)=>'<tr data-id="'+e(o.id)+'"'+(o.id==RSEL?' class="sel"':'')+'><td>'+bnD(i+1)+'</td><td>'+e(o.m.who)+'</td><td>'+((o.m.ads||[]).length?o.m.ads.map(z=>'<div>স্মারক নং-'+e(z.m||'………')+'<br>তারিখ : '+e(z.d?z.d:'………')+'</div>').join('<hr style="margin:4px 0;border:0;border-top:1px dashed #bbb">'):'<span class="mut">—</span>')+'</td><td class="l">'+o.m.rows.map(r=>{const dd=sp(r.dept)?DSH(r.dept):'',ln=r.no+'। '+r.post+(dd?' — '+dd:'');return'<div class="ln" title="'+e(r.no+'। '+r.post+(sp(r.dept)?' — '+r.dept:''))+'">'+e(ln)+'</div>'}).join('')+'</td><td class="ac"><button type="button" class="p" data-ra="edit">✏ Edit</button><button type="button" class="d" data-ra="del">🗑 Delete</button><div style="display:flex;align-items:center;gap:6px"><button type="button" data-ra="note" title="এই অফিস আদেশের নোট দেখুন" style="flex:1">📝 নোট</button><input type="checkbox" data-nsel="'+e(o.id)+'"'+(NSEL.has(o.id)?' checked':'')+' title="একীভূত নোটে যুক্ত করুন" style="width:auto;flex:none;margin:0;transform:scale(1.25);cursor:pointer"></div></td></tr>').join(''):'<tr><td colspan="5" class="mut" style="text-align:center;padding:18px">'+(L0.length?'এই ধরনের কোনো অফিস আদেশ সংরক্ষিত নেই।':'এখনও কোনো অফিস আদেশ সংরক্ষিত নেই — কোনো ট্যাবে পদ বাছাই করে “💾 সংরক্ষণ” চাপুন।')+'</td></tr>';
+  return'<div class="scRec"><h4 style="margin:0 0 8px"><label style="display:inline-flex;align-items:center;gap:4px;margin-right:12px!important;vertical-align:middle;font-size:12px;font-weight:600;margin:0">ধরন : <select data-a="rty" style="width:auto;padding:2px 6px;font-size:12px"><option value="">সব ধরন</option>'+CATS.map(c=>'<option value="'+c.t+'"'+(RTY==c.t?' selected':'')+'>'+c.t+' ('+bnD(L0.filter(o=>o.m.who==c.t).length)+')</option>').join('')+'</select></label>📁 সংরক্ষিত অফিস আদেশ ('+bnD(L.length)+')<button type="button" class="p" data-ra="dlall" title="শিক্ষক, কর্মকর্তা ও কর্মচারী — ধরন অনুযায়ী তিনটি Word ফাইল একসঙ্গে ডাউনলোড" style="float:right;padding:3px 12px;font-size:12.5px;margin:-2px 0 0 8px">⬇ Download All</button><button type="button" class="p" data-ra="ndl" title="টিক দেওয়া অফিস আদেশগুলো একীভূত করে একটি নোট ডাউনলোড" style="float:right;padding:3px 12px;font-size:12.5px;margin:-2px 0 0 8px">'+nBtnT()+'</button></h4><table id="scRecT"><colgroup><col style="width:4%"><col style="width:7%"><col style="width:17%"><col style="width:58%"><col style="width:14%"></colgroup><thead><tr><th>ক্র.</th><th>ধরন</th><th>নিয়োগ বিজ্ঞপ্তির স্মারক নং ও তারিখ</th><th>পদসমূহ</th><th>অ্যাকশন</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
 async function recWord(o){if(!o){tst('⚠ কোনো অফিস আদেশ বাছাই করা নেই');return}try{const blob=await pkg([o.m]);await dl(blob,'অফিস আদেশ - স্ক্রুটিনি কমিটি ('+o.m.who+').docx','')}catch(err){tst('⚠ Word তৈরি করা যায়নি: '+(err&&err.message||err))}}
 const cpArr=()=>S.cfg.copy||(S.cfg.copy=[]);
 const mCntItems=k=>LIST.filter(x=>vis(x)&&x.cat==k&&!x.virt);
@@ -8494,7 +8550,7 @@ function render(){
    '<div style="grid-column:1/-1"><b style="font-size:12.5px">অনুলিপি তালিকা (মাউস দিয়ে ধরে ⠿ উপর-নিচে সরানো যায়)</b><div id="scCpL">'+cpHtml()+'</div><button type="button" data-a="cpadd" style="margin-top:6px;padding:3px 10px;font-size:12.5px">＋ অনুলিপি যোগ</button></div>'+
    
    '</div></details>';
-  h='<div class="scTabs">'+CATS.map(ct=>'<button type="button" data-a="tab" data-k="'+ct.k+'" class="'+(!REC&&ct.k==TAB?'p on':'')+'">'+ct.t+' <span class="n">'+LIST.filter(x=>vv(x)&&x.cat==ct.k).length+'</span></button>').join('')+'<button type="button" data-a="rtab" class="'+(REC?'p on':'')+'" title="সংরক্ষিত অফিস আদেশ — এডিট ও প্রিন্ট">📁 রেকর্ড <span class="n">'+bnD(orders().length)+'</span></button></div>'+h;
+  h='<div class="scTabs">'+CATS.map(ct=>'<button type="button" data-a="tab" data-k="'+ct.k+'" class="'+(!REC&&ct.k==TAB?'p on':'')+'">'+ct.t+' <span class="n">'+LIST.filter(x=>vv(x)&&x.cat==ct.k).length+'</span></button>').join('')+'<button type="button" data-a="rtab" class="'+(REC?'p on':'')+'" title="সংরক্ষিত অফিস আদেশ — এডিট ও প্রিন্ট">📁 রেকর্ড <span class="n">'+bnD(orders().length)+'</span></button>'+'</div>'+h;
   const HINT={t:'সব বিজ্ঞপ্তির শুধু প্রভাষক পদ',o:'শুধু গ্রেড-৯ ও ১০ এর কর্মকর্তা পদ',e:'গ্রেড-১১ থেকে ২০ এর কর্মচারী পদ'};
   h+=selHtml();
   CATS.filter(ct=>ct.k==TAB).forEach(ct=>{
@@ -8503,11 +8559,13 @@ function render(){
       (LIST.some(x=>!vis(x)&&x.cat==ct.k)?'<button type="button" data-a="restore" title="বাদ দেওয়া পদ ফিরিয়ে আনুন">↺ বাদ দেওয়া ('+bnD(LIST.filter(x=>!vis(x)&&x.cat==ct.k).length)+')</button>':'')+'<button type="button" data-a="all" title="সব বাছাই / বাদ">☑ সব</button><button type="button" class="p" data-a="save" title="নির্বাচিত পদগুলো নিয়ে অফিস আদেশ Record-এ সংরক্ষণ হবে">💾 সংরক্ষণ</button></h4>'+mvBar(ct.k)+'<ul>'+
       (EDIT&&EDIT.cat==ct.k?'<li class="scLi scEd">✏ সংরক্ষিত অফিস আদেশ সম্পাদনা চলছে — “💾 সংরক্ষণ” চাপলে সেটিই হালনাগাদ হবে <button type="button" data-a="edend">নতুন হিসেবে সংরক্ষণ করব</button></li>':'')+(items.length?items.map(x=>itemHtml(x)).join(''):'<li class="mut scLi">এই ট্যাবে কোনো পদ নির্বাচিত নেই — ওপরের “📌 পদ নির্বাচন” থেকে টিক দিন (“'+HINT[ct.k]+'”)</li>')+'</ul></div>'});
   const i=h.indexOf('</div>')+6;
-  box.innerHTML=h.slice(0,i)+'<div class="scSplit"><div class="scL">'+(REC?recHtml():h.slice(i))+'</div><div class="scR"><div class="scRh"><span>'+(REC?'👁 প্রিভিউ — সংরক্ষিত অফিস আদেশ':'👁 প্রিভিউ — '+(CATS.find(c=>c.k==TAB)||{}).t+'র অফিস আদেশ (লাইভ)')+'</span><button type="button" class="scDx" data-a="pvprint" title="এই প্রিভিউ প্রিন্ট করুন" style="margin-right:6px">🖨 Print</button><button type="button" class="scDx" data-a="pvword" title="এই প্রিভিউয়ের হুবহু Word (.docx) ফাইল ডাউনলোড করুন">📄 Word (.docx) ডাউনলোড</button></div><div class="scRb" id="scPv"></div></div></div>';
+  box.innerHTML=h.slice(0,i)+'<div class="scSplit"><div class="scL">'+(REC?recHtml():h.slice(i))+'</div><div class="scR"><div class="scRh"><span>'+(REC?'👁 প্রিভিউ — <b id="scPvT">সংরক্ষিত অফিস আদেশ</b>':'👁 প্রিভিউ — '+(CATS.find(c=>c.k==TAB)||{}).t+'র অফিস আদেশ (লাইভ)')+'</span><span id="scNtB" style="flex:none"></span><button type="button" class="scDx" data-a="pvprint" title="এই প্রিভিউ প্রিন্ট করুন" style="margin-right:6px">🖨 Print</button><button type="button" class="scDx" data-a="pvword" title="এই প্রিভিউয়ের হুবহু Word (.docx) ফাইল ডাউনলোড করুন">📄 Word (.docx) ডাউনলোড</button></div><div class="scRb" id="scPv"></div></div></div>';
   renum();mvSync();selSync();pinLay();box.querySelectorAll('.scSelB').forEach(b=>{const d=b.closest('details');if(d&&_sb[d.dataset.d])b.scrollTop=_sb[d.dataset.d]});box.querySelectorAll('.scSel details').forEach(d=>d.addEventListener('toggle',()=>{SELOPEN[d.dataset.d]=d.open}));pv()}
 let pvT=0;const pvUp=()=>{clearTimeout(pvT);pvT=setTimeout(pv,120)};
 function pv(){const el=q('#scPv');if(!el)return;
-  if(REC){const o=orders().find(z=>z.id==RSEL);if(!o){el.innerHTML='<p style="color:#fff;padding:14px">কোনো সংরক্ষিত অফিস আদেশ নেই।</p>';return}const z=Math.min(1,((el.clientWidth||700)-24)/816);el.innerHTML='<div style="zoom:'+z+'">'+pvHtml(o.m)+'</div>';return}
+  if(REC){const o=curOrd();const tt=q('#scPvT'),nb=q('#scNtB');if(tt)tt.textContent=o&&RNT?'নোট_'+viewM(o).who+(nList().length>1?' ('+bnD(nList().length)+'টি আদেশ)':''):'সংরক্ষিত অফিস আদেশ';
+    if(nb){const key=o&&RNT?catOf(nList()[0]):'';if(nb.dataset.k!==key){nb.dataset.k=key;nb.innerHTML=key?'<select data-ntsg="1" title="স্বাক্ষরকারীর পদবী" style="width:auto;margin:0 10px 0 0;padding:3px 6px;font-size:12px"><option value="">ডেপুটি রেজিস্ট্রার</option><option value="1"'+(NTAR?' selected':'')+'>অতিরিক্ত রেজিস্ট্রার</option></select>'+[['pg','পাতা নং'],['pn','অনুচ্ছেদ নং']].map(z=>'<label style="display:inline-flex;gap:4px;align-items:center;margin:0 8px 0 0;font-size:12px">'+z[1]+'<input data-nt="'+z[0]+'" value="'+e(ntCfg(key)[z[0]])+'" style="width:46px"></label>').join(''):''}}
+    if(!o){el.innerHTML='<p style="color:#fff;padding:14px">কোনো সংরক্ষিত অফিস আদেশ নেই।</p>';return}const z=Math.min(1,((el.clientWidth||700)-24)/816);el.innerHTML='<div style="zoom:'+z+'">'+pvHtml(viewM(o))+'</div>';return}
   const m=model(TAB);if(!m.rows.length){el.innerHTML='<p style="color:#fff;padding:14px">প্রিভিউ দেখতে বামে অন্তত একটি পদ টিক দিন।</p>';return}
   const z=Math.min(1,((el.clientWidth||700)-24)/816);el.innerHTML='<div style="zoom:'+z+'">'+pvHtml(m)+'</div>'}
 const OPEN=new Set();
@@ -8622,6 +8680,7 @@ function recPanel(){
     else if(a=='word'){try{const blob=await pkg([o.m]);await dl(blob,'অফিস আদেশ - স্ক্রুটিনি কমিটি ('+o.m.who+').docx','')}catch(err){tst('⚠ Word তৈরি করা যায়নি: '+(err&&err.message||err))}}
     else if(a=='del'){if(!delOk(o))return;const L2=orders(),ix=L2.findIndex(z=>z.id==o.id);if(ix>=0)L2.splice(ix,1);if(EDIT&&EDIT.id==o.id)EDIT=null;save();cl();recPanel();render()}})}
 
+async function dl2(m){try{await dl(await pkg([m]),'নোট_'+m.who+'.docx','')}catch(err){tst('⚠ নোট তৈরি করা যায়নি: '+(err&&err.message||err))}}
 async function word(cats){
   try{const ms=need(cats);if(!ms)return;
     const blob=await pkg(ms);
@@ -8640,6 +8699,7 @@ function preview(cats){
 function bind(){
   const box=q('#scBox');if(!box||box.dataset.b)return;box.dataset.b='1';box.addEventListener('toggle',()=>{try{pinLay()}catch(_){}},true);['input','change','click'].forEach(t=>box.addEventListener(t,pvUp));
   box.addEventListener('input',ev=>{const t=ev.target;
+    if(t.dataset&&t.dataset.nt){if(curOrd())ntCfg(catOf(nList()[0]))[t.dataset.nt]=t.value;save();return}
     if(t.dataset&&t.dataset.cp){const r=t.closest('.scCpR');cpArr()[+r.dataset.i]=t.value;save();return}
     if(t.dataset.c){const k=t.dataset.c;
       if(k=='copy')S.cfg.copy=t.value.split('\n');
@@ -8652,6 +8712,9 @@ function bind(){
     if(f=='post'||f=='dept'){rs(n)[f]=t.value;save()}
     else if(f=='mt'){mOf(n)[+t.closest('.scM').dataset.i].t=t.value;save();sgShow(t)}});
   box.addEventListener('change',ev=>{const t=ev.target;
+    if(t.dataset&&t.dataset.ntsg){NTAR=!!t.value;pv();return}
+    if(t.dataset&&t.dataset.nsel){const id=t.dataset.nsel;if(t.checked){NSEL.add(id);RSEL=id}else{NSEL.delete(id);const f=nPicked()[0];if(f)RSEL=f.id}
+      RNT=true;box.querySelectorAll('#scRecT tr[data-id]').forEach(r=>r.classList.toggle('sel',r.dataset.id==RSEL));const nb=q('#scBox [data-ra=ndl]');if(nb)nb.textContent=nBtnT();pv();return}
     if(t.dataset&&t.dataset.a=='sig2pick'){const z=SIG2P[+t.value];if(!z)return;S.cfg.sig2=[z[0],z[1]];save();const lb=t.closest('details')||box;const i0=lb.querySelector('[data-c="sig2"][data-i="0"]'),i1=lb.querySelector('[data-c="sig2"][data-i="1"]');if(i0)i0.value=z[0];if(i1)i1.value=z[1];try{pv()}catch(_){}return}
     if(t.dataset&&t.dataset.a=='rty'){RTY=t.value;RSEL=null;render();return}
     if(t.dataset&&t.dataset.sel){const kind=t.dataset.sel,key=t.dataset.key;if(kind=='i'){rs(key).on=t.checked;save();mvKeep(render);return}
@@ -8681,6 +8744,8 @@ function bind(){
     ev.preventDefault();SG.querySelectorAll('[data-i]').forEach(d=>d.classList.toggle('on',+d.dataset.i==sgSel))});
   const cpClr=()=>box.querySelectorAll('.scCpR').forEach(r=>r.classList.remove('dg','up','dn'));
   box.addEventListener('click',async ev=>{
+    if(ev.target.dataset&&ev.target.dataset.nsel)return;
+    if(ev.target.closest&&ev.target.closest('[data-ra="ndl"]')){const L=nPicked();if(!L.length)tst('⚠ যে অফিস আদেশগুলো নোটে রাখবেন সেগুলোতে টিক দিন');else dl2(noteM(L));return}
     const da=ev.target.closest&&ev.target.closest('[data-ra="dlall"]');
     if(da){if(da.dataset.busy)return;const all=orders();if(!all.length){tst('⚠ কোনো সংরক্ষিত অফিস আদেশ নেই');return}da.dataset.busy='1';let n=0;
       try{for(const w of ['শিক্ষক','কর্মকর্তা','কর্মচারী']){const L=all.filter(o=>o.m.who==w);if(!L.length)continue;const blob=await pkg(L.map(o=>o.m));await dl(blob,'অফিস আদেশ - স্ক্রুটিনি কমিটি ('+w+').docx','');n++;await new Promise(r=>setTimeout(r,500))}tst('✓ '+bnD(n)+'টি Word ফাইল ডাউনলোড হয়েছে')}
@@ -8689,9 +8754,10 @@ function bind(){
     const tr=ev.target.closest&&ev.target.closest('#scRecT tr[data-id]');if(!tr)return;
     const o=orders().find(z=>z.id==tr.dataset.id);if(!o)return;
     const b=ev.target.closest('[data-ra]');
-    if(!b){RSEL=o.id;box.querySelectorAll('#scRecT tr[data-id]').forEach(r=>r.classList.toggle('sel',r==tr));pv();return}
+    if(!b){RNT=false;RSEL=o.id;box.querySelectorAll('#scRecT tr[data-id]').forEach(r=>r.classList.toggle('sel',r==tr));pv();return}
     const a=b.dataset.ra;
-    if(a=='edit')editOrder(o.id);
+    if(a=='note'){RNT=true;RSEL=o.id;box.querySelectorAll('#scRecT tr[data-id]').forEach(r=>r.classList.toggle('sel',r==tr));pv()}
+    else if(a=='edit')editOrder(o.id);
     else if(a=='print')printOrder(o);
     else if(a=='word')recWord(o);
     else if(a=='del'){if(!delOk(o))return;const L2=orders(),ix=L2.findIndex(z=>z.id==o.id);if(ix>=0)L2.splice(ix,1);if(EDIT&&EDIT.id==o.id)EDIT=null;if(RSEL==o.id)RSEL=null;save();render()}});
@@ -8741,12 +8807,12 @@ function bind(){
     if(a=='delp'){rs(li.dataset.n).del=true;save();render();return}
     if(a=='restore'){LIST.filter(x=>x.cat==cat).forEach(x=>{if(S.recs[x.name])delete S.recs[x.name].del});save();render();return}
     if(a=='tab'){const nk=b.dataset.k,chg=REC||nk!=TAB;TAB=nk;REC=false;if(chg){EDIT=null;blankCat(TAB)}render();return}
-    if(a=='rtab'||a=='rec'){REC=true;render();return}
+    if(a=='rtab'||a=='rec'){REC=true;RNT=false;render();return}
     if(a=='addm'){mOf(li.dataset.n).push({t:'',r:'সদস্য',k:'o'});save();redo(li);const ins=li.parentNode&&[...li.parentNode.querySelectorAll('.scLi')].find(z=>z.dataset.n==li.dataset.n);if(ins){const i=ins.querySelectorAll('.scM input');if(i.length)i[i.length-1].focus()}}
     else if(a=='delm'){const m=mOf(li.dataset.n),i=+b.closest('.scM').dataset.i;m.splice(i,1);if(!m.length)m.push({t:'',r:'সভাপতি',k:'t'});save();redo(li)}
     else if(a=='all'){const its=LIST.filter(x=>vvAll(x)&&x.cat==cat),allOn=its.every(isOn);its.forEach(x=>{rs(x.name).on=!allOn});save();render()}
     else if(a=='prev')preview([cat]);
-    else if(a=='word')word([cat]);else if(a=='pvprint'){if(REC){const o=orders().find(z=>z.id==RSEL);if(o)printOrder(o);else tst('⚠ কোনো অফিস আদেশ বাছাই করা নেই')}else{const m=model(TAB);if(m.rows.length)printOrder({m});else tst('⚠ প্রিন্টের জন্য অন্তত একটি পদ টিক দিন')}}else if(a=='pvword'){if(REC)recWord(orders().find(z=>z.id==RSEL));else word([TAB])}
+    else if(a=='word')word([cat]);else if(a=='pvprint'){if(REC){const o=orders().find(z=>z.id==RSEL);if(o)printOrder({m:viewM(o)});else tst('⚠ কোনো অফিস আদেশ বাছাই করা নেই')}else{const m=model(TAB);if(m.rows.length)printOrder({m});else tst('⚠ প্রিন্টের জন্য অন্তত একটি পদ টিক দিন')}}else if(a=='pvword'){if(REC){const o=curOrd();if(o&&RNT)dl2(viewM(o));else recWord(o)}else word([TAB])}
     else if(a=='both')word(['t','o','e'])})}
 
 
