@@ -6879,7 +6879,12 @@ const entryOf=t=>{if(t.vc==1)return(t.vcName||t.n)+', ভাইস-চ্যা�
  if(t.prof)return[/^অধ্যাপক/.test(t.n)?t.n:'অধ্যাপক '+t.n,deptLbl(t.ds)].filter(Boolean).join(', ');
  return[t.n,t.des,deptLbl(t.ds)].filter(Boolean).join(', ')};
 const deptLbl=d=>{d=clean1(d);return d&&DEPT_ONLY.has(d)?d+' বিভাগ':d};
-window.__scTeachers=function(){try{return teachers().list.map(t=>({n:t.n,e:entryOf(t)}))}catch(e){return[]}};
+const deptEntry=t=>t.prof?[/^অধ্যাপক/.test(t.n)?t.n:'অধ্যাপক '+t.n,deptLbl(t.ds)].filter(Boolean).join(', '):[t.n,t.des,deptLbl(t.ds)].filter(Boolean).join(', ');
+window.__scTeachers=function(){try{return teachers().list.map(t=>{
+ const real=t.vc&&!t.pseudo,t0=real?Object.assign({},t,{vc:0}):t;let ex=[];try{ex=extraRoles(t)}catch(_){}
+ const roles=[];if(real)roles.push({r:t.vc==1?'ভাইস-চ্যান্সেলর':'প্রো-ভাইস-চ্যান্সেলর',e:entryOf(t)});
+ ex.forEach(r=>roles.push({r:r,e:entryRole(t0,r)}));
+ return{n:t.n,e:real?deptEntry(t):entryOf(t),d:(t.vc&&!real)?'':deptLbl(t.ds),roles:roles}})}catch(e){return[]}};
 /* অন্যান্য (অতিরিক্ত) দায়িত্ব — সংরক্ষিত Responsibility List থেকে নাম মিলিয়ে */
 function extraRoles(t){
  const out=[];let D=null;try{D=typeof window.__dirGet=='function'?window.__dirGet():null}catch(e){}
@@ -8406,7 +8411,7 @@ function css(){if(q('#scCss'))return;const s=document.createElement('style');s.i
   '.scM{display:flex;gap:6px;align-items:center;margin:4px 0}.scM b{min-width:22px;text-align:right}.scM input{flex:1;min-width:140px}.scM select{width:104px}.scM button,.scAct button,.scAct select{padding:3px 9px;font-size:12.5px}.scAct{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}'+
   '.scOv{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;flex-direction:column}.scOv .bar{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#0a5a2d;color:#fff}.scOv .bar span{flex:1;font-weight:700}.scOv .bd{flex:1;overflow:auto;padding:18px 8px}'+
   '.scSel{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.scSel details{flex:1;min-width:220px;border:1px solid var(--bd);border-radius:8px;background:var(--hl);padding:6px 10px}.scSel summary{cursor:pointer;font-weight:700}.scSelB{max-height:210px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:5px}.scSelB label{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;font-weight:500;cursor:pointer;margin:0}.scSelB input{width:auto;margin-top:3px;flex:none}.scSelH{font-size:12px;font-weight:700;color:var(--pr);border-bottom:1px dashed var(--bd);padding:3px 0 1px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}.scSelAll{display:inline-flex!important;align-items:center;gap:4px;flex:none;color:var(--tx);font-weight:700!important;white-space:nowrap}.scSelH:first-child{margin-top:0}';
-  s.textContent+='.scSg .x{float:right;margin-left:8px;padding:0 7px;border-radius:5px;color:#c62828;font-weight:700}.scSg .x:hover{background:#c62828;color:#fff}';
+  s.textContent+='.scSg .sgC{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}.scSg .sgCl{font-style:normal;font-size:11px;opacity:.85}.scSg .chip{display:inline-block;padding:2px 10px;border:1.5px solid #b7791f;border-radius:999px;background:#fff3cd;color:#6b4200;font-weight:700;font-size:12px;line-height:1.5;cursor:pointer;box-shadow:0 0 0 2px rgba(183,121,31,.2)}.scSg .chip:hover,.scSg .chip.on{background:#b7791f;color:#fff;border-color:#8a5a00}.scSg .x{float:right;margin-left:8px;padding:0 7px;border-radius:5px;color:#c62828;font-weight:700}.scSg .x:hover{background:#c62828;color:#fff}';
   s.textContent+='.scGp{cursor:grab;user-select:none;font-size:20px;line-height:1;padding:2px 4px;color:var(--mut,#667);border-radius:5px}.scGp:hover{background:rgba(10,125,60,.12);color:#0a7d3c}.scLi.dg{opacity:.35}.scLi.up{box-shadow:0 -3px 0 #0a7d3c}.scLi.dn{box-shadow:0 3px 0 #0a7d3c}';
 s.textContent+='.scTg{flex:none;width:28px;height:28px;padding:0;border:1px solid var(--bd,#bbb);border-radius:6px;background:#fff;cursor:pointer;font-size:12px;line-height:1;color:#0a7d3c}.scTg:hover{background:#eef6f0}';
 s.textContent+='.scL .scRec{min-width:0;max-width:100%;padding:8px;box-sizing:border-box;overflow:hidden}.scL .scRec table{table-layout:fixed;width:100%;font-size:11.5px;line-height:1.35}.scL .scRec th,.scL .scRec td{padding:4px 5px;word-break:break-word;overflow-wrap:anywhere}.scL .scRec th{font-size:11px}.scL .scRec td.ac button{font-size:13px;font-weight:700;padding:7px 6px;margin:4px 0}.scL .scRec h4{font-size:13.5px}.scL .scRec td.l{padding:4px 3px;overflow:hidden}.scL .scRec td.l div.ln{white-space:nowrap;word-break:normal;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;line-height:1.45;margin:1px 0}.scL .scRec td:nth-child(3),.scL .scRec th:nth-child(3){font-size:11.5px;padding:4px 3px;line-height:1.35;overflow:hidden;white-space:normal;word-break:break-all;overflow-wrap:anywhere;min-width:0}.scL .scRec th,.scL .scRec td:nth-child(-n+2){overflow:hidden;padding-left:3px;padding-right:3px}';
@@ -8476,7 +8481,7 @@ function cpHtml(){return cpArr().map((x,i)=>'<div class="scCpR" data-i="'+i+'"><
 function cpList(){const el=q('#scCpL');if(el)el.innerHTML=cpHtml()}
 let CPD=-1;
 function render(){
-  const box=q('#scBox');if(!box)return;SK=selKeys();
+  const box=q('#scBox');if(!box)return;SK=selKeys();const _sb={};box.querySelectorAll('.scSelB').forEach(b=>{const d=b.closest('details');if(d)_sb[d.dataset.d]=b.scrollTop});
   const mems=new Set();Object.values(S.recs).forEach(s=>(s.m||[]).forEach(k=>{if(sp(k.t))mems.add(sp(k.t))}));
   const c=S.cfg;
   let h='<datalist id="scDl">'+[...mems].map(t=>'<option value="'+e(t)+'">').join('')+'</datalist>'+
@@ -8499,7 +8504,7 @@ function render(){
       (EDIT&&EDIT.cat==ct.k?'<li class="scLi scEd">✏ সংরক্ষিত অফিস আদেশ সম্পাদনা চলছে — “💾 সংরক্ষণ” চাপলে সেটিই হালনাগাদ হবে <button type="button" data-a="edend">নতুন হিসেবে সংরক্ষণ করব</button></li>':'')+(items.length?items.map(x=>itemHtml(x)).join(''):'<li class="mut scLi">এই ট্যাবে কোনো পদ নির্বাচিত নেই — ওপরের “📌 পদ নির্বাচন” থেকে টিক দিন (“'+HINT[ct.k]+'”)</li>')+'</ul></div>'});
   const i=h.indexOf('</div>')+6;
   box.innerHTML=h.slice(0,i)+'<div class="scSplit"><div class="scL">'+(REC?recHtml():h.slice(i))+'</div><div class="scR"><div class="scRh"><span>'+(REC?'👁 প্রিভিউ — সংরক্ষিত অফিস আদেশ':'👁 প্রিভিউ — '+(CATS.find(c=>c.k==TAB)||{}).t+'র অফিস আদেশ (লাইভ)')+'</span><button type="button" class="scDx" data-a="pvprint" title="এই প্রিভিউ প্রিন্ট করুন" style="margin-right:6px">🖨 Print</button><button type="button" class="scDx" data-a="pvword" title="এই প্রিভিউয়ের হুবহু Word (.docx) ফাইল ডাউনলোড করুন">📄 Word (.docx) ডাউনলোড</button></div><div class="scRb" id="scPv"></div></div></div>';
-  renum();mvSync();selSync();pinLay();box.querySelectorAll('.scSel details').forEach(d=>d.addEventListener('toggle',()=>{SELOPEN[d.dataset.d]=d.open}));pv()}
+  renum();mvSync();selSync();pinLay();box.querySelectorAll('.scSelB').forEach(b=>{const d=b.closest('details');if(d&&_sb[d.dataset.d])b.scrollTop=_sb[d.dataset.d]});box.querySelectorAll('.scSel details').forEach(d=>d.addEventListener('toggle',()=>{SELOPEN[d.dataset.d]=d.open}));pv()}
 let pvT=0;const pvUp=()=>{clearTimeout(pvT);pvT=setTimeout(pv,120)};
 function pv(){const el=q('#scPv');if(!el)return;
   if(REC){const o=orders().find(z=>z.id==RSEL);if(!o){el.innerHTML='<p style="color:#fff;padding:14px">কোনো সংরক্ষিত অফিস আদেশ নেই।</p>';return}const z=Math.min(1,((el.clientWidth||700)-24)/816);el.innerHTML='<div style="zoom:'+z+'">'+pvHtml(o.m)+'</div>';return}
@@ -8649,9 +8654,9 @@ function bind(){
   box.addEventListener('change',ev=>{const t=ev.target;
     if(t.dataset&&t.dataset.a=='sig2pick'){const z=SIG2P[+t.value];if(!z)return;S.cfg.sig2=[z[0],z[1]];save();const lb=t.closest('details')||box;const i0=lb.querySelector('[data-c="sig2"][data-i="0"]'),i1=lb.querySelector('[data-c="sig2"][data-i="1"]');if(i0)i0.value=z[0];if(i1)i1.value=z[1];try{pv()}catch(_){}return}
     if(t.dataset&&t.dataset.a=='rty'){RTY=t.value;RSEL=null;render();return}
-    if(t.dataset&&t.dataset.sel){const kind=t.dataset.sel,key=t.dataset.key;if(kind=='i'){rs(key).on=t.checked;save();render();return}
-    if(kind=='a'){const A=exN();if(A.indexOf(key)<0)A.push(key);LIST.filter(x=>vis(x)&&x.cat==TAB&&nKey(x)==key).forEach(x=>{rs(x.name).on=t.checked});save();render();return}
-    const hit=LIST.filter(x=>vis(x)&&x.cat==TAB&&nKey(x)==key);const A=exN(),ix=A.indexOf(key);if(t.checked){if(ix<0)A.push(key);hit.forEach(x=>{rs(x.name).on=true})}else{if(ix>=0)A.splice(ix,1);hit.forEach(x=>{rs(x.name).on=false})}save();render();return}
+    if(t.dataset&&t.dataset.sel){const kind=t.dataset.sel,key=t.dataset.key;if(kind=='i'){rs(key).on=t.checked;save();mvKeep(render);return}
+    if(kind=='a'){const A=exN();if(A.indexOf(key)<0)A.push(key);LIST.filter(x=>vis(x)&&x.cat==TAB&&nKey(x)==key).forEach(x=>{rs(x.name).on=t.checked});save();mvKeep(render);return}
+    const hit=LIST.filter(x=>vis(x)&&x.cat==TAB&&nKey(x)==key);const A=exN(),ix=A.indexOf(key);if(t.checked){if(ix<0)A.push(key);/* স্মারক বাছলে পদগুলো শুধু তালিকায় আসবে — অটো টিক হবে না */hit.forEach(x=>{const r=rs(x.name);if(x.virt&&typeof r.on!='boolean')r.on=false})}else{if(ix>=0)A.splice(ix,1);hit.forEach(x=>{rs(x.name).on=false})}save();mvKeep(render);return}
     if(t.dataset&&t.dataset.m=='cnt'){mCntItems(TAB).forEach(x=>{rs(x.name).cnt=t.checked});save();render();return}
     if(t.dataset&&t.dataset.m=='sg'){S.cfg.sg=t.checked;save();pv();return}
     if(t.dataset.c=='cnt'){S.cfg.cnt=t.checked;save();return}
@@ -8751,12 +8756,13 @@ let SG=null,sgIn=null,sgItems=[],sgSel=-1;
 function sgBox(){if(SG)return SG;SG=document.createElement('div');SG.className='scSg';SG.style.display='none';document.body.appendChild(SG);
   SG.addEventListener('mousedown',ev=>{ev.preventDefault();const xb=ev.target.closest('.x');if(xb){const it=sgItems[+xb.dataset.x],inp=sgIn;if(it){S.cfg.officers=(S.cfg.officers||[]).filter(n=>n!==it.v);save();if(inp)sgShow(inp);else sgHide()}return}const r=ev.target.closest('[data-i]');if(r)sgPick(+r.dataset.i)});return SG}
 function sgHide(){if(SG)SG.style.display='none';sgIn=null;sgItems=[];sgSel=-1}
+function sgLbl(x){if(x.tch&&x.chips&&x.chips.length)return e(x.l)+'<span class="sgC"><i class="sgCl">অতিরিক্ত দায়িত্ব (ক্লিক করে বাছুন):</i>'+x.chips.map(c=>'<span class="chip" data-i="'+c.i+'" title="এই দায়িত্বসহ নামটি বসবে">'+e(c.r)+'</span>').join('')+'</span>';return e(x.l)}
 function sgShow(inp){
   const row=inp.closest('.scM'),kind=row.querySelector('[data-f=mk]').value,qn=NZ(inp.value),raw=sp(inp.value),items=[];
   if(kind=='t'){
     let T=[];try{T=window.__scTeachers?window.__scTeachers():[]}catch(_){}
     if(!T.length){items.push({msg:'Teacher List পাওয়া যায়নি — ওপরের “🧑 Teacher List” বাটনে DOCX আপলোড করুন'})}
-    else if(qn){T.forEach(x=>{if(items.length<10&&(NZ(x.e).includes(qn)||NZ(x.n).includes(qn)))items.push({v:x.e,l:x.e,role:null})});if(!items.length)items.push({msg:'এই নামে কোনো শিক্ষক পাওয়া যায়নি'})}
+    else if(qn){let pc=0;T.forEach(x=>{if(pc<8&&(NZ(x.e).includes(qn)||NZ(x.n).includes(qn))){pc++;const rl=x.roles||[];const mi=items.length;items.push({v:x.e,l:x.e,role:null,tch:1,chips:rl.map((z,k)=>({i:mi+1+k,r:z.r}))});rl.forEach(z=>items.push({v:z.e,l:z.e,role:null,rl:z.r}))}});if(!items.length)items.push({msg:'এই নামে কোনো শিক্ষক পাওয়া যায়নি'})}
     else{sgHide();return}
   }else{
     const O=(S.cfg.officers||[]);O.forEach(x=>{if(!qn||NZ(x).includes(qn))items.push({v:x,l:x,role:'সদস্য',del:!OFF0.includes(x)})});
@@ -8765,7 +8771,7 @@ function sgShow(inp){
   }
   sgIn=inp;sgItems=items;sgSel=items.findIndex(x=>!x.msg);
   const b=sgBox(),r=inp.getBoundingClientRect();
-  b.innerHTML=items.map((x,i)=>x.msg?'<div class="m">'+e(x.msg)+'</div>':'<div data-i="'+i+'" class="'+(i==sgSel?'on':'')+(x.add?' add':'')+'">'+(x.del?'<span class="x" data-x="'+i+'" title="এই নামটি তালিকা থেকে মুছুন">✕</span>':'')+e(x.l)+'</div>').join('');
+  b.innerHTML=items.map((x,i)=>x.msg?'<div class="m">'+e(x.msg)+'</div>':x.rl?'':'<div data-i="'+i+'" class="'+(i==sgSel?'on':'')+(x.add?' add':'')+'">'+(x.del?'<span class="x" data-x="'+i+'" title="এই নামটি তালিকা থেকে মুছুন">✕</span>':'')+sgLbl(x)+'</div>').join('');
   b.style.cssText='display:block;left:'+Math.min(r.left,innerWidth-Math.max(r.width,320)-8)+'px;top:'+(r.bottom+2)+'px;width:'+Math.max(r.width,320)+'px';
   const h=b.offsetHeight;if(r.bottom+2+h>innerHeight&&r.top-h-2>0)b.style.top=(r.top-h-2)+'px'}
 function sgPick(i){
