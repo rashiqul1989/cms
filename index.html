@@ -761,7 +761,7 @@ el.textContent='\u09b8\u09b0\u09cd\u09ac\u09b6\u09c7\u09b7 \u0986\u09aa\u09a1\u0
 <div class="sec" id="t-sc"><div class="card noprint"><h3 style="margin:0 0 8px">🔎 স্ক্রুটিনি কমিটি — অফিস আদেশ</h3><div id="scBox"><p class="mut">লোড হচ্ছে…</p></div><p class="mut" style="margin-top:10px">উপরের ট্যাব থেকে শিক্ষক (শুধু প্রভাষক), কর্মকর্তা (গ্রেড ৯-১০) বা কর্মচারী (গ্রেড ১১-২০) বাছুন। বামে পদ ও কমিটির নাম লিখলে ডানে অফিস আদেশের প্রিভিউ নিজে হালনাগাদ হয়; শেষে <b>“💾 সংরক্ষণ”</b> চাপুন — অফিস আদেশটি <b>“📁 Record”</b>-এ জমা হবে (সেখান থেকে এডিট, প্রিন্ট ও Word)। এখানকার তথ্য এই ব্রাউজারে নিজে থেকেই সংরক্ষিত থাকে।</p></div></div>
 <div class="sec" id="t-arc"><div class="card noprint">
 <div class="row"><input id="aq" class="grow" placeholder="🔍 আর্কাইভে খুঁজুন (রেকর্ডের নাম, ফাইল...)"></div>
-<div class="row" style="margin:8px 0"><span id="ainfo" class="mut"></span><span class="grow"></span><button class="p" id="aRes">↩ নির্বাচিত রিস্টোর</button><button class="d" id="aDel">নির্বাচিত স্থায়ীভাবে মুছুন</button></div>
+<div class="row" style="margin:8px 0"><span id="ainfo" class="mut"></span><span class="grow"></span><select id="aMemo" class="aFSel" title="স্মারক নং অনুযায়ী আর্কাইভ ফিল্টার"><option value="">স্মারক নং: সব</option></select><select id="aCat" class="aFSel" title="ক্যাটাগরি অনুযায়ী আর্কাইভ ফিল্টার"><option value="">ক্যাটাগরি: সব</option></select><button class="p" id="aRes">↩ নির্বাচিত রিস্টোর</button><button class="d" id="aDel">নির্বাচিত স্থায়ীভাবে মুছুন</button></div>
 <div class="tw"><table id="at"></table></div>
 <p class="mut">পরীক্ষা শেষ হয়ে গেলে “রেকর্ড” ট্যাবে রেকর্ডের সারির 🗃️ আইকনে ক্লিক করলে রেকর্ডটি এখানে আর্কাইভ হয়। আর্কাইভ করা রেকর্ডের ডাটা অন্য কোনো ট্যাবে বা পাশের তথ্যে দেখায় না ও হিসাবেও ধরা হয় না। এখানে “রিস্টোর” চাপলে রেকর্ড আগের মতো ফিরে আসে। Backup নিলে আর্কাইভের রেকর্ডও ব্যাকআপে থাকে।</p></div></div>
 </main>
@@ -1452,17 +1452,17 @@ toast(done.length?'✂ পৃথক করা হয়েছে — '+done.leng
 }catch(err){console.error(err);toast('⚠ '+err.message)}}
 /* ---- আর্কাইভ ---- */
 let asel=new Set();
-const arcList=()=>{const q=bn($('#aq')?$('#aq').value:'').toLowerCase().split(/\s+/).filter(Boolean);return Object.values(AMETA).filter(m=>q.every(w=>bn(m.name+' '+m.src).toLowerCase().includes(w))).sort((x,y)=>(y.archAt||0)-(x.archAt||0))};
+const arcList=()=>{const q=bn($('#aq')?$('#aq').value:'').toLowerCase().split(/\s+/).filter(Boolean);return Object.values(AMETA).filter(m=>q.every(w=>bn(m.name+' '+m.src).toLowerCase().includes(w))&&(!window.arcFOk||window.arcFOk(m))).sort((x,y)=>(y.archAt||0)-(x.archAt||0))};
 function arcRender(){if(!$('#at'))return;const a=arcList();[...asel].forEach(n=>{if(!AMETA[n])asel.delete(n)});
 $('#ainfo').textContent=`আর্কাইভে মোট ${Object.keys(AMETA).length} টি রেকর্ড · দেখানো হচ্ছে ${a.length} টি · নির্বাচিত ${asel.size} টি`;
 $('#at').innerHTML='<thead><tr><th><input type=checkbox id=aall></th><th>#</th><th>রেকর্ডের নাম</th><th>আবেদনকারী</th><th>Reject</th><th>আর্কাইভের সময়</th><th></th></tr></thead><tbody>'+(a.length?a.map((m,i)=>`<tr><td><input type=checkbox class=ak data-n="${esc(m.name)}" ${asel.has(m.name)?'checked':''}></td><td>${i+1}</td><td style="white-space:normal;min-width:260px">${esc(m.name)}</td><td>${m.n}</td><td>${m.rj}</td><td>${fd(m.archAt)}</td><td><button data-ar="${esc(m.name)}">↩ রিস্টোর</button> <button class=d data-ad="${esc(m.name)}">মুছুন</button></td></tr>`).join(''):'<tr><td colspan=7 class=mut style="text-align:center;padding:18px">আর্কাইভ খালি। রেকর্ড ট্যাবের 🗃️ আইকনে ক্লিক করলে রেকর্ড এখানে আসবে।</td></tr>')+'</tbody>';
 const aa=$('#aall');if(aa)aa.onchange=e=>{a.forEach(m=>e.target.checked?asel.add(m.name):asel.delete(m.name));arcRender()};
 $$('.ak').forEach(x=>x.onchange=()=>{x.checked?asel.add(x.dataset.n):asel.delete(x.dataset.n);$('#ainfo').textContent=$('#ainfo').textContent.replace(/নির্বাচিত \d+/,'নির্বাচিত '+asel.size)});
 $$('[data-ar]').forEach(x=>x.onclick=()=>arcRestore([x.dataset.ar]));
-$$('[data-ad]').forEach(x=>x.onclick=()=>arcDel([x.dataset.ad]))}
-async function recArc(names){names=names.filter(n=>META[n]);if(!names.length){toast('কোনো রেকর্ড নির্বাচিত নেই');return}
+$$('[data-ad]').forEach(x=>x.onclick=()=>arcDel([x.dataset.ad]));try{window.arcOpts&&window.arcOpts()}catch(e){}}
+async function recArc(names,noAsk){names=names.filter(n=>META[n]);if(!names.length){toast('কোনো রেকর্ড নির্বাচিত নেই');return}
 const lb=names.length==1?'“'+names[0]+'”':names.length+' টি রেকর্ড';
-if(!confirm('⚠ সতর্কতা!\n\n'+lb+' আর্কাইভে পাঠানো হবে।\n\n• আর্কাইভ করলে এই ডাটা আর কোনো ট্যাবে (রেকর্ড, Reject, মোবাইল নম্বর, হাজিরা শীট, কাস্টম প্রিন্ট, দ্বৈত আবেদন ও পাশের তথ্য) দেখা যাবে না।\n• ডাটা মুছে যাবে না — “আর্কাইভ” ট্যাব থেকে যেকোনো সময় রিস্টোর করা যাবে।\n\nআপনি কি নিশ্চিত?'))return;
+if(!noAsk&&!confirm('⚠ সতর্কতা!\n\n'+lb+' আর্কাইভে পাঠানো হবে।\n\n• আর্কাইভ করলে এই ডাটা আর কোনো ট্যাবে (রেকর্ড, Reject, মোবাইল নম্বর, হাজিরা শীট, কাস্টম প্রিন্ট, দ্বৈত আবেদন ও পাশের তথ্য) দেখা যাবে না।\n• ডাটা মুছে যাবে না — “আর্কাইভ” ট্যাব থেকে যেকোনো সময় রিস্টোর করা যাবে।\n\nআপনি কি নিশ্চিত?'))return;
 const was=names.includes(rec);if(was)await svNow();clearTimeout(svT);
 for(const n of names){const o=await store.get(n);if(!o)continue;o.arch=true;o.archAt=Date.now();await store.set(n,o);putMeta(o);rsel.delete(n)}
 if(was){rec='';R=[];RJ=[];D=new Set();PM={};NM={};AD={};KP={};NPD={};hist=[];sel.clear();flt=[];$('#jobId').textContent='';try{localStorage.removeItem('duet_last')}catch(e){}init();const a=Object.values(META).sort((x,y)=>y.ts-x.ts);if(a[0])await openRecord(a[0].name,true)}
@@ -4240,9 +4240,9 @@ window.__recCats=async()=>{const m={};for(const x of await all())m[x.name]=x.cat
 /* ---- আপগ্রেডেশন: শুধু নিয়োগপত্র তৈরির জন্য, মেমোরিতে থাকে (অন্য কোনো রেকর্ড/ডাটায় সংরক্ষিত হয় না) ---- */
 const UPG=window.UPGS,UPG_POSTS=[['অধ্যাপক','3'],['সহযোগী অধ্যাপক','4'],['সহকারী অধ্যাপক','6'],['অধ্যাপক (পার্সোনাল)','3']],UPG_DEPTS=["পুরকৌশল বিভাগ", "আর্কিটেকচার বিভাগ", "তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ", "কম্পিউটার সায়েন্স এন্ড ইঞ্জিনিয়ারিং বিভাগ", "যন্ত্রকৌশল বিভাগ", "টেক্সটাইল ইঞ্জিনিয়ারিং বিভাগ", "ইন্ডাস্ট্রিয়াল এন্ড প্রোডাকশন ইঞ্জিনিয়ারিং বিভাগ", "গণিত বিভাগ", "পদার্থবিজ্ঞান বিভাগ", "রসায়ন বিভাগ", "মানবিক ও সামাজিক বিজ্ঞান বিভাগ", "ম্যাটেরিয়ালস এন্ড মেটালার্জিক্যাল ইঞ্জিনিয়ারিং বিভাগ", "কেমিক্যাল ইঞ্জিনিয়ারিং বিভাগ", "ফুড ইঞ্জিনিয়ারিং বিভাগ", "ইনস্টিটিউট অব এনার্জি ইঞ্জিনিয়ারিং", "ইনস্টিটিউট অব ওয়াটার এন্ড এনভায়রনমেন্ট", "ইনস্টিটিউট অব ইনফরমেশন এন্ড কমিউনিকেশন টেকনোলজি (আইআইসিটি)", "সেন্টার ফর ক্লাইমেট চেঞ্জ এন্ড সাসটেইনেবিলিটি রিসার্চ"];
 let upgSeq=0;
-function upgLis(){return UPG.filter(upgLive).map(u=>'<li class="npLi'+(u.id==UPGSEL?' cur':'')+'"><div class="npT">'+esc(u.post)+' <span class="npUpgTag">আপগ্রেডেশন</span><i>'+esc(u.dept)+' · গ্রেড-'+esc(u.grade)+' · পদ সংখ্যা: '+(u.count||1)+((u.letters||[]).length?' · সংরক্ষিত: '+u.letters.length+' টি':'')+'</i></div><button type="button" class="npUpgX" data-x="'+u.id+'" title="আপগ্রেডেশন মুছুন" aria-label="আপগ্রেডেশন মুছুন"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><button type="button" class="npBtn" data-upg="'+u.id+'">নিয়োগপত্র প্রস্তুত</button></li>').join('')}
+function upgLis(){return UPG.filter(upgLive).map(u=>'<li class="npLi'+(u.id==UPGSEL?' cur':'')+'"><div class="npT">'+esc(u.post)+' <span class="npUpgTag">আপগ্রেডেশন</span><i>'+esc(u.dept)+' · গ্রেড-'+esc(u.grade)+' · পদ সংখ্যা: '+(u.count||1)+((u.letters||[]).length?' · সংরক্ষিত: '+u.letters.length+' টি':'')+'</i></div><button type="button" class="npUpgA" data-a="'+u.id+'" title="আর্কাইভ করুন (আপগ্রেডেশন সম্পন্ন হলে)" aria-label="আর্কাইভ করুন"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 2.5h13v3h-13zM2.5 5.5v8h11v-8M6 8.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button type="button" class="npUpgX" data-x="'+u.id+'" title="আপগ্রেডেশন মুছুন" aria-label="আপগ্রেডেশন মুছুন"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><button type="button" class="npBtn" data-upg="'+u.id+'">নিয়োগপত্র প্রস্তুত</button></li>').join('')}
 function upgCss(){if(document.getElementById('npUpgCss'))return;const s=document.createElement('style');s.id='npUpgCss';
-  s.textContent='.npUpgRow{display:flex;align-items:center;justify-content:space-between;gap:8px}.npUpgRow small{flex:1;min-width:0}.npUpgRow{display:flex;align-items:center;justify-content:space-between;gap:8px}.npUpgRow small{flex:1;min-width:0}.npUpgAdd{margin:0;padding:2px 12px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid var(--ac,#0a7a3d);color:var(--ac,#0a7a3d);background:rgba(10,122,61,.08);border-radius:14px;cursor:pointer;transition:.15s}.npUpgAdd:hover{background:var(--ac,#0a7a3d);color:#fff}.npUpgHl{background:#ffe14d;color:#7a4b00;font-weight:700;border-radius:4px;padding:0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.npUpgTag{font-size:10.5px;font-weight:600;color:#b9770e;background:rgba(185,119,14,.12);border-radius:8px;padding:0 6px;vertical-align:1px}.npUpgX{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:4px;padding:0;border:1px solid #c0392b;border-radius:50%;background:#fff;color:#c0392b;cursor:pointer;flex:none}.npUpgX:hover{background:#c0392b;color:#fff}.npUpgBox{max-width:520px;width:92vw;height:auto;max-height:90vh}.npUpgBox label{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600;margin:8px 0}.npUpgBox select{width:100%;box-sizing:border-box}';
+  s.textContent='.npUpgRow{display:flex;align-items:center;justify-content:space-between;gap:8px}.npUpgRow small{flex:1;min-width:0}.npUpgRow{display:flex;align-items:center;justify-content:space-between;gap:8px}.npUpgRow small{flex:1;min-width:0}.npUpgAdd{margin:0;padding:2px 12px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid var(--ac,#0a7a3d);color:var(--ac,#0a7a3d);background:rgba(10,122,61,.08);border-radius:14px;cursor:pointer;transition:.15s}.npUpgAdd:hover{background:var(--ac,#0a7a3d);color:#fff}.npUpgHl{background:#ffe14d;color:#7a4b00;font-weight:700;border-radius:4px;padding:0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.npUpgTag{font-size:10.5px;font-weight:600;color:#b9770e;background:rgba(185,119,14,.12);border-radius:8px;padding:0 6px;vertical-align:1px}.npUpgX{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:4px;padding:0;border:1px solid #c0392b;border-radius:50%;background:#fff;color:#c0392b;cursor:pointer;flex:none}.npUpgX:hover{background:#c0392b;color:#fff}.npUpgA{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:4px;padding:0;border:1px solid #b7791f;border-radius:50%;background:#fff;color:#b7791f;cursor:pointer;flex:none}.npUpgA:hover{background:#b7791f;color:#fff}.npUpgBox{max-width:520px;width:92vw;height:auto;max-height:90vh}.npUpgBox label{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600;margin:8px 0}.npUpgBox select{width:100%;box-sizing:border-box}';
   document.head.appendChild(s)}
 function scaleOf2(g){try{const r=GSC[String(g)];if(r){const f=n=>String(n.toLocaleString('en-IN')).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);return f(r[0])+'-'+f(r[1])}}catch(e){}return ''}
 function upgDlg(id){upgCss();const old=document.querySelector('.uxOv.npUpgOv');if(old)old.remove();
@@ -4320,7 +4320,12 @@ async function npBkRestoreDlg(data,id){
   Object.keys(bf).forEach(k=>{const b=bf[k];if(!b||!Array.isArray(b.cands))return;const l=locF[k];let st,on;
     if(!l){st=['n','নতুন'];on=true}else if((b.ts||0)>(l.ts||0)){st=['u','ব্যাকআপ নতুন — হালনাগাদ হবে'];on=true}else{st=['s','এই কম্পিউটারের তথ্য নতুন/একই — বাদ'];on=false}
     let miss='';try{if(!b.upg&&b.rec&&!(META&&META[b.rec]))miss=' · রেকর্ডটি এই কম্পিউটারে নেই (নোটশীটে ব্যবহার হবে)'}catch(x){}
-    rows.push({t:'f',k,on,st,nm:(b.rec||k)+(b.upg?' (আপগ্রেডেশন)':''),sub:(b.post||'—')+' · '+bn(String(b.cands.length))+' জন · সংরক্ষণ: '+fd(b.ts)+miss})});
+    let dn=(b.rec||k)+(b.upg?' (আপগ্রেডেশন)':''),dsub=(b.post||'—');
+    if(b.upg){/* আপগ্রেডেশনে b.rec-এ আগে বাছা কর্মচারী পদের নাম থাকতে পারে — আসল নাম recName/পদ+বিভাগ থেকে */
+      let un='';try{const bu1=bu.find(x=>x&&x.id==b.uid),lu1=(window.UPGS||[]).find(x=>x&&x.id==b.uid);un=(bu1&&bu1.recName)||(lu1&&lu1.recName)||''}catch(x){}
+      dn=un||((b.post||'অধ্যাপক')+' (আপগ্রেডেশন)'+(b.dept?' — '+b.dept:''));
+      dsub=[b.catT||'শিক্ষক',b.curpost?(b.curpost+' → '+(b.post||'')):(b.post||'—')].join(' · ')}
+    rows.push({t:'f',k,on,st,nm:dn,sub:dsub+' · '+bn(String(b.cands.length))+' জন · সংরক্ষণ: '+fd(b.ts)+miss})});
   const bd=data.drafts||{},bm=data.memos||{};
   for(const n of Object.keys(bd)){const b=bd[n];if(!b||!Array.isArray(b.letters))continue;let has=false;try{has=!!(META&&META[n])}catch(x){}
     let st,on,dis=false;
@@ -4387,6 +4392,18 @@ async function render(id){
     try{if(u){upgSel(u.id);toast('✓ আপগ্রেডেশন নির্বাচিত: '+u.post)}else if(nm){if(UPGSEL)upgSel('');if(nm!=rec){await openRecord(nm,true)}toast('✓ বর্তমান রেকর্ড: '+nm)}}catch(err){toast('⚠ রেকর্ড খোলা যায়নি')}
     render(id)}});
   box.querySelectorAll('.npBtn[data-upg]').forEach(b=>b.onclick=()=>{const u=UPG.find(x=>x.id==b.getAttribute('data-upg'));if(u&&window.npEmpOpen){upgSel(u.id);window.npEmpOpen({name:u.rec,post:u.post,dept:u.dept,grade:u.grade,cat:'t',upg:true,uid:u.id})}});
+  /* শিক্ষক পদের আপগ্রেডেশন: সম্পন্নের পর আর্কাইভ (আর্কাইভ ট্যাব থেকে রিস্টোর করা যায়) */
+  box.querySelectorAll('.npUpgA').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const u=UPG.find(x=>x.id==b.getAttribute('data-a'));if(!u)return;
+    const nm=u.recName||(u.post+' (আপগ্রেডেশন) — '+u.dept);
+    if(!confirm('⚠ সতর্কতা: আপগ্রেডেশনটি আর্কাইভে পাঠানো হবে।\n\n'+nm+'\n\n• আর্কাইভ করলে এটি নিয়োগপত্র তালিকায় আর দেখা যাবে না।\n• নোটশীটেও এর কোনো তথ্য (চূড়ান্ত নিয়োগপত্রসহ) থাকবে না।\n• ডাটা মুছবে না — “আর্কাইভ” ট্যাব থেকে যেকোনো সময় রিস্টোর করা যাবে; রিস্টোর করলে নোটশীটেও তথ্য ফিরে আসবে।\n\nআপনি কি নিশ্চিত? (OK = আর্কাইভ করুন, Cancel = বাতিল)'))return;
+    try{
+      if(!u.recName){const b0=u.post+' (আপগ্রেডেশন) — '+u.dept;let n0=b0,k0=1;while(META[n0]||AMETA[n0])n0=b0+' ('+(++k0)+')';u.recName=n0;upgPut()}
+      if(!META[u.recName])await upgToRec(u);
+      if(!META[u.recName]){toast('⚠ আর্কাইভ করা যায়নি');return}
+      if(UPGSEL==u.id)upgSel('');
+      await recArc([u.recName],true)
+    }catch(err){console.error(err);toast('⚠ আর্কাইভ করা যায়নি');return}
+    try{npFinMark()}catch(x){}render(id)});
   box.querySelectorAll('.npUpgX').forEach(b=>b.onclick=()=>{const uid=b.getAttribute('data-x'),rn=b.getAttribute('data-rn')||'';const i=UPG.findIndex(x=>x.id==uid||(rn&&x.recName==rn));const u=i>=0?UPG[i]:null;const nm=rn||(u&&(u.recName||(u.post+' (আপগ্রেডেশন) — '+u.dept)))||'';const nl=u&&u.letters?u.letters.length:0;
 if(!confirm('⚠ সতর্কতা: আপগ্রেডেশন পদটি মুছে ফেলা হবে।\n\n'+nm+(nl?'\n\nএর '+nl+' টি সংরক্ষিত নিয়োগপত্র-এন্ট্রিও মুছে যাবে।':'')+'\n\nএই কাজ ফেরানো যাবে না। চালিয়ে যাবেন?'))return;
 const run=async()=>{if(u){UPG.splice(i,1);upgSel(UPGSEL==u.id?'':UPGSEL)}const r=rn||(u&&u.recName);if(r&&META[r]){try{await store.del(r)}catch(e){}delete META[r];if(rec==r){rec='';R=[];RJ=[];D=new Set();PM={};NM={};AD={};KP={};NPD={};hist=[];sel.clear();flt=[];try{$('#jobId').textContent='';localStorage.removeItem('duet_last')}catch(e){}try{init()}catch(e){}}}try{const fm=JSON.parse(localStorage.getItem('duet_final_np_v1')||'{}');let ch=0;Object.keys(fm).forEach(k=>{if((r&&fm[k].rec==r)||(u&&fm[k].uid==u.id)){delete fm[k];ch=1}});if(ch)localStorage.setItem('duet_final_np_v1',JSON.stringify(fm))}catch(e){}try{recRender()}catch(e){}render(id);toast('আপগ্রেডেশন মুছে ফেলা হয়েছে')};run()});
@@ -8825,6 +8842,75 @@ window.resetAsk=function(head,warn){
   sel.value=getDef();apply(sel.value);paint();
   sel.onchange=()=>{apply(sel.value);paint()};
   btn.onclick=()=>{try{localStorage.setItem(KEY,sel.value)}catch(e){}paint();try{toast('★ ডিফল্ট থিম: '+TH.find(t=>t[0]===sel.value)[1])}catch(e){}};
+})();
+</script>
+
+<style>/* মিনিমাইজ / ম্যাক্সিমাইজ বাটন (Entry ট্যাব: বাছাই অংশ + দায়িত্ব বণ্টন) */
+#t-wr .mmBtn{width:28px;height:28px;padding:0!important;margin:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--bd,#b7c9bf);border-radius:8px;background:var(--card,#fff);color:var(--thc,#14532d);font-size:13px;line-height:1;cursor:pointer;flex:none}
+#t-wr .mmBtn:hover{filter:brightness(.94)}
+#t-wr #wrPick{position:relative}
+#t-wr #wrPick>.mmBtn{position:absolute!important;top:6px;right:8px;z-index:30}
+#t-wr.wrS .wrPk2c>.stfSv{right:34px!important}
+#t-wr #wrPick.wrMin1{min-height:40px;padding-right:44px}
+#t-wr #wrPick.wrMin1::before{content:"🔎 স্মারক / ক্যাটাগরি / পদ বাছাই (ছোট করা আছে)";font-weight:700;color:var(--thc,#14532d);font-size:13px;line-height:28px}
+#t-wr #wrPick.wrMin1>*:not(.mmBtn){display:none!important}
+#t-wr.wrS #wrPick.wrMin1{flex:none!important}
+#t-wr .wrPhD .mmBtn{margin-left:auto!important;align-self:center}
+#t-wr #wrBody.wrMin2 #wrRows,#t-wr #wrBody.wrMin2 #wrRows+.wrAct{display:none!important}
+</style>
+<script>
+(function(){
+var T=document.getElementById('t-wr'),pick=document.getElementById('wrPick'),body=document.getElementById('wrBody');
+if(!T||!pick||!body)return;
+function rePin(){try{if(window.__wrPin){window.__wrPin();setTimeout(window.__wrPin,150)}}catch(e){}}
+function label(btn,min){btn.textContent=min?'▼':'▲';btn.title=min?'বড় করুন (Maximize)':'ছোট করুন (Minimize)';btn.setAttribute('aria-label',btn.title)}
+/* ১) স্মারক / ক্যাটাগরি / পদ বাছাই অংশ */
+var b1=document.createElement('button');b1.type='button';b1.className='mmBtn';b1.id='mmBtn1';
+b1.onclick=function(e){e.stopPropagation();pick.classList.toggle('wrMin1');label(b1,pick.classList.contains('wrMin1'));rePin()};
+pick.insertBefore(b1,pick.firstChild);label(b1,false);
+/* ২) দায়িত্ব বণ্টন অংশ (ফরম নতুন করে আঁকা হলেও বাটন আবার বসবে; অবস্থা #wrBody-র ক্লাসে থাকে) */
+function ensure2(){
+ var h=body.querySelector('.wrPhD');if(!h||h.querySelector('.mmBtn'))return;
+ var b=document.createElement('button');b.type='button';b.className='mmBtn';b.id='mmBtn2';
+ label(b,body.classList.contains('wrMin2'));
+ b.onclick=function(e){e.stopPropagation();body.classList.toggle('wrMin2');label(b,body.classList.contains('wrMin2'));rePin()};
+ h.appendChild(b);
+}
+new MutationObserver(ensure2).observe(body,{childList:true,subtree:true});ensure2();
+})();
+</script>
+
+<style>.aFSel{margin:0 6px 0 0;padding:6px 10px;min-width:130px;max-width:210px;border:1.5px solid var(--pr,#00843f);border-radius:8px;background:var(--card,#fff);color:inherit;font-weight:600;font-family:inherit;font-size:13px}</style>
+<script>/* আর্কাইভ ট্যাব: স্মারক নং ও ক্যাটাগরি (শিক্ষক / কর্মকর্তা / কর্মচারী / আপগ্রেডেশন) ফিল্টার */
+(function(){
+var ms=document.getElementById('aMemo'),cs=document.getElementById('aCat');if(!ms||!cs)return;
+var CAT={},LB={t:'শিক্ষক',o:'কর্মকর্তা',e:'কর্মচারী',g:'আপগ্রেডেশন'},ORD=['t','o','e','g'],loading=0;
+function bd(x){return String(x).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
+function bnW(x){return String(x==null?'':x).replace(/[০-৯]/g,function(d){return String(d.charCodeAt(0)-0x9e6)}).trim()}
+function isUpg(m){return m.src=='আপগ্রেডেশন'||/\(আপগ্রেডেশন\)/.test(m.name)}
+function memoOf(m){try{return bnW(resBuild.memoParse(m.name).memo)||'-'}catch(e){return '-'}}
+function catOf(m){return isUpg(m)?'g':(CAT[m.name]||'')}
+window.arcFOk=function(m){var mv=ms.value,cv=cs.value;if(mv&&memoOf(m)!==mv)return false;if(cv&&catOf(m)!==cv)return false;return true};
+window.arcOpts=function(){
+ var all=Object.values(AMETA||{}),mv=ms.value,cv=cs.value;
+ /* ক্যাটাগরি অজানা রেকর্ডগুলোর ক্যাটাগরি একবার লোড */
+ var pend=all.filter(function(m){return !isUpg(m)&&!(m.name in CAT)});
+ if(pend.length&&!loading){loading=1;Promise.all(pend.map(function(m){return Promise.resolve().then(function(){return window.recCatInfo(m.name)}).then(function(x){CAT[m.name]=(x&&x.cat)||'u'},function(){CAT[m.name]='u'})})).then(function(){loading=0;try{arcRender()}catch(e){}})}
+ /* স্মারক তালিকা (নির্বাচিত ক্যাটাগরি অনুযায়ী গণনা) */
+ var mc={};all.forEach(function(m){if(!cv||catOf(m)==cv){var k=memoOf(m);mc[k]=(mc[k]||0)+1}});
+ var keys=Object.keys(mc).sort(function(a,b){if(a=='-')return 1;if(b=='-')return -1;return a.localeCompare(b,'bn',{numeric:true})});
+ var reset=false;if(mv&&!mc[mv]){mv='';reset=true}
+ ms.innerHTML='<option value="">স্মারক নং: সব ('+bd(keys.length)+')</option>'+keys.map(function(k){return '<option value="'+k+'">'+(k=='-'?'স্মারক নেই':bd(k))+' ('+bd(mc[k])+')</option>'}).join('');
+ ms.value=mv;
+ /* ক্যাটাগরি তালিকা (নির্বাচিত স্মারক অনুযায়ী গণনা) */
+ var cc={};all.forEach(function(m){if(!mv||memoOf(m)==mv){var c=catOf(m);if(c)cc[c]=(cc[c]||0)+1}});
+ if(cv&&!cc[cv]&&!loading){cv='';reset=true}
+ cs.innerHTML='<option value="">ক্যাটাগরি: সব</option>'+ORD.map(function(c){return '<option value="'+c+'">'+LB[c]+' ('+bd(cc[c]||0)+')</option>'}).join('');
+ cs.value=cv;
+ if(reset){try{arcRender()}catch(e){}}
+};
+ms.onchange=cs.onchange=function(){try{arcRender()}catch(e){}};
+try{arcRender()}catch(e){}
 })();
 </script>
 </body></html>
