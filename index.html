@@ -5936,7 +5936,7 @@ const letterH=v=>{
       const blob=await npDocx(val);await dl(blob,fname,'');toast('📄 নিয়োগপত্র তৈরি হয়েছে: '+nm+(vals.length>1?' সহ '+bnD(vals.length)+'টি (প্রতিটি আলাদা পাতায়)':''));
     }catch(err){console.error(err);toast('⚠ নিয়োগপত্র তৈরি করা যায়নি: '+(err&&err.message||err))}
     b.disabled=false;b.textContent=old};
-  const upgSave=()=>{if(!UU)return;try{sync()}catch(x){}UU.letters=cands.map((c,i)=>stOf(i)).filter(z=>sp(z.n)).map(z=>({sm:z.sm,c:z.c,f:z.f,t:z.t,n:z.n,ft:z.ft,a:z.a,p:z.p,q:z.q,ne:z.ne,fe:z.fe,pe:z.pe,qe:z.qe,m:z.m}));UU.common={dt:$$('npDt').value,synd:$$('npY').value,prob:$$('npPr').value,sd:gv('npSd'),ed:gv('npEd'),cp:gv('npCp'),ds:gv('npDs')};UU.tm=tm.slice();UU.cc=cc.map(x=>({k:x.k,t:x.k=='c'?'':x.t,dn:x.dn?1:0}));UU.ts=Date.now();upgPut();if(window.upgRefresh)upgRefresh();if(window.upgToRec)upgToRec(UU)};
+  const upgSave=()=>{if(!UU)return;try{sync()}catch(x){}UU.letters=cands.map((c,i)=>stOf(i)).filter(z=>sp(z.n)).map(z=>({sm:z.sm,c:z.c,f:z.f,t:z.t,n:z.n,ft:z.ft,a:z.a,p:z.p,q:z.q,ne:z.ne,fe:z.fe,pe:z.pe,qe:z.qe,m:z.m,ap:z.ap}));UU.common={dt:$$('npDt').value,synd:$$('npY').value,prob:$$('npPr').value,sd:gv('npSd'),ed:gv('npEd'),cp:gv('npCp'),ds:gv('npDs')};UU.tm=tm.slice();UU.cc=cc.map(x=>({k:x.k,t:x.k=='c'?'':x.t,dn:x.dn?1:0}));UU.ts=Date.now();upgPut();if(window.upgRefresh)upgRefresh();if(window.upgToRec)upgToRec(UU)};
   let upT=0;const upgAuto=()=>{if(!UU)return;clearTimeout(upT);upT=setTimeout(upgSave,300)};
   if(UU)['input','change','click','keyup'].forEach(ev=>ov.addEventListener(ev,upgAuto));
   /* সাধারণ নিয়োগপত্র: সম্পাদিত নাম/ঠিকানা/তারিখ নিজে থেকেই রেকর্ডের সাথে সংরক্ষিত হয় (ব্যাকআপ ও রিস্টোরেও যায়) */
@@ -5976,6 +5976,27 @@ const letterH=v=>{
       for(const [p,val] of TT){if(x.n.startsWith(p+' ')){$$('npT').value=val;nI.value=x.n.slice(p.length+1).trim();
         $$('npT').dispatchEvent(new Event('change',{bubbles:true}));nI.dispatchEvent(new Event('input',{bubbles:true}));break}}});
     $$('npD').addEventListener('input',build);$$('npD').addEventListener('change',build);build()})()}
+  /* আপগ্রেডেশন: কার্যবিবরণীতে লেখা প্রার্থীর নাম ও পিতার নাম নিয়োগপত্রে স্বয়ংক্রিয়ভাবে বসবে।
+     ঘর ফাঁকা থাকলে বা কার্যবিবরণীর নাম বদলালে হালনাগাদ হয়; নিয়োগপত্রে হাতে বদলালে (কার্যবিবরণী না বদলানো পর্যন্ত) সেটিই থাকে। */
+  if(UU){try{
+    let kpo=null;
+    if(UU.recName&&UU.recName==rec)kpo=KP;else if(UU.recName){const o=await store.get(UU.recName);kpo=o&&o.kp}
+    const uc=((kpo||{}).s||{}).uc||[];
+    const NT=[['অধ্যাপক ড.','ড.'],['প্রফেসর ড.','ড.'],['ড.','ড.'],['ডা.','ডা.'],['জনাবা','জনাবা'],['জনাব','জনাব']];
+    const FT=[['মরহুম','মরহুম'],['ড.','ড.'],['ডা.','ডা.'],['জনাব','জনাব']];
+    const FO=/^(মৃত|মরহুমা|প্রয়াত|ডঃ|ডক্টর|ডাক্তার|(সহযোগী|সহকারী)\s*অধ্যাপক|অধ্যাপক|প্রফেসর|প্রফ\.|জনাবা)(\s|$)/;
+    const cut=(s,Ls)=>{for(const [p,v] of Ls){if(s.startsWith(p+' '))return[v,s.slice(p.length+1).trim()]}return null};
+    let ch=0;
+    cands.forEach((c,i)=>{const u=uc[i];if(!u)return;c.ap=c.ap||{};
+      const pn=sp(u.n),pf=sp(u.f);
+      if(pn){const first=c.ap.n===undefined;
+        if(!sp(c.n)||(!first&&c.ap.n!==pn)){const x=cut(pn,NT);if(x){c.t=x[0];c.n=x[1]}else c.n=pn;c.ne='কার্যবিবরণী থেকে';ch=1}
+        c.ap.n=pn}
+      if(pf){const first=c.ap.f===undefined;
+        if(!sp(c.a)||(!first&&c.ap.f!==pf)){const x=cut(pf,FT);if(x){c.ft=x[0];c.a=x[1]}else if(FO.test(pf)){c.ft='';c.a=pf}else c.a=pf;c.fe='কার্যবিবরণী থেকে';ch=1}
+        c.ap.f=pf}});
+    if(ch)setTimeout(()=>{try{toast('✓ কার্যবিবরণী থেকে প্রার্থীর নাম ও পিতার নাম বসানো হয়েছে')}catch(x){}},50)
+  }catch(x){console.error(x)}}
   wr(cands[0]);
   if(D0.list.length==1&&!info.upg&&!(SV&&SV.letters&&SV.letters.length)){$$('npC').value='0';pick(0)}
   renderCh();renderPv();setTimeout(()=>{fitMode=true;applyZoom()},0);
