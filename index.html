@@ -1545,7 +1545,7 @@ async function recBackupLite(){if(bakBusy)return;bakBusy=true;try{if(rec)await s
   const d=new Date(),p=n=>String(n).padStart(2,'0'),h12=d.getHours()%12||12,fn=`Applicant-Tool-Records_${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}_${p(h12)}-${p(d.getMinutes())}_${d.getHours()<12?'AM':'PM'}.json`,
   o={app:'duet-applicant-tool',v:1,lite:1,ts:Date.now(),records:{}};
   all.forEach(r=>{const c={};Object.keys(r).forEach(k=>{if(!LITE_DROP.includes(k))c[k]=r[k]});o.records[r.name]=c});
-  await bakFlow(JSON.stringify(o),fn,all.length,pm,1)}catch(e){console.error(e);toast('⚠ ব্যাকআপ ত্রুটি: '+(e&&e.message||e))}finally{bakBusy=false}}
+  await dl(JSON.stringify(o),fn,'application/json');toast('⬇ ব্যাকআপ ডাউনলোড হয়েছে ('+all.length+' টি রেকর্ড — শুধু রেকর্ড/ডাটা/Reject)'+pm)}catch(e){console.error(e);toast('⚠ ব্যাকআপ ত্রুটি: '+(e&&e.message||e))}finally{bakBusy=false}}
 async function recLiteApply(d){
   const rs=Object.values(d&&d.records||{}).filter(r=>r&&r.name&&Array.isArray(r.R));if(!rs.length)throw 0;
   const cf=rs.filter(r=>META[r.name]||AMETA[r.name]);let ow=true;
