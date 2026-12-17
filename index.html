@@ -4541,6 +4541,8 @@ setTimeout(fix,300);
 .kpD.kpAu p.pa{margin:0 0 5px}
 .kpD.kpAu .sc{margin:6px 0 3px}
 .kpD.kpAu .ls{margin:0 0 3px 48px}
+.kpD.kpAu .ls.m0{margin-left:0}
+.kpD.kpAu .sc table.st{width:auto}.kpD.kpAu .sc table.st td{width:auto!important;padding-right:10px;white-space:nowrap}.kpD.kpAu .sc table.st td.bx{min-width:34px;padding-right:5px;text-align:center}
 .kpD.kpAu table{margin:4px 0 6px 0;width:100%}
 .kpD.kpAu table.st{margin:0;width:100%}
 .kpD.kpAu td,.kpD.kpAu th{font-size:13.6px;padding:2px 5px}
@@ -4817,7 +4819,7 @@ function kpBuildUp(ctx){
   const nR=(ctx.R||[]).length,nT=nR+(ctx.RJ||[]).length;
   const z2=v=>{v=sp(v);if(!v)return'';const d=bn(v);return /^\d$/.test(d)?B('0'+d):B(v)};
   const tot=z2(sp(s.utot)||(nT?String(nT):'')),sel=z2(sp(s.usel)||(nR?String(nR):''));
-  const lv=Math.min(3,n-1),fz=[24,22,20,19][lv];  /* প্রার্থী বাড়লে লেখা ছোট — যাতে এক পাতায় থাকে */
+  const lv=Math.min(3,n-1),fz=[22,22,20,19][lv];  /* প্রার্থী বাড়লে লেখা ছোট — যাতে এক পাতায় থাকে */
   let li=0;const lab=()=>LET[li++]+')';
   const blocks=[];
   blocks.push({k:'head',inst:$('#aInst')?$('#aInst').value:'ঢাকা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়, গাজীপুর',addr:$('#aAddr')?$('#aAddr').value:'গাজীপুর-১৭০৭'});
@@ -4836,7 +4838,7 @@ function kpBuildUp(ctx){
   blocks.push({k:'utbl',fs:fz-1,rh:[1300,900,800,700][lv],rows:cs.map((c,i)=>({no:(i<9?'০':'')+B(i+1)+'.',
     a:[c.n||dots(22),c.cp+(c.cd?', '+c.cd:''),'বেতনস্কেল : '+upScale(c.cg),c.cp+' পদে যোগদান : '+(dtTxt(c.jd)||'../../........ খ্রি.')],
     b:[post,dept,'বেতনস্কেল :',upScale(a.grade)],
-    c:'সিন্ডিকেট কর্তৃক অনুমোদনের পরে তাঁহার কর্মস্থলে উপস্থিতির তারিখ হইতে।'}))});
+    c:'সিন্ডিকেটের অনুমোদনের তারিখ হইতে পরবর্তী কর্মদিবসে উপস্থিত থাকা সাপেক্ষে।'}))});
   blocks.push({k:'sec',lab:lab(),runs:[T('নির্বাচনী বোর্ডের উপস্থিত সদস্যবৃন্দ'),T(' :-')]});
   blocks.push({k:'sig',nat:1,head:['ক্র. নং','নাম, পদবী ও ঠিকানা','স্বাক্ষর'],rh:[700,600,560,520][lv],fs:fz,items:mem.map((m,i)=>({no:(i<9?'০':'')+B(i+1)+'.',n:m.n,d:m.d}))});
   return{blocks,up:1,lv,fz,fname:safe(ctx.name+' - কার্যবিবরণী')+'.docx',title:ctx.name+' — কার্যবিবরণী'}}
@@ -4894,7 +4896,7 @@ function kpBuild(ctx){
   return{blocks,fname:safe(ctx.name+' - কার্যবিবরণী')+'.docx',title:ctx.name+' — কার্যবিবরণী'}}
 
 /* ---------- প্রিভিউ (HTML) ---------- */
-const UT_W=[451,3783,3060,1509,1277];
+const UT_W=[451,3783,3060,1521,1265];
 const runsH=rs=>rs.map(r=>{let s=e(r.x);if(r.b)s='<b>'+s+'</b>';if(r.u)s='<u>'+s+'</u>';return s}).join('');
 function memLines(d){d=String(d||'').replace(/[\s।.]+$/,'');if(!d)return[];const l=d.length>80?sigD(d):[d];l[l.length-1]+='।';return l}
 function sigD(d){d=String(d||'').replace(/[\s।.]+$/,'');if(!d)return[];const p=d.split(/,\s*/);if(p.length<2)return[d];let k=p.findIndex(x=>/বিশ্ববিদ্যালয়/.test(x));if(k<1)return[d];return[p.slice(0,k).join(', '),p.slice(k).join(', ')]}
@@ -4910,7 +4912,7 @@ function kpHtml(m){let h='<div class="kpD'+(m.up?' kpAu kpAu'+(m.lv||0):'')+'">'
     else if(b.k=='cl')h+='<div class="ls">'+b.items.map(x=>'<div class="it"><span class="n">'+e(x.no)+'</span><div>'+x.lines.map(lblH).join('<br>')+'</div></div>').join('')+'</div>';
     else if(b.k=='stat'){h+='<div class="sc"><span class="l">'+e(b.lab)+'</span><div style="flex:1"><table class="st" style="margin:0"><tr>'+b.cells.map(c=>'<td style="width:'+(b.lw?'30%':'16.67%')+'">'+e(c[0])+'</td><td class="bx" style="width:'+(b.lw?'10%':'8.33%')+'">'+e(c[1])+'</td>').join('')+'</tr></table></div></div>'}
     else if(b.k=='tbl'){const S=b.w.reduce((x,y)=>x+y,0);h+='<table><colgroup>'+b.w.map(x=>'<col style="width:'+(x/S*100).toFixed(2)+'%">').join('')+'</colgroup><thead><tr>'+b.head.map(x=>'<th>'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+b.rows.map(r=>'<tr'+(b.rh?' style="height:'+Math.round(b.rh/15)+'px"':'')+'>'+r.map((c,i)=>'<td class="'+(b.al[i]=='c'?'c':'')+(b.va&&b.va[i]=='c'?' v':'')+'">'+(nl2(c)||'&nbsp;')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
-    else if(b.k=='sig')h+='<table><colgroup>'+(b.nat?'<col style="width:7%"><col style="width:63%"><col style="width:30%">':'<col style="width:12%"><col style="width:55%"><col style="width:33%">')+'</colgroup><thead><tr>'+(b.head||['ক্রমিক নং','নাম','স্বাক্ষর']).map(x=>'<th>'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+b.items.map(x=>'<tr style="height:'+Math.round((b.rh||900)/15)+'px"><td class="c">'+e(x.no)+'</td><td>'+(x.n?e(x.n):'<span class="dot">'+dots(24)+'</span>')+(b.nat?[x.d+'।']:sigD(x.d)).map(t=>'<br>'+e(t)).join('')+'</td><td></td></tr>').join('')+'</tbody></table>';
+    else if(b.k=='sig')h+='<table><colgroup>'+(b.nat?'<col style="width:7%"><col style="width:63%"><col style="width:30%">':'<col style="width:12%"><col style="width:55%"><col style="width:33%">')+'</colgroup><thead><tr>'+(b.head||['ক্রমিক নং','নাম','স্বাক্ষর']).map(x=>'<th>'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+b.items.map(x=>'<tr style="height:'+Math.round((b.rh||900)/15)+'px"><td class="c">'+e(x.no)+'</td><td>'+(x.n?e(x.n):'<span class="dot">'+dots(24)+'</span>')+(b.nat&&!m.up?[x.d+'।']:sigD(x.d).map((t,i,a)=>m.up&&i==a.length-1?t+'।':t)).map(t=>'<br>'+e(t)).join('')+'</td><td></td></tr>').join('')+'</tbody></table>';
     else if(b.k=='tt2')h+='<div class="t2">'+b.lines.map(l=>'<div>'+(l.u?'<u>'+e(l.x)+'</u>':e(l.x))+'</div>').join('')+'</div>';
     else if(b.k=='utbl'){const W=UT_W,S=W.reduce((x,y)=>x+y,0);h+='<table class="ut"><colgroup>'+W.map(x=>'<col style="width:'+(x/S*100).toFixed(2)+'%">').join('')+'</colgroup><thead><tr><th rowspan="2">ক্র.<br>নং</th><th rowspan="2">আবেদনকারীর নাম, বর্তমান পদবী, বিভাগ, বেতনস্কেল, গ্রেড এবং যোগদানের তারিখ</th><th colspan="2">সিলেকশন কমিটির সুপারিশ</th><th rowspan="2">মন্তব্য</th></tr><tr><th>আপগ্রেডেশন প্রাপ্ত পদের নাম, বেতন স্কেল ও গ্রেড</th><th>আপগ্রেডেশন প্রাপ্তির তারিখ</th></tr></thead><tbody>'+b.rows.map(x=>'<tr style="height:'+(b.rh?Math.round(b.rh/15)+'px':'92px')+'"><td class="c v">'+e(x.no)+'</td><td>'+x.a.map(e).join('<br>')+'</td><td>'+x.b.map(e).join('<br>')+'</td><td class="c v">'+e(x.c)+'</td><td></td></tr>').join('')+'</tbody></table>'}
     else if(b.k=='blank')h+='<div style="height:1.2em"></div>';
@@ -4932,7 +4934,7 @@ const tr=(cells,o={})=>'<w:tr><w:trPr><w:cantSplit/>'+(o.h?'<w:trHeight w:val="'
 /* ---------- আপগ্রেডেশন কার্যবিবরণী: সংশোধিত নমুনা .docx-এর হুবহু গঠন (ফন্ট, লাইন, ইন্ডেন্ট, টেবিল, বক্স) ---------- */
 const NSX=' xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"';
 function kpUpBody(m,logo,nid){
-  const fz=m.fz||24,tz=fz-2,LN=Math.round(fz*290/24),TW=10080;
+  const fz=m.fz||24,tz=fz-2,LN=m.lv?Math.round(fz*290/24):290,TW=10080;
   const R=(t,o={})=>{const s=(o.s&&o.s!=fz)?'<w:sz w:val="'+o.s+'"/><w:szCs w:val="'+o.s+'"/>':'';const pr=(o.b?'<w:b/><w:bCs/>':'')+s+(o.u?'<w:u w:val="single"/>':'');return'<w:r>'+(pr?'<w:rPr>'+pr+'</w:rPr>':'')+'<w:t xml:space="preserve">'+XE(t)+'</w:t></w:r>'};
   const TAB='<w:r><w:tab/></w:r>';
   const P=(inner,o={})=>{let pr='';
@@ -5048,7 +5050,7 @@ async function kpDocx(m){
     {n:'_rels/.rels',d:enc(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
     {n:'word/document.xml',d:enc(doc)},
     {n:'word/_rels/document.xml.rels',d:enc(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>'+rels.join('')+'</Relationships>')},
-    {n:'word/styles.xml',d:enc(X+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>'+FN+'<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="bn-BD"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>')},
+    {n:'word/styles.xml',d:enc(X+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>'+FN+'<w:sz w:val="'+(m.up?FZ:24)+'"/><w:szCs w:val="'+(m.up?FZ:24)+'"/><w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="bn-BD"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>')},
     {n:'word/settings.xml',d:enc(X+'<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:embedTrueTypeFonts/><w:saveSubsetFonts w:val="0"/><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>')},
     {n:'word/fontTable.xml',d:enc(X+'<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:font w:name="Kalpurush"><w:charset w:val="01"/><w:family w:val="auto"/><w:pitch w:val="variable"/><w:embedRegular r:id="rId1" w:fontKey="'+guid+'"/></w:font></w:fonts>')},
     {n:'word/_rels/fontTable.xml.rels',d:enc(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font1.odttf"/></Relationships>')},
@@ -8710,7 +8712,7 @@ s.textContent+='.scTg{flex:none;width:28px;height:28px;padding:0;border:1px soli
 s.textContent+='.scL .scRec{min-width:0;max-width:100%;padding:8px;box-sizing:border-box;overflow:hidden}.scL .scRec table{table-layout:fixed;width:100%;font-size:11.5px;line-height:1.35}.scL .scRec th,.scL .scRec td{padding:4px 5px;word-break:break-word;overflow-wrap:anywhere}.scL .scRec th{font-size:11px}.scL .scRec td.ac button{font-size:13px;font-weight:700;padding:7px 6px;margin:4px 0}.scL .scRec h4{font-size:13.5px}.scL .scRec td.l{padding:4px 3px;overflow:hidden}.scL .scRec td.l div.ln{white-space:nowrap;word-break:normal;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;line-height:1.45;margin:1px 0}.scL .scRec td:nth-child(3),.scL .scRec th:nth-child(3){font-size:11.5px;padding:4px 3px;line-height:1.35;overflow:hidden;white-space:normal;word-break:break-all;overflow-wrap:anywhere;min-width:0}.scL .scRec th,.scL .scRec td:nth-child(-n+2){overflow:hidden;padding-left:3px;padding-right:3px}';
 s.textContent+='.scRec tr[data-id]{cursor:pointer}.scRec tr.sel td{background:#e3f4e8}.scRec td.ac{white-space:normal;min-width:84px}.scRec td.ac button{display:block;width:100%;margin:2px 0;text-align:left}.scRec table{font-size:12.5px}';
 s.textContent+='.scSel{flex-wrap:nowrap;align-items:flex-start}.scSel details[data-d=n]{flex:0 0 30%;min-width:0;box-sizing:border-box}.scSel details[data-d=p]{flex:1 1 0;min-width:0;box-sizing:border-box}.scSelB label span.scPn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
-s.textContent+='.scUw{flex:none;color:#c62828;font-size:16px;cursor:help;font-weight:700}.scUsed{color:#c62828;font-weight:600}';
+s.textContent+='.scUw{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#1e8e3e;color:#fff;font-size:12px;line-height:1;cursor:help;font-weight:700}.scUsed{color:#c62828;font-weight:600}';
 s.textContent+='.scHd{flex-wrap:nowrap}.scHd>*{flex-shrink:0}.scHd input.scPost{flex:2 1 120px;min-width:0}.scHd input.scDept{flex:2 1 120px;min-width:0}.scHd .scCnt,.scHd .scDel,.scHd .scTg{flex:none}';
 s.textContent+='.scAr{display:inline-flex;flex-direction:column;gap:1px;flex:none}.scAr button{padding:0;width:22px;height:15px;font-size:10px;line-height:1;border:1px solid var(--bd,#bbb);border-radius:4px;background:#fff;color:#0a7d3c;cursor:pointer}.scAr button:hover{background:#e3f4e8}';
 s.textContent+='.scMv{width:auto!important;margin:0!important;flex:none;accent-color:#e67e22;transform:scale(1.2);cursor:pointer}.scLi.mvOn{background:rgba(230,126,34,.12);box-shadow:inset 3px 0 0 #e67e22}.scMvBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;background:var(--hl,#fff6e5);border-top:1px solid var(--bd);font-size:12.5px}.scMvBar label{display:flex;gap:5px;align-items:center;margin:0;cursor:pointer;font-weight:600}.scMvBar input{width:auto;margin:0;accent-color:#e67e22}.scMvBar .mvsp{flex:1}.scMvN{font-weight:600}.scMvBar button{padding:3px 9px;font-size:12.5px}.scMvBar button:disabled{opacity:.45;cursor:not-allowed}';
@@ -8837,8 +8839,8 @@ function usedBy(x){const r=[];orders().forEach(o=>{if(o.cat!=x.cat)return;if(EDI
     if(ps&&ps==eN2(pKey(x))&&(!dp||!eN2(dptOf(x))||eN2(dptOf(x))==dp)&&(!ky||nKey(x)==ky))hit=true});
   if(hit)r.push(o)});return r}
 const usedLbl=os=>os.map(o=>(o.m&&o.m.who||'')+' — '+fdT(o.ts)).join('; ');
-const uIcon=x=>{const u=usedBy(x);return u.length?'<span class="scUw" title="'+e('সতর্কতা: এই পদ আগেই সংরক্ষিত অফিস আদেশে আছে ('+usedLbl(u)+')')+'">⚠</span>':''};
-const uBadge=x=>{const u=usedBy(x);return u.length?' <span class="scUw" title="'+e('সতর্কতা: এই পদ আগেই সংরক্ষিত অফিস আদেশে আছে ('+usedLbl(u)+')')+'">⚠</span>':''};
+const uIcon=x=>{const u=usedBy(x);return u.length?'<span class="scUw" title="'+e('এই পদ সংরক্ষিত অফিস আদেশে আছে ('+usedLbl(u)+')')+'">✓</span>':''};
+const uBadge=x=>{const u=usedBy(x);return u.length?' <span class="scUw" title="'+e('এই পদ সংরক্ষিত অফিস আদেশে আছে ('+usedLbl(u)+')')+'">✓</span>':''};
 function blankCat(cat){const g=selGroups();LIST.filter(x=>vis(x)&&x.cat==cat).forEach(x=>{rs(x.name).on=false;MSEL.delete(x.name)});S.cfg.exN=exN().filter(k=>!g.N.has(k));save()}
 function scNewEntry(){
   const its=LIST.filter(x=>vis(x)&&x.cat==TAB);
