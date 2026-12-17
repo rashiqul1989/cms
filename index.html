@@ -612,7 +612,7 @@ el.textContent='\u09b8\u09b0\u09cd\u09ac\u09b6\u09c7\u09b7 \u0986\u09aa\u09a1\u0
 <div class="row"><input id="rq" class="grow" placeholder="🔍 রেকর্ড খুঁজুন (নাম, ফাইল, তারিখ...)">
 </div>
 <div class="row" id="rFilterRow" style="margin:8px 0"><span id="rinfo" class="mut"></span><span id="rcat" style="margin-left:16px;font-size:13px"></span><span id="rmemo" style="margin-left:16px;font-size:13px"></span><span id="rcatStat" style="margin-left:16px;font-size:13px;display:inline-flex;flex-wrap:wrap;gap:4px 16px;align-items:center"></span><span class="grow"></span>
-<button id="rXl">Excel (রেকর্ড তালিকা)</button><button id="rCsv">CSV (রেকর্ড তালিকা)</button><button class="d" id="rDelSel">নির্বাচিত মুছুন</button></div>
+<button id="rBakL" class="p" title="শুধু রেকর্ড, ডাটা ও Reject ট্যাবের তথ্য ব্যাকআপ (কার্যবিবরণী, নিয়োগপত্র, সেটিং ইত্যাদি যাবে না)">💾 ব্যাকআপ</button><button id="rResL" title="শুধু রেকর্ড, ডাটা ও Reject ট্যাবের তথ্য রিস্টোর (কার্যবিবরণী, নিয়োগপত্র ইত্যাদি অক্ষত থাকবে)">♻ রিস্টোর</button><input type="file" id="rResLF" accept=".json,application/json" hidden><button id="rXl">Excel (রেকর্ড তালিকা)</button><button id="rCsv">CSV (রেকর্ড তালিকা)</button><button class="d" id="rDelSel">নির্বাচিত মুছুন</button></div>
 <div class="tw"><table id="rt"></table></div>
 <p class="mut">প্রতিটি ফাইল আপলোড করলে আপলোড করা ফাইলের নামেই (এক্সটেনশন ছাড়া, যেমন “Assistant Section Officer [TE] [2026-05-05 - 1263]”) একটি রেকর্ড তৈরি হয়। একই নামের ফাইল আবার আপলোড করলে ওই রেকর্ডই হালনাগাদ হয় (মুছে ফেলা আবেদনকারী ও ছবি মনে থাকে)। নামে ক্লিক করলে রেকর্ডটি খোলে। কলামের নামে ক্লিক করে সাজানো যায়। ডাটা পরিবর্তন করলে নিজে নিজেই সংরক্ষিত হয়; Backup নিলে সব রেকর্ড একটি .json ফাইলে নামে, Restore দিয়ে সেটি ফিরিয়ে আনা যায়।</p></div></div>
 
@@ -1485,10 +1485,10 @@ const bakSet=async h=>{const d=await bakDb();return new Promise(r=>{const t=d.tr
 let bakCache=null,bakBusy=false;bakGet().then(h=>{bakCache=h}).catch(()=>{});
 async function bakWrite(h,text,fn){const root=h.name=='All Backup'?h:await h.getDirectoryHandle('All Backup',{create:true});const td=await root.getDirectoryHandle(BAK_TOOL,{create:true});const fh=await td.getFileHandle(fn,{create:true}),w=await fh.createWritable();await w.write(text);await w.close();return 'All Backup\\'+BAK_TOOL+'\\'+fn}
 /* Alt+B / Backup বাটন: ১) সংরক্ষিত লোকেশনে সেভ ২) না পেলে/অনুমতি না থাকলে লোকেশন যোগ করার অপশন ৩) ১৫ সেকেন্ডে কিছু না করলে ব্রাউজারে ডাউনলোড */
-function bakFlow(txt,fn,cnt,pm){return new Promise(async fin=>{
+function bakFlow(txt,fn,cnt,pm,lt){return new Promise(async fin=>{
  const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
- const fb=async why=>{try{await dl(txt,fn,'application/json');toast('⬇ ব্যাকআপ ব্রাউজারে ডাউনলোড হয়েছে ('+cnt+' টি রেকর্ড, সব সেটিংসহ)'+why+pm)}catch(e){toast('⚠ ব্যাকআপ ডাউনলোড হয়নি: '+(e&&e.message||e))}fin()};
- const ok=async p=>{toast('💾 ব্যাকআপ সেভ হয়েছে ('+cnt+' টি রেকর্ড, সব সেটিংসহ): '+p+pm);fin()};
+ const fb=async why=>{try{await dl(txt,fn,'application/json');toast('⬇ ব্যাকআপ ব্রাউজারে ডাউনলোড হয়েছে ('+cnt+' টি রেকর্ড'+(lt?' — শুধু রেকর্ড/ডাটা/Reject':', সব সেটিংসহ')+')'+why+pm)}catch(e){toast('⚠ ব্যাকআপ ডাউনলোড হয়নি: '+(e&&e.message||e))}fin()};
+ const ok=async p=>{toast('💾 ব্যাকআপ সেভ হয়েছে ('+cnt+' টি রেকর্ড'+(lt?' — শুধু রেকর্ড/ডাটা/Reject':', সব সেটিংসহ')+'): '+p+pm);fin()};
  if(!window.showDirectoryPicker){await fb(' — এই ব্রাউজারে ফোল্ডারে সেভ সাপোর্ট নেই');return}
  let h=bakRepick?null:(bakCache||await bakGet());bakRepick=false;let note='';
  if(h){try{const q=await h.queryPermission({mode:'readwrite'});if(q=='granted'){try{return await ok(await bakWrite(h,txt,fn))}catch(e){console.error(e);note='সংরক্ষিত লোকেশনে লেখা যায়নি ('+(e&&e.name||'ত্রুটি')+') — ফোল্ডারটি সরানো/মুছে গেছে কি না দেখুন বা নতুন লোকেশন দিন।';h=null}}}catch(e){h=null}}
@@ -1525,6 +1525,7 @@ const noPhoto=rs=>rs.reduce((q,r)=>q+(r.R||[]).filter(x=>!(x.photo&&String(x.pho
 async function recBackup(){if(bakBusy)return;bakBusy=true;try{await recBackup_()}catch(e){console.error(e);toast('⚠ ব্যাকআপ ত্রুটি: '+(e&&e.message||e))}finally{bakBusy=false}}
 async function recBackup_(){if(rec)await svNow();const all=await store.all();if(!all.length){toast('ব্যাকআপ করার মতো কোনো রেকর্ড নেই');return}const nph=noPhoto(all),pm=nph?` · ⚠ ${nph} জনের ছবি যুক্ত নেই (ছবির ফোল্ডার দিয়ে যুক্ত করে আবার ব্যাকআপ নিন)`:' · সব ছবি আছে';const d=new Date(),p=n=>String(n).padStart(2,'0'),h12=d.getHours()%12||12,fn=`Applicant-Tool_${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}_${p(h12)}-${p(d.getMinutes())}_${d.getHours()<12?'AM':'PM'}.json`,o={app:'duet-applicant-tool',v:1,ts:Date.now(),records:{}};all.forEach(r=>o.records[r.name]=r);o.extra=bkExtra();const txt=JSON.stringify(o);await bakFlow(txt,fn,all.length,pm)}
 $('#rResF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse((await f.text()).replace(/^\ufeff/,'')),rs=d&&d.records&&typeof d.records=='object'?Object.values(d.records):[];if(!rs.length||!rs.every(r=>r&&r.name&&Array.isArray(r.R)))throw 0;
+if(d.lite){await recLiteApply(d);return}
 const cf=rs.filter(r=>META[r.name]||AMETA[r.name]);let ow=true;if(cf.length)ow=confirm(`${rs.length} টি রেকর্ড পাওয়া গেছে। এর মধ্যে ${cf.length} টি একই নামে আগে থেকেই আছে।\n\nOK = পুরনোগুলো প্রতিস্থাপন করুন\nCancel = শুধু নতুনগুলো যোগ করুন`);
 if(rec)await svNow();clearTimeout(svT);let n=0;for(const r of rs){if((META[r.name]||AMETA[r.name])&&!ow)continue;await store.set(r.name,r);putMeta(r);n++}const xn=bkApply(d.extra,ow),nph=noPhoto(rs);
 if(rec&&ow&&rs.some(r=>r.name==rec))await openRecord(rec,true);else if(!rec&&n)await openRecord(rs[0].name,true);recRender();toast(`⬆ ${n} টি রেকর্ড রিস্টোর হয়েছে`+(xn?` · ${xn} টি সেটিং/তালিকা ফিরেছে (পেজ রিলোড হচ্ছে…)`:'')+(nph?` · ⚠ ${nph} জনের ছবি নেই`:''));if(xn)setTimeout(()=>location.reload(),1600)}catch(err){alert('⚠ ব্যাকআপ ফাইলটি পড়া যায়নি। এই টুলের তৈরি করা .json ব্যাকআপ ফাইলটি দিন।')}};
@@ -1535,6 +1536,30 @@ async function bakPick(){if(!window.showDirectoryPicker){toast('⚠ এই ব�
 (function(){const t=document.getElementById('aPgT'),b=document.getElementById('aPgB'),c=document.getElementById('aPgC');if(!t||!b)return;t.addEventListener('click',()=>{const h=b.style.display=='none';b.style.display=h?'':'none';c.textContent=h?'▾ লুকান':'▸ দেখান'})})();
 
 (function(){const t=document.getElementById('aFlT'),b=document.getElementById('aFlB'),c=document.getElementById('aFlC');if(!t||!b)return;t.addEventListener('click',e=>{if(e.target.closest('label,input'))return;const h=b.style.display=='none';b.style.display=h?'':'none';c.textContent=h?'▾ লুকান':'▸ দেখান'})})();
+/* ===== শুধু রেকর্ড / ডাটা / Reject ট্যাবের ব্যাকআপ ও রিস্টোর =====
+   যায়: R (আবেদনকারী ও ছবি), RJ (Reject), D (মুছে ফেলা), নম্বর (nm), ডাটা ট্যাবের কলাম নির্বাচন (hid), নিয়োগ বিজ্ঞপ্তির তথ্য (ad), আর্কাইভ অবস্থা
+   যায় না: কার্যবিবরণী (kp), নিয়োগপত্রের খসড়া (npd), আপগ্রেডেশন সংযোগ, টুলের সেটিং/তালিকা */
+const LITE_DROP=['kp','npd','upg'];
+async function recBackupLite(){if(bakBusy)return;bakBusy=true;try{if(rec)await svNow();const all=await store.all();if(!all.length){toast('ব্যাকআপ করার মতো কোনো রেকর্ড নেই');return}
+  const nph=noPhoto(all),pm=nph?` · ⚠ ${nph} জনের ছবি যুক্ত নেই`:' · সব ছবি আছে';
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),h12=d.getHours()%12||12,fn=`Applicant-Tool-Records_${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}_${p(h12)}-${p(d.getMinutes())}_${d.getHours()<12?'AM':'PM'}.json`,
+  o={app:'duet-applicant-tool',v:1,lite:1,ts:Date.now(),records:{}};
+  all.forEach(r=>{const c={};Object.keys(r).forEach(k=>{if(!LITE_DROP.includes(k))c[k]=r[k]});o.records[r.name]=c});
+  await bakFlow(JSON.stringify(o),fn,all.length,pm,1)}catch(e){console.error(e);toast('⚠ ব্যাকআপ ত্রুটি: '+(e&&e.message||e))}finally{bakBusy=false}}
+async function recLiteApply(d){
+  const rs=Object.values(d&&d.records||{}).filter(r=>r&&r.name&&Array.isArray(r.R));if(!rs.length)throw 0;
+  const cf=rs.filter(r=>META[r.name]||AMETA[r.name]);let ow=true;
+  if(cf.length)ow=confirm(`${rs.length} টি রেকর্ড পাওয়া গেছে। এর মধ্যে ${cf.length} টি একই নামে আগে থেকেই আছে।\n\nOK = এগুলোর রেকর্ড/ডাটা/Reject তথ্য প্রতিস্থাপন করুন (কার্যবিবরণী ও নিয়োগপত্র অক্ষত থাকবে)\nCancel = শুধু নতুনগুলো যোগ করুন`);
+  if(rec)await svNow();clearTimeout(svT);let n=0;
+  for(const r0 of rs){const r={};Object.keys(r0).forEach(k=>{if(!LITE_DROP.includes(k))r[k]=r0[k]});
+    const has=META[r.name]||AMETA[r.name];if(has&&!ow)continue;
+    const ex=has?await store.get(r.name):null;let o=r;
+    if(ex){o={...ex,...r};LITE_DROP.forEach(k=>{if(ex[k]!==undefined)o[k]=ex[k]});if(r.ad===undefined&&ex.ad)o.ad=ex.ad;if(ex.created)o.created=ex.created}
+    await store.set(r.name,o);putMeta(o);n++}
+  if(rec&&ow&&rs.some(r=>r.name==rec))await openRecord(rec,true);else if(!rec&&n)await openRecord(rs[0].name,true);
+  recRender();toast(`♻ ${n} টি রেকর্ডের রেকর্ড/ডাটা/Reject তথ্য রিস্টোর হয়েছে`)}
+$('#rBakL').onclick=recBackupLite;$('#rResL').onclick=()=>$('#rResLF').click();
+$('#rResLF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await recLiteApply(JSON.parse((await f.text()).replace(/^\ufeff/,'')))}catch(err){console.error(err);alert('⚠ ব্যাকআপ ফাইলটি পড়া যায়নি। এই টুলের তৈরি করা .json ব্যাকআপ ফাইলটি দিন।')}};
 $('#rFold').onclick=bakPick;(async()=>{try{const h=bakCache||await bakGet();if(h)$('#rFold').title='বর্তমান ফোল্ডার: '+h.name+' (বদলাতে ক্লিক করুন)'}catch(e){}})();$('#rBak').onclick=recBackup;$('#rRes').onclick=()=>$('#rResF').click();$('#rq').oninput=recRender;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.code=='KeyS'){e.preventDefault();recSave()}else if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code=='KeyB'){e.preventDefault();bakRepick=e.shiftKey;recBackup()}else if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code=='KeyR'){e.preventDefault();$('#rResF').click()}},true);
 /* ---- মৌখিক পরীক্ষা: SL / টিক দিয়ে নির্বাচন ---- */
